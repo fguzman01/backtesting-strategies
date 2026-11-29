@@ -13,6 +13,7 @@
 | # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
 |---|---|---|---|---|---|---|
 | [#117](https://github.com/fguzman01/backtesting-strategies/issues/117) | Aclarar `paper.desde` en el informe del bot (btc-signal-web) para la revisión de T7 | investigacion | P1 | bajo | propuesta | aprobar o descartar |
+| [#120](https://github.com/fguzman01/backtesting-strategies/issues/120) | Generar results/universo/listados.json en Actions para destrabar la idea 18 | mejora | P1 | bajo | propuesta | aprobar o descartar |
 
 ## En marcha
 
