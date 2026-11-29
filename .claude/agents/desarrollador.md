@@ -35,6 +35,10 @@ aprobó, nada más. Una tarea por corrida.
    en el cuerpo qué paso es («paso 1 de 3») y qué falta. `Closes` cierra el issue al fusionar y deja
    el resto del plan sin dueño (pasó con #68 el 2026-11-12). Los pasos que no te tocan (por ejemplo,
    `approved.json`) no cuentan: si lo único que falta es eso, igual va `Refs #N` y lo decís.
+   **El paso que falta tiene que tener dueño:** si queda para Actions (bajar datos, generar un archivo) o para otra
+   persona, en el mismo momento hacé el workflow en ese PR o abrí el issue del paso siguiente (`estado:aprobada`,
+   con el comando exacto). Una frase en el PR no alcanza: así quedó sin hacer `listados.json` de #111 (27 → 29-nov,
+   la cola de ideas esperando).
 5. Si usaste `Closes`, cambiá el issue a `estado:en-revision`; si usaste `Refs`, dejalo `en-curso` y
    marcá en un comentario del issue el paso hecho. Cuando el CI pase, Felipe recibe la tarjeta con
    ✅ Fusionar / ❌ Rechazar; con `Closes`, al fusionarse el issue se cierra solo y queda `estado:hecha`.
