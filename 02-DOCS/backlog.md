@@ -4,9 +4,9 @@
 
 ## Recomendadas para esta semana
 
-1. **#111** Universo de perpetuos recién listados (desbloquea la idea 18)
-2. **#112** Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision
-3. **#120** Generar results/universo/listados.json en Actions para destrabar la idea 18
+1. **#112** Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision
+2. **#120** Generar results/universo/listados.json en Actions para destrabar la idea 18
+3. **#118** bt.puente: avisar si `desde` del informe es posterior al primer trade conocido
 
 ## Espera tu decisión
 
@@ -18,7 +18,6 @@
 
 | # | Tarea | Tipo | Prio | Riesgo | Estado |
 |---|---|---|---|---|---|
-| [#111](https://github.com/fguzman01/backtesting-strategies/issues/111) | Universo de perpetuos recién listados (desbloquea la idea 18) | mejora | P1 | medio | en-curso |
 | [#112](https://github.com/fguzman01/backtesting-strategies/issues/112) | Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision | mejora | P1 | medio | en-curso |
 | [#120](https://github.com/fguzman01/backtesting-strategies/issues/120) | Generar results/universo/listados.json en Actions para destrabar la idea 18 | mejora | P1 | alto | en-curso |
 | [#118](https://github.com/fguzman01/backtesting-strategies/issues/118) | bt.puente: avisar si `desde` del informe es posterior al primer trade conocido | mejora | P2 | bajo | en-curso |
@@ -26,6 +25,7 @@
 
 ## Hechas (últimas 20)
 
+- [#111](https://github.com/fguzman01/backtesting-strategies/issues/111) Universo de perpetuos recién listados (desbloquea la idea 18) (2026-11-29)
 - [#104](https://github.com/fguzman01/backtesting-strategies/issues/104) Decidir cómo cuentan las pruebas_previas externas en la penalización Bonferroni (2026-11-24)
 - [#103](https://github.com/fguzman01/backtesting-strategies/issues/103) Verificar si el paper del bot cobra funding en posiciones de ~3 días (T7) (2026-11-24)
 - [#102](https://github.com/fguzman01/backtesting-strategies/issues/102) bt.puente --cupo: bajar solo las velas que faltan en un clon limpio (2026-11-23)
