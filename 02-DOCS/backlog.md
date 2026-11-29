@@ -6,15 +6,13 @@
 
 1. **#111** Universo de perpetuos recién listados (desbloquea la idea 18)
 2. **#112** Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision
-3. **#117** Aclarar `paper.desde` en el informe del bot (btc-signal-web) para la revisión de T7
+3. **#118** bt.puente: avisar si `desde` del informe es posterior al primer trade conocido
 
 ## Espera tu decisión
 
 | # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
 |---|---|---|---|---|---|---|
 | [#117](https://github.com/fguzman01/backtesting-strategies/issues/117) | Aclarar `paper.desde` en el informe del bot (btc-signal-web) para la revisión de T7 | investigacion | P1 | bajo | propuesta | aprobar o descartar |
-| [#118](https://github.com/fguzman01/backtesting-strategies/issues/118) | bt.puente: avisar si `desde` del informe es posterior al primer trade conocido | mejora | P2 | bajo | propuesta | aprobar o descartar |
-| [#119](https://github.com/fguzman01/backtesting-strategies/issues/119) | bt.auditoria: silenciar el aviso de timeout en specs ya diagnosticadas | mejora | P3 | bajo | propuesta | aprobar o descartar |
 
 ## En marcha
 
@@ -22,6 +20,8 @@
 |---|---|---|---|---|---|
 | [#111](https://github.com/fguzman01/backtesting-strategies/issues/111) | Universo de perpetuos recién listados (desbloquea la idea 18) | mejora | P1 | medio | en-curso |
 | [#112](https://github.com/fguzman01/backtesting-strategies/issues/112) | Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision | mejora | P1 | medio | en-curso |
+| [#118](https://github.com/fguzman01/backtesting-strategies/issues/118) | bt.puente: avisar si `desde` del informe es posterior al primer trade conocido | mejora | P2 | bajo | aprobada |
+| [#119](https://github.com/fguzman01/backtesting-strategies/issues/119) | bt.auditoria: silenciar el aviso de timeout en specs ya diagnosticadas | mejora | P3 | bajo | aprobada |
 
 ## Hechas (últimas 20)
 
