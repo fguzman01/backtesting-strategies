@@ -13,6 +13,8 @@
 | # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
 |---|---|---|---|---|---|---|
 | [#117](https://github.com/fguzman01/backtesting-strategies/issues/117) | Aclarar `paper.desde` en el informe del bot (btc-signal-web) para la revisión de T7 | investigacion | P1 | bajo | propuesta | aprobar o descartar |
+| [#120](https://github.com/fguzman01/backtesting-strategies/issues/120) | Generar results/universo/listados.json en Actions para destrabar la idea 18 | mejora | P1 | alto | diseñada | aprobar el plan |
+| [#118](https://github.com/fguzman01/backtesting-strategies/issues/118) | bt.puente: avisar si `desde` del informe es posterior al primer trade conocido | mejora | P2 | bajo | diseñada | aprobar el plan |
 
 ## En marcha
 
@@ -20,8 +22,6 @@
 |---|---|---|---|---|---|
 | [#111](https://github.com/fguzman01/backtesting-strategies/issues/111) | Universo de perpetuos recién listados (desbloquea la idea 18) | mejora | P1 | medio | en-curso |
 | [#112](https://github.com/fguzman01/backtesting-strategies/issues/112) | Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision | mejora | P1 | medio | en-curso |
-| [#120](https://github.com/fguzman01/backtesting-strategies/issues/120) | Generar results/universo/listados.json en Actions para destrabar la idea 18 | mejora | P1 | bajo | aprobada |
-| [#118](https://github.com/fguzman01/backtesting-strategies/issues/118) | bt.puente: avisar si `desde` del informe es posterior al primer trade conocido | mejora | P2 | bajo | aprobada |
 | [#119](https://github.com/fguzman01/backtesting-strategies/issues/119) | bt.auditoria: silenciar el aviso de timeout en specs ya diagnosticadas | mejora | P3 | bajo | aprobada |
 
 ## Hechas (últimas 20)
