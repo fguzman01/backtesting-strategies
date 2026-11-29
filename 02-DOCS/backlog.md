@@ -4,8 +4,8 @@
 
 ## Recomendadas para esta semana
 
-1. **#112** Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision
-2. **#120** Generar results/universo/listados.json en Actions para destrabar la idea 18
+1. **#120** Generar results/universo/listados.json en Actions para destrabar la idea 18
+2. **#112** Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision
 3. **#118** bt.puente: avisar si `desde` del informe es posterior al primer trade conocido
 
 ## Espera tu decisión
@@ -18,8 +18,8 @@
 
 | # | Tarea | Tipo | Prio | Riesgo | Estado |
 |---|---|---|---|---|---|
-| [#112](https://github.com/fguzman01/backtesting-strategies/issues/112) | Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision | mejora | P1 | medio | en-curso |
 | [#120](https://github.com/fguzman01/backtesting-strategies/issues/120) | Generar results/universo/listados.json en Actions para destrabar la idea 18 | mejora | P1 | alto | en-curso |
+| [#112](https://github.com/fguzman01/backtesting-strategies/issues/112) | Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision | mejora | P2 | medio | en-curso |
 | [#118](https://github.com/fguzman01/backtesting-strategies/issues/118) | bt.puente: avisar si `desde` del informe es posterior al primer trade conocido | mejora | P2 | bajo | en-curso |
 | [#119](https://github.com/fguzman01/backtesting-strategies/issues/119) | bt.auditoria: silenciar el aviso de timeout en specs ya diagnosticadas | mejora | P3 | bajo | aprobada |
 
