@@ -1,0 +1,41 @@
+# Arma results/universo/listados.json (fecha de listado de cada perpetuo, primera vela diaria) y lo sube a
+# main. Es la entrada de la idea 18 (perpetuos recién listados). Se lanza a mano o corre una vez por semana.
+# Escribe sólo ese archivo de datos: no usa Claude ni toca approved.json.
+name: listados
+
+on:
+  schedule:
+    - cron: "23 11 * * 1"   # lunes 08:23 hora de Chile
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: evaluar   # la misma que evaluar y adelante
+  cancel-in-progress: false
+
+jobs:
+  listados:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+      - name: Fechas de listado de los perpetuos
+        run: python -m bt.universo --listados
+      - name: Publicar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/universo/listados.json
+          if git diff --cached --quiet; then echo "sin cambios"; exit 0; fi
+          git commit -m "Listados de perpetuos ($(date -u +%Y-%m-%d))"
+          git pull --rebase origin main
+          git push origin HEAD:main
