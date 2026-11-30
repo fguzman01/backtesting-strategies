@@ -5,14 +5,12 @@
 ## Recomendadas para esta semana
 
 1. **#117** Aclarar `paper.desde` en el informe del bot (btc-signal-web) para la revisión de T7
-2. **#120** Generar results/universo/listados.json en Actions para destrabar la idea 18
-3. **#112** Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision
+2. **#112** Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision
+3. **#118** bt.puente: avisar si `desde` del informe es posterior al primer trade conocido
 
 ## Espera tu decisión
 
-| # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
-|---|---|---|---|---|---|---|
-| [#120](https://github.com/fguzman01/backtesting-strategies/issues/120) | Generar results/universo/listados.json en Actions para destrabar la idea 18 | mejora | P1 | alto | en-revision | fusionar o rechazar el PR |
+Nada.
 
 ## En marcha
 
@@ -25,6 +23,7 @@
 
 ## Hechas (últimas 20)
 
+- [#120](https://github.com/fguzman01/backtesting-strategies/issues/120) Generar results/universo/listados.json en Actions para destrabar la idea 18 (2026-11-30)
 - [#111](https://github.com/fguzman01/backtesting-strategies/issues/111) Universo de perpetuos recién listados (desbloquea la idea 18) (2026-11-29)
 - [#104](https://github.com/fguzman01/backtesting-strategies/issues/104) Decidir cómo cuentan las pruebas_previas externas en la penalización Bonferroni (2026-11-24)
 - [#103](https://github.com/fguzman01/backtesting-strategies/issues/103) Verificar si el paper del bot cobra funding en posiciones de ~3 días (T7) (2026-11-24)
