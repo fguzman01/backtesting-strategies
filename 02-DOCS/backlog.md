@@ -10,14 +10,15 @@
 
 ## Espera tu decisión
 
-Nada.
+| # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
+|---|---|---|---|---|---|---|
+| [#118](https://github.com/fguzman01/backtesting-strategies/issues/118) | bt.puente: avisar si `desde` del informe es posterior al primer trade conocido | mejora | P2 | bajo | en-revision | fusionar o rechazar el PR |
 
 ## En marcha
 
 | # | Tarea | Tipo | Prio | Riesgo | Estado |
 |---|---|---|---|---|---|
 | [#112](https://github.com/fguzman01/backtesting-strategies/issues/112) | Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision | mejora | P2 | medio | en-curso |
-| [#118](https://github.com/fguzman01/backtesting-strategies/issues/118) | bt.puente: avisar si `desde` del informe es posterior al primer trade conocido | mejora | P2 | bajo | en-curso |
 | [#119](https://github.com/fguzman01/backtesting-strategies/issues/119) | bt.auditoria: silenciar el aviso de timeout en specs ya diagnosticadas | mejora | P3 | bajo | en-curso |
 
 ## Requiere sesión con Felipe
