@@ -5,14 +5,11 @@
 ## Recomendadas para esta semana
 
 1. **#112** Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision
-2. **#118** bt.puente: avisar si `desde` del informe es posterior al primer trade conocido
-3. **#119** bt.auditoria: silenciar el aviso de timeout en specs ya diagnosticadas
+2. **#119** bt.auditoria: silenciar el aviso de timeout en specs ya diagnosticadas
 
 ## Espera tu decisión
 
-| # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
-|---|---|---|---|---|---|---|
-| [#118](https://github.com/fguzman01/backtesting-strategies/issues/118) | bt.puente: avisar si `desde` del informe es posterior al primer trade conocido | mejora | P2 | bajo | en-revision | fusionar o rechazar el PR |
+Nada.
 
 ## En marcha
 
@@ -29,6 +26,7 @@
 
 ## Hechas (últimas 20)
 
+- [#118](https://github.com/fguzman01/backtesting-strategies/issues/118) bt.puente: avisar si `desde` del informe es posterior al primer trade conocido (2026-12-01)
 - [#120](https://github.com/fguzman01/backtesting-strategies/issues/120) Generar results/universo/listados.json en Actions para destrabar la idea 18 (2026-11-30)
 - [#111](https://github.com/fguzman01/backtesting-strategies/issues/111) Universo de perpetuos recién listados (desbloquea la idea 18) (2026-11-29)
 - [#104](https://github.com/fguzman01/backtesting-strategies/issues/104) Decidir cómo cuentan las pruebas_previas externas en la penalización Bonferroni (2026-11-24)
