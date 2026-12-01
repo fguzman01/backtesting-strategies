@@ -28,6 +28,7 @@ import argparse
 import dataclasses
 import json
 import sys
+from datetime import date, timedelta
 from pathlib import Path
 
 SPECS = Path("specs")
@@ -95,10 +96,38 @@ def resumen_md(inf: dict) -> str:
     alertas = alertas_de(inf)
     if alertas:
         lineas += ["", "**Alertas para el auditor:** " + ", ".join(f"`{a}`" for a in alertas)]
+    avisos = avisos_ventana(inf)
+    if avisos:
+        lineas += ["", "⚠️ **Ventana del paper dudosa** (`--cupo` exige `--desde`): " + "; ".join(avisos)]
     if any(e.get("sinR") for e in estrategias):
         lineas += ["", "Posiciones cerradas sin R en las notas (no cuentan): "
                    + ", ".join(f"{e['implementadaComo']} {e['sinR']}" for e in estrategias if e.get("sinR"))]
     return "\n".join(lineas) + "\n"
+
+
+def _aviso_ventana(e: dict, generado: str) -> str | None:
+    """Aviso si `paper.desde` es incompatible con haber operado: hay trades y empieza tarde."""
+    p = e["paper"]
+    desde = (p.get("desde") or "")[:10]
+    if not desde or not p.get("n"):
+        return None
+    primero = (p.get("primerTrade") or "")[:10]
+    if primero:
+        if desde > primero:
+            return f"{e['id']}: paper.desde {desde} es posterior al primer trade ({primero})"
+        return None
+    # Sin la fecha del primer trade: con un trade por día o más, n trades no caben en menos de n días.
+    limite = (date.fromisoformat(generado[:10]) - timedelta(days=int(p["n"]))).isoformat()
+    if desde > limite:
+        return (f"{e['id']}: paper.desde {desde} es posterior a {limite} (generado menos n={p['n']} días); "
+                "no cuadra con los trades del paper")
+    return None
+
+
+def avisos_ventana(inf: dict) -> list[str]:
+    """Avisos sobre `paper.desde` del informe (ventana dudosa); lista vacía si todo cuadra."""
+    avisos = (_aviso_ventana(e, inf["generado"]) for e in validar(inf))
+    return [a for a in avisos if a]
 
 
 def alertas_de(inf: dict) -> list[str]:
@@ -202,6 +231,9 @@ def paridad_cupo_md(inf: dict, cupo: int, desde: str | None, hasta: str | None, 
     hasta = hasta or inf["generado"][:10]
     lineas = [f"### Paridad con el cupo del bot ({cupo} por dirección)", ""]
     for e in validar(inf):
+        aviso = None if desde else _aviso_ventana(e, inf["generado"])
+        if aviso:
+            raise InformeInvalido(f"{aviso}; pasá --desde con la fecha del primer trade del paper")
         d = desde or (e["paper"].get("desde") or "")[:10]
         if not d:
             raise InformeInvalido(f"{e['id']}: el informe no trae la ventana del paper; pasá --desde")

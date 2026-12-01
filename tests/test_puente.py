@@ -203,3 +203,37 @@ def test_main_cupo_con_descarga_fallida_sale_con_2(tmp_path, monkeypatch):
     ruta = tmp_path / "inf.json"
     ruta.write_text(json.dumps(informe()), encoding="utf-8")
     assert puente.main([str(ruta), "--cupo", "3", "--desde", "2024-01-01"]) == 2
+
+
+def _con_desde(desde, **paper):
+    inf = informe()  # generado 2026-11-09, paper.n = 40 → límite 2026-09-30
+    inf["estrategias"][0]["paper"].update(desde=desde, **paper)
+    return inf
+
+
+def test_aviso_si_desde_es_posterior_al_primer_trade():
+    assert puente.avisos_ventana(_con_desde("2026-11-01", primerTrade="2026-10-05"))
+    assert not puente.avisos_ventana(_con_desde("2026-10-05", primerTrade="2026-10-05"))
+
+
+def test_aviso_sin_primer_trade_usa_generado_menos_n_dias():
+    assert puente.avisos_ventana(_con_desde("2026-11-01"))  # 40 trades no caben en 8 días
+    assert not puente.avisos_ventana(_con_desde("2026-09-01"))
+    assert not puente.avisos_ventana(informe())  # sin `desde` no hay nada que validar
+    inf = _con_desde("2026-11-08", n=0)
+    assert not puente.avisos_ventana(inf)  # sin trades no hay contradicción
+    assert "Ventana del paper dudosa" in puente.resumen_md(_con_desde("2026-11-01"))
+
+
+def test_cupo_con_aviso_exige_desde_explicito(tmp_path, monkeypatch):
+    import json
+
+    monkeypatch.setattr(puente, "bajar_faltantes", lambda s: [])
+    ruta = tmp_path / "inf.json"
+    ruta.write_text(json.dumps(_con_desde("2026-11-01")), encoding="utf-8")
+    with pytest.raises(puente.InformeInvalido, match="--desde"):
+        puente.paridad_cupo_md(_con_desde("2026-11-01"), 3, None, None, specs=tmp_path)
+    assert puente.main([str(ruta), "--cupo", "3"]) == 2
+    # con --desde explícito ya no corta por el aviso (llega a la spec, que no existe en tmp → 2 por otra causa)
+    with pytest.raises(FileNotFoundError):
+        puente.paridad_cupo_md(_con_desde("2026-11-01"), 3, "2026-10-01", None, specs=tmp_path)
