@@ -7,6 +7,7 @@ Uso:
     python -m bt.data BTCUSDT 1d 2020-01
     python -m bt.data PAXGUSDT 1d 2020-01 --mercado spot
     python -m bt.data BTCUSDT 1d 2020-01 --funding      # también data/funding/BTCUSDT.csv
+    python -m bt.data BTCUSDT metrics 2021-12            # open interest, largos/cortos, volumen comprador
 """
 
 from __future__ import annotations
@@ -29,6 +30,13 @@ BASES = {
 COLUMNAS = ["time", "open", "high", "low", "close", "volume"]
 DIR_DATOS = Path("data") / "klines"
 DIR_FUNDING = Path("data") / "funding"
+DIR_METRICAS = Path("data") / "metrics"
+# Columnas numéricas de las métricas diarias de futuros (cada 5 min). Se confirman en Actions
+# (`metricas-confirmar.yml`): el parseo usa los nombres del encabezado, no posiciones.
+COLUMNAS_METRICAS = [
+    "sum_open_interest", "sum_open_interest_value", "count_toptrader_long_short_ratio",
+    "sum_toptrader_long_short_ratio", "count_long_short_ratio", "sum_taker_long_short_vol_ratio",
+]
 
 
 def ruta_local(simbolo: str, intervalo: str, mercado: str = "futures", base: Path = DIR_DATOS) -> Path:
@@ -188,6 +196,107 @@ def cargar_funding(simbolo: str, base: Path = DIR_FUNDING) -> pd.Series:
     return pd.Series(df["rate"].astype(float).to_numpy(), index=indice)
 
 
+def parsear_metricas(blob: bytes) -> dict[int, list[str]]:
+    """Filas `create_time (ms UTC) -> valores de COLUMNAS_METRICAS` de un zip diario de métricas.
+
+    Usa el encabezado para ubicar las columnas; las que falten quedan vacías (NaN al cargar).
+    """
+    filas: dict[int, list[str]] = {}
+    with zipfile.ZipFile(io.BytesIO(blob)) as z:
+        for nombre in z.namelist():
+            lector = csv.reader(io.StringIO(z.read(nombre).decode()))
+            cab = next(lector, None)
+            if not cab or "create_time" not in cab:
+                raise ValueError(f"métricas sin columna create_time: {cab}")
+            pos = {c: i for i, c in enumerate(cab)}
+            for fila in lector:
+                if not fila or not fila[pos["create_time"]].strip():
+                    continue
+                t = int(pd.Timestamp(fila[pos["create_time"]], tz="UTC").timestamp() * 1000)
+                filas[t] = [fila[pos[c]] if c in pos and pos[c] < len(fila) else "" for c in COLUMNAS_METRICAS]
+    return filas
+
+
+def _dia_metricas(simbolo: str, d: dt.date) -> dict[int, list[str]]:
+    from bt.universo import S3  # mismo host espejo que usa el universo
+
+    nombre = f"metrics/{simbolo}/{simbolo}-metrics-{d.isoformat()}.zip"
+    for raiz in (f"{BASES['futures']}/daily", f"{S3}/data/futures/um/daily"):
+        blob = _get(f"{raiz}/{nombre}")
+        if blob:
+            return parsear_metricas(blob)
+    return {}
+
+
+def descargar_metricas(simbolo: str, desde: str = "2021-12", base: Path = DIR_METRICAS) -> Path:
+    """Métricas diarias de futuros → data/metrics/<SIMBOLO>.csv (time en ms = create_time, cada 5 min).
+
+    Incremental: con un CSV previo sólo se rebajan los últimos 3 días y lo que falte después. Un zip por día,
+    en hilos. Error claro si no hay ningún dato, o si no hay desde la fecha pedida.
+    """
+    simbolo = simbolo.upper()
+    hoy = dt.datetime.now(dt.UTC).date()
+    inicio = dt.datetime.strptime(desde, "%Y-%m").date()
+    destino = base / f"{simbolo}.csv"
+    filas: dict[int, list[str]] = {}
+    if destino.exists():
+        with destino.open() as f:
+            filas = {int(r[0]): r[1:] for r in csv.reader(f) if r and r[0].isdigit()}
+        if filas:
+            ultima = dt.datetime.fromtimestamp(max(filas) / 1000, dt.UTC).date()
+            primera = dt.datetime.fromtimestamp(min(filas) / 1000, dt.UTC).date()
+            if primera <= inicio + dt.timedelta(days=31):
+                inicio = max(inicio, ultima - dt.timedelta(days=3))
+    dias = []
+    d = inicio
+    while d < hoy:
+        dias.append(d)
+        d += dt.timedelta(days=1)
+    with ThreadPoolExecutor(HILOS) as ex:
+        for parte in ex.map(lambda d: _dia_metricas(simbolo, d), dias):
+            filas.update(parte)
+    if not filas:
+        raise RuntimeError(f"sin métricas de futuros para {simbolo} desde {desde} (¿símbolo sin perpetuo USDⓈ-M?)")
+    primera = dt.datetime.fromtimestamp(min(filas) / 1000, dt.UTC).date()
+    if primera > dt.datetime.strptime(desde, "%Y-%m").date() + dt.timedelta(days=31):
+        print(f"aviso: {simbolo} tiene métricas sólo desde {primera}, no desde {desde}")
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    with destino.open("w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["time", *COLUMNAS_METRICAS])
+        for t in sorted(filas):
+            w.writerow([t, *filas[t]])
+    return destino
+
+
+def cargar_metricas(simbolo: str, base: Path = DIR_METRICAS) -> pd.DataFrame:
+    """Métricas indexadas por `create_time` (UTC). Error claro si no se bajaron."""
+    ruta = base / f"{simbolo.upper()}.csv"
+    if not ruta.exists():
+        raise FileNotFoundError(f"{ruta} no existe. Bajalo con: python -m bt.data {simbolo} metrics 2021-12")
+    df = pd.read_csv(ruta)
+    df.index = pd.to_datetime(df.pop("time"), unit="ms", utc=True)
+    df.index.name = "create_time"
+    return df.astype(float).sort_index()
+
+
+def metricas_alineadas(df_velas: pd.DataFrame, metricas: pd.DataFrame, intervalo: str) -> pd.DataFrame:
+    """Columnas de métricas alineadas con las velas, sin look-ahead.
+
+    La vela `t` (índice = apertura) cierra en `t + intervalo`; recibe la ÚLTIMA fila con
+    `create_time <= cierre de t`. Así sólo ve lo publicado hasta su cierre y se ejecuta en `t+1`.
+    """
+    from bt.spec import INTERVALOS
+
+    cierre = df_velas.index + pd.Timedelta(minutes=INTERVALOS[intervalo])
+    izq = pd.DataFrame({"cierre": cierre}, index=df_velas.index).reset_index()
+    der = metricas.sort_index().reset_index().rename(columns={"create_time": "_pub"})
+    m = pd.merge_asof(izq.sort_values("cierre"), der, left_on="cierre", right_on="_pub", direction="backward")
+    m = m.sort_values(izq.columns[0]).set_index(izq.columns[0]).drop(columns=["cierre", "_pub"])
+    m.index.name = df_velas.index.name
+    return m
+
+
 def calidad(df: pd.DataFrame, minutos: int, desde=None, hasta=None) -> dict:
     """Problemas de datos dentro de una ventana: lo que el auditor revisa antes de creerle a un número."""
     if desde is not None:
@@ -265,6 +374,11 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--mercado", choices=sorted(BASES), default="futures")
     p.add_argument("--funding", action="store_true", help="bajar también el funding (sólo futuros)")
     a = p.parse_args(argv)
+    if a.intervalo == "metrics":
+        ruta = descargar_metricas(a.simbolo, a.desde)
+        df = cargar_metricas(a.simbolo, ruta.parent)
+        print(f"{ruta}: {len(df)} filas, {df.index[0]} → {df.index[-1]}")
+        return
     if a.funding:
         print(descargar_funding(a.simbolo, a.desde))
     ruta = descargar(a.simbolo, a.intervalo, a.desde, a.mercado)

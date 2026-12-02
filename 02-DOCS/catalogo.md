@@ -91,6 +91,14 @@ estacionalidad (cerrada).
 | «Quarter-hour effect»: dependencia serial y desbalance de órdenes en las aperturas de cuarto de hora (perpetuos de Binance) | Trading algorítmico periódico en los minutos 1, 5 y 15 de cada hora; el desbalance de órdenes de la apertura predice retornos de 4–12 h | [arXiv 2607.09426](https://arxiv.org/abs/2607.09426) (resumen leído; el texto no describe costos ni partición fuera de muestra) | C (preprint de un autor, sin costos visibles; el propio resumen dice que los efectos son más débiles a frecuencias gruesas) | Perpetuos Binance · datos de operaciones | No (señal por minuto) o sólo vía flujo de tomadores a 1h–4h | Parcial: desbalance de flujo ya descartado (idea 16) | Dudoso (comisión de 5 pb por lado) | Sólo catálogo: necesita volumen de tomadores (`bt.data` no lo guarda) |
 | Open interest y razón largos/cortos como señal direccional (versión académica) | Posicionamiento nuevo vs. rotación; cascadas de liquidación tras apalancamiento saturado | Búsqueda 2026-11-28: no hay estudio fuera de muestra con costos; sólo blogs y notas de mercado ([Binance Academy/blog](https://www.binance.com/en/blog/futures/421499824684900398), [CryptoSlate sobre un estudio de 7 cascadas](https://cryptoslate.com/new-bitcoin-study-shows-the-strongest-recurring-liquidation-warning-signs-cannot-warn-of-an-individual-crash/): ninguna señal avisó de manera consistente; K33: 30 días de retorno negativo medio tras picos de liquidaciones, 7 eventos) | D (anécdotas y n=7) | Perpetuos Binance · OI de 5m a 1d | Sí | No | Sin dato | Sin evidencia A/B: no entra a la cola. Esperar las métricas de futuros (#112) y medirlas por cribado sólo si hay un mecanismo propio, no por estos blogs |
 
+## Datos nuevos disponibles (2026-12-02, #112)
+
+`bt.data` baja ahora las métricas diarias de futuros (open interest, largos/cortos de traders grandes y de todas las
+cuentas, volumen comprador/vendedor de tomadores; cada 5 min, desde ~2021, **por confirmar** en Actions). Ver
+`02-DOCS/datos.md`. Las ideas que estaban bloqueadas por falta de posicionamiento (evidencia C: ideas 16, 26) pueden
+reabrirse con estos datos, siguiendo la regla 0 (mecanismo nuevo o más muestra). El investigador y el explorador deben
+tenerlos en cuenta.
+
 ## Fuentes revisadas
 
 | Fuente / tipo | Última revisión | Qué se sacó | Próxima vez |
