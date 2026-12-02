@@ -47,3 +47,15 @@ listados en 2020 (SOL, AVAX, NEAR, UNI, DOT) no ganan historia. Cuidados:
 - En la unión spot→futuro puede haber un salto chico por la base entre ambos mercados.
 - Las specs evaluadas antes de esta opción no cambian (no se re-evalúan), y la validación contra
   btc-signal-web sigue usando sólo futuros.
+
+## Métricas de futuros: open interest, largos/cortos, volumen comprador (desde 2026-12-02)
+
+- `python -m bt.data <SIM> metrics 2021-12` baja los zips **diarios** de
+  `data/futures/um/daily/metrics/<SIM>/` (cada 5 min) a `data/metrics/<SIM>.csv` (fuera de git, incremental).
+  Columnas: `sum_open_interest`, `sum_open_interest_value`, `count_toptrader_long_short_ratio`,
+  `sum_toptrader_long_short_ratio`, `count_long_short_ratio`, `sum_taker_long_short_vol_ratio`.
+- **Pendiente de confirmar en Actions** (`metricas-confirmar.yml`, a mano): URL, nombres de columnas y fecha de
+  inicio real (se espera ~2021, no 2017). El parseo usa los nombres del encabezado; si difieren, se ajusta
+  `COLUMNAS_METRICAS` y esta nota. Sin datos, `bt.data` sale con un error claro.
+- En una estrategia: `bt.data.metricas_alineadas(df_velas, cargar_metricas(sim), intervalo)`. La vela `t` recibe la
+  última fila con `create_time <= cierre de t` (sin look-ahead); `bt.checks.chequear_metricas_sin_futuro` lo verifica.

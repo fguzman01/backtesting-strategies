@@ -1,0 +1,40 @@
+# Paso previo de #112: confirma la URL y las columnas reales de las métricas diarias de futuros
+# (data.binance.vision no responde desde las sesiones). Baja un día de BTCUSDT y muestra el encabezado.
+# Sólo lee y muestra: no escribe nada en el repo.
+name: metricas-confirmar
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  confirmar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+      - name: Encabezado y primera fecha
+        run: |
+          python - <<'PY'
+          import datetime as dt, io, zipfile
+          from bt.data import BASES, S3, _get
+          d = dt.date.today() - dt.timedelta(days=3)
+          for raiz in (BASES["futures"], S3):
+              blob = _get(f"{raiz}/daily/metrics/BTCUSDT/BTCUSDT-metrics-{d}.zip")
+              print(raiz, "->", "ok" if blob else "sin respuesta")
+              if blob:
+                  z = zipfile.ZipFile(io.BytesIO(blob))
+                  print("\n".join(z.read(z.namelist()[0]).decode().splitlines()[:3]))
+                  break
+          for y, m in [(2020, 1), (2021, 1), (2021, 6), (2021, 12), (2022, 1)]:
+              b = _get(f"{BASES['futures']}/daily/metrics/BTCUSDT/BTCUSDT-metrics-{y}-{m:02d}-15.zip") or \
+                  _get(f"{S3}/daily/metrics/BTCUSDT/BTCUSDT-metrics-{y}-{m:02d}-15.zip")
+              print(y, m, "hay" if b else "no hay")
+          PY

@@ -77,3 +77,26 @@ def chequear_determinismo(
 
 def chequear_comision(cfg: Config) -> list[str]:
     return [] if cfg.fee_pct_por_lado > 0 else ["la corrida no aplica comisión"]
+
+
+def chequear_metricas_sin_futuro(
+    df_velas: pd.DataFrame, metricas: pd.DataFrame, alineadas: pd.DataFrame, intervalo: str
+) -> list[str]:
+    """Falla si la fila de métricas que ve la vela `t` se publicó después de su cierre.
+
+    Recalcula con la historia de métricas cortada en el cierre de `t`: si cambia, usaba el futuro.
+    """
+    from bt.data import metricas_alineadas
+    from bt.spec import INTERVALOS
+
+    problemas: list[str] = []
+    paso = pd.Timedelta(minutes=INTERVALOS[intervalo])
+    for pos in np.linspace(len(df_velas) // 3, len(df_velas) - 2, 5).astype(int):
+        corte = df_velas.index[pos] + paso
+        parcial = metricas_alineadas(df_velas.iloc[: pos + 1], metricas[metricas.index <= corte], intervalo)
+        a = alineadas.iloc[: pos + 1]
+        for col in parcial.columns:
+            igual = np.isclose(a[col].to_numpy(float), parcial[col].to_numpy(float), equal_nan=True)
+            if not igual.all():
+                problemas.append(f"look-ahead en métrica '{col}': cambia en {a.index[int(np.argmin(igual))]}")
+    return problemas
