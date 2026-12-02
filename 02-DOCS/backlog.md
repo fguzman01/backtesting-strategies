@@ -5,7 +5,8 @@
 ## Recomendadas para esta semana
 
 1. **#112** Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision
-2. **#119** bt.auditoria: silenciar el aviso de timeout en specs ya diagnosticadas
+2. **#126** Confirmar en Actions las métricas de futuros (paso 2 de #112)
+3. **#119** bt.auditoria: silenciar el aviso de timeout en specs ya diagnosticadas
 
 ## Espera tu decisión
 
@@ -16,6 +17,7 @@ Nada.
 | # | Tarea | Tipo | Prio | Riesgo | Estado |
 |---|---|---|---|---|---|
 | [#112](https://github.com/fguzman01/backtesting-strategies/issues/112) | Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision | mejora | P2 | medio | en-curso |
+| [#126](https://github.com/fguzman01/backtesting-strategies/issues/126) | Confirmar en Actions las métricas de futuros (paso 2 de #112) | mejora | P2 | bajo | aprobada |
 | [#119](https://github.com/fguzman01/backtesting-strategies/issues/119) | bt.auditoria: silenciar el aviso de timeout en specs ya diagnosticadas | mejora | P3 | bajo | en-curso |
 
 ## Requiere sesión con Felipe
