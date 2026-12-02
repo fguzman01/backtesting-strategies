@@ -31,7 +31,6 @@ COLUMNAS = ["time", "open", "high", "low", "close", "volume"]
 DIR_DATOS = Path("data") / "klines"
 DIR_FUNDING = Path("data") / "funding"
 DIR_METRICAS = Path("data") / "metrics"
-S3 = "https://s3-ap-northeast-1.amazonaws.com/data.binance.vision/data/futures/um"
 # Columnas numéricas de las métricas diarias de futuros (cada 5 min). Se confirman en Actions
 # (`metricas-confirmar.yml`): el parseo usa los nombres del encabezado, no posiciones.
 COLUMNAS_METRICAS = [
@@ -219,8 +218,10 @@ def parsear_metricas(blob: bytes) -> dict[int, list[str]]:
 
 
 def _dia_metricas(simbolo: str, d: dt.date) -> dict[int, list[str]]:
+    from bt.universo import S3  # mismo host espejo que usa el universo
+
     nombre = f"metrics/{simbolo}/{simbolo}-metrics-{d.isoformat()}.zip"
-    for raiz in (f"{BASES['futures']}/daily", f"{S3}/daily"):
+    for raiz in (f"{BASES['futures']}/daily", f"{S3}/data/futures/um/daily"):
         blob = _get(f"{raiz}/{nombre}")
         if blob:
             return parsear_metricas(blob)

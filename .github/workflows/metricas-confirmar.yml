@@ -24,7 +24,9 @@ jobs:
         run: |
           python - <<'PY'
           import datetime as dt, io, zipfile
-          from bt.data import BASES, S3, _get
+          from bt.data import BASES, _get
+          from bt.universo import S3
+          S3 = S3 + "/data/futures/um"
           d = dt.date.today() - dt.timedelta(days=3)
           for raiz in (BASES["futures"], S3):
               blob = _get(f"{raiz}/daily/metrics/BTCUSDT/BTCUSDT-metrics-{d}.zip")

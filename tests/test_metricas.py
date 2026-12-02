@@ -47,13 +47,13 @@ def test_sin_datos_error_claro(tmp_path, monkeypatch):
 
 
 def test_descarga_incremental(tmp_path, monkeypatch):
-    pedidos = []
     hoy = dt.datetime.now(dt.UTC).date()
-    ini = hoy - dt.timedelta(days=10)
+    ini = hoy - dt.timedelta(days=60)
+    pedidos = []
 
     def falso(url):
-        pedidos.append(url)
         d = dt.date.fromisoformat(url.rsplit("metrics-", 1)[1][:10])
+        pedidos.append(d)
         return zip_dia(d) if d >= ini else None
 
     monkeypatch.setattr(data, "_get", falso)
@@ -61,9 +61,11 @@ def test_descarga_incremental(tmp_path, monkeypatch):
     ruta = data.descargar_metricas("btcusdt", desde, tmp_path)
     df = data.cargar_metricas("BTCUSDT", tmp_path)
     assert ruta.name == "BTCUSDT.csv" and len(df) == 288 * (hoy - ini).days
+    ultima = (df.index[-1] - pd.Timedelta(minutes=5)).date()  # el último zip trae hasta 00:00 del día siguiente
     pedidos.clear()
     data.descargar_metricas("BTCUSDT", desde, tmp_path)
-    assert len(pedidos) <= 5 + 31  # sólo los últimos días (más los vacíos del mes)
+    assert min(pedidos) >= ultima - dt.timedelta(days=3)
+    assert len(set(pedidos)) <= 6
     assert len(data.cargar_metricas("BTCUSDT", tmp_path)) == len(df)
 
 
