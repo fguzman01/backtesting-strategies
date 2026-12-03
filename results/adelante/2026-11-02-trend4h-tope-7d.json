@@ -38,6 +38,44 @@
    },
    "lectura": "muestra_chica",
    "sugerencia": null
+  },
+  {
+   "fecha": "2026-12-03",
+   "commit": "c76e412+cambios",
+   "desde": "2026-11-01T00:00:00+00:00",
+   "ventana": [
+    "2026-11-01T00:00:00+00:00",
+    "2026-12-02T20:00:00+00:00"
+   ],
+   "n": 65,
+   "avgRNeto": 0.1275970111108066,
+   "ic95": [
+    -0.30424704619022713,
+    0.5594410684118404
+   ],
+   "maxDrawdownR": -23.2343,
+   "porSimbolo": {
+    "ADAUSDT": 6,
+    "AVAXUSDT": 4,
+    "BNBUSDT": 4,
+    "BTCUSDT": 4,
+    "DOGEUSDT": 5,
+    "DOTUSDT": 6,
+    "ETHUSDT": 4,
+    "LINKUSDT": 4,
+    "LTCUSDT": 4,
+    "NEARUSDT": 5,
+    "SOLUSDT": 4,
+    "TRXUSDT": 5,
+    "UNIUSDT": 5,
+    "XRPUSDT": 5
+   },
+   "referencia": {
+    "desarrollo": 0.24476554862349081,
+    "holdout": 0.03594134733076261
+   },
+   "lectura": "incierta",
+   "sugerencia": null
   }
  ],
  "nivel": "observacion"
