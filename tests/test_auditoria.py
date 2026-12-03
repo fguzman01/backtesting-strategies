@@ -230,6 +230,33 @@ def test_casi_todo_por_timeout_avisa(repo):
     assert por_nombre(auditoria.auditar(repo))["La regla de salida actúa (no todo es timeout)"].estado == OK
 
 
+def test_timeout_diagnosticado_no_avisa(repo):
+    e = _con_dev(ev(), ["2020-01-01", "2025-09-08"], [0.01, 0.1])
+    e["desarrollo"]["global"]["porMotivo"] = {"TIMEOUT": 30, "SL": 20}
+    escribir_ev(repo, e)
+    nombre = "La regla de salida actúa (no todo es timeout)"
+    assert por_nombre(auditoria.auditar(repo))[nombre].estado == AVISO
+    sid = next(iter(auditoria._evaluaciones(repo)))
+    # Fuente 1: archivo aparte (para las specs ya evaluadas, que no se editan).
+    ruta = repo / auditoria.DIAGNOSTICOS_TIMEOUT
+    ruta.parent.mkdir(exist_ok=True)
+    ruta.write_text(f'{sid}: "70% por timeout, esperado"\n', encoding="utf-8")
+    assert por_nombre(auditoria.auditar(repo))[nombre].estado == OK
+    # Una frase vacía no cuenta como diagnóstico.
+    ruta.write_text(f'{sid}: ""\n', encoding="utf-8")
+    assert por_nombre(auditoria.auditar(repo))[nombre].estado == AVISO
+    ruta.unlink()
+    # Fuente 2: campo `timeout_diagnosticado` en la spec.
+    escribir_spec(repo, {**SPEC, "id": sid, "timeout_diagnosticado": "tope de 7 velas, esperado"})
+    assert por_nombre(auditoria.auditar(repo))[nombre].estado == OK
+
+
+def test_otro_caso_sigue_avisando_si_otra_esta_diagnosticada():
+    evs = {sid: {"desarrollo": {"global": {"n": 10, "porMotivo": {"TIMEOUT": 9, "SL": 1}}}} for sid in ("a", "b")}
+    c = auditoria.chequear_salidas(evs, {"a"})
+    assert c.estado == AVISO and len(c.detalle) == 1 and c.detalle[0].startswith("b:")
+
+
 def test_calidad_de_datos(repo):
     malo = {"AUSDT": {"duplicadas": 2, "saltos": 0, "huecosPct": 0}}
     escribir_ev(repo, _con_dev(ev(), ["2020-01-01", "2025-09-08"], [0.01, 0.1], calidad=malo))
