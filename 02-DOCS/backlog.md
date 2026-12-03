@@ -6,13 +6,10 @@
 
 1. **#112** Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision
 2. **#126** Confirmar en Actions las métricas de futuros (paso 2 de #112)
-3. **#119** bt.auditoria: silenciar el aviso de timeout en specs ya diagnosticadas
 
 ## Espera tu decisión
 
-| # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
-|---|---|---|---|---|---|---|
-| [#119](https://github.com/fguzman01/backtesting-strategies/issues/119) | bt.auditoria: silenciar el aviso de timeout en specs ya diagnosticadas | mejora | P3 | bajo | en-revision | fusionar o rechazar el PR |
+Nada.
 
 ## En marcha
 
@@ -29,6 +26,7 @@
 
 ## Hechas (últimas 20)
 
+- [#119](https://github.com/fguzman01/backtesting-strategies/issues/119) bt.auditoria: silenciar el aviso de timeout en specs ya diagnosticadas (2026-12-03)
 - [#118](https://github.com/fguzman01/backtesting-strategies/issues/118) bt.puente: avisar si `desde` del informe es posterior al primer trade conocido (2026-12-01)
 - [#120](https://github.com/fguzman01/backtesting-strategies/issues/120) Generar results/universo/listados.json en Actions para destrabar la idea 18 (2026-11-30)
 - [#111](https://github.com/fguzman01/backtesting-strategies/issues/111) Universo de perpetuos recién listados (desbloquea la idea 18) (2026-11-29)
