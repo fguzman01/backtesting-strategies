@@ -38,6 +38,12 @@ regla y los mismos parámetros, sin `medicion` (no cambies nada de lo cribado).
 cuando #N se cierre») y ese issue ya está cerrado, pasala a `en cola` en este mismo PR y tomala. Si no,
 queda trabada sin que nadie lo note (pasó con la idea 17 y #81, 2026-11-17).
 
+**Si la idea que te toca está bloqueada por algo técnico** (falta un dato, un universo, una función del motor):
+no te limites a anotarlo en `ideas.md`. Abrí en ese mismo momento un issue con lo que falta, el comando o el archivo
+exacto, y `estado:aprobada` si la idea ya la aprobó Felipe (si no, `estado:propuesta`), y nombralo en la fila de la
+idea (`espera #N`). Así lo toma el diseñador y la regla de arriba la destraba sola cuando se cierre. Pasó con la idea
+18: dos corridas anotaron el bloqueo y nadie tuvo la tarea (27-nov → 3-dic, factory #129).
+
 Las ideas `en cola` vienen de Felipe, del auditor o del **explorador** semanal (con su evidencia en
 `02-DOCS/catalogo.md`: leé la fila de la estrategia antes de escribir la hipótesis).
 
