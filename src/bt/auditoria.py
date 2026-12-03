@@ -19,6 +19,8 @@ from collections import defaultdict
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+import yaml
+
 from bt.spec import SpecInvalida, cargar, listar
 
 OK, AVISO, FALLA = "ok", "aviso", "falla"
@@ -271,14 +273,44 @@ def chequear_rechazos_al_borde(evs: dict[str, dict]) -> Chequeo:
                    AVISO if borde else OK, borde)
 
 
-def chequear_salidas(evs: dict[str, dict]) -> Chequeo:
+DIAGNOSTICOS_TIMEOUT = Path("02-DOCS") / "timeouts-diagnosticados.yaml"
+
+
+def _timeouts_diagnosticados(raiz: Path) -> set[str]:
+    """Ids de specs con el timeout ya diagnosticado: no vuelven a avisar.
+
+    Dos fuentes: el campo opcional `timeout_diagnosticado` (una frase) en la spec —para las nuevas— y
+    `02-DOCS/timeouts-diagnosticados.yaml` (id: frase) para las ya evaluadas. Las evaluadas no se editan:
+    `chequear_preregistro` marca como violación cualquier cambio de la spec después de evaluarse.
+    """
+    ids: set[str] = set()
+    ruta = raiz / DIAGNOSTICOS_TIMEOUT
+    if ruta.exists():
+        d = yaml.safe_load(ruta.read_text(encoding="utf-8")) or {}
+        if isinstance(d, dict):
+            ids |= {str(k) for k, v in d.items() if str(v or "").strip()}
+    for ruta in listar(raiz / "specs"):
+        try:
+            d = yaml.safe_load(ruta.read_text(encoding="utf-8")) or {}
+        except yaml.YAMLError:
+            continue  # la spec rota la reporta chequear_specs
+        if isinstance(d, dict) and str(d.get("timeout_diagnosticado") or "").strip():
+            ids.add(ruta.stem)
+    return ids
+
+
+def chequear_salidas(evs: dict[str, dict], diagnosticados: frozenset[str] | set[str] = frozenset()) -> Chequeo:
     """Si la mayoría de las operaciones sale por timeout, la regla de salida no está actuando.
+
+    Las specs en `diagnosticados` (timeout ya explicado) no avisan, para que un caso nuevo no quede tapado.
 
     Propuesto por la auditoría del 2026-11-01: el chandelier de 2026-11-01-trend1d-chandelier-14d tuvo
     mediana de duración igual al tope (14 días), o sea que lo medido fue el timeout, no el trailing.
     """
     avisos = []
     for sid, ev in evs.items():
+        if sid in diagnosticados:
+            continue
         g = (ev.get("desarrollo") or {}).get("global") or {}
         n, motivos = g.get("n") or 0, g.get("porMotivo") or {}
         por_timeout = sum(v for m, v in motivos.items() if m.split("+")[-1] == "TIMEOUT")
@@ -449,7 +481,7 @@ def auditar(raiz: Path = Path(".")) -> list[Chequeo]:
         chequear_ventana(evs),
         chequear_calidad_datos(evs),
         chequear_rechazos_al_borde(evs),
-        chequear_salidas(evs),
+        chequear_salidas(evs, _timeouts_diagnosticados(raiz)),
         chequear_robustez(evs),
         chequear_desgaste_holdout(evs),
         chequear_ficha(raiz),

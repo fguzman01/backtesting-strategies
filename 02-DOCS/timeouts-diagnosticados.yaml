@@ -1,0 +1,11 @@
+# Specs ya evaluadas cuyo aviso de «mucho timeout» de bt.auditoria está diagnosticado (#119).
+# No se edita la spec evaluada (regla 1: tocarla después de evaluarse es una violación); el diagnóstico va acá.
+# Spec nueva: usar mejor el campo opcional `timeout_diagnosticado: "<frase>"` dentro de la propia spec.
+# Cada frase dice cuánto salió por timeout en desarrollo (al 2026-12-03) y que lo medido incluye el tope de tiempo.
+2026-10-31-trend1d-tope-7d: "73% por timeout con tope de 7 velas: es la variante que mide el tope (de ahí su nombre), no el trailing."
+2026-11-01-trend1d-chandelier-14d: "53% por timeout con tope de 14 velas: el chandelier casi no actúa; lo medido incluye el tope de tiempo."
+2026-11-18-momentum-transversal-1d: "68% por timeout con tope de 5 velas: en esta familia de momentum transversal lo medido es sobre todo el tope."
+2026-11-19-momentum-transversal-1d-ret1: "67% por timeout con tope de 5 velas: igual que su hermana 2026-11-18; lo medido es sobre todo el tope."
+2026-11-20-efecto-max-1d: "52% por timeout con tope de 7 velas: el trailing de 2 ATR actúa en menos de la mitad; lo medido incluye el tope."
+2026-11-23-beta-baja-1d: "54% por timeout con tope de 7 velas: el trailing de 2 ATR actúa en menos de la mitad; lo medido incluye el tope."
+2026-11-24-volatilidad-realizada-1d: "57% por timeout con tope de 7 velas: el trailing de 2 ATR actúa en menos de la mitad; lo medido incluye el tope."
