@@ -85,8 +85,15 @@ class Spec:
     solo_desarrollo: bool = False  # medición que nunca mira el holdout (ni de la hija, ni de la madre)
     pruebas_previas: int = 0  # variantes de la familia medidas FUERA de este repo (p. ej. btc-signal-web)
     dinamico_top: int | None = None  # universo dinámico: los `top` de cada mes (bt.universo)
+    listados_ventana: tuple[int, int] | None = None  # universo «listados»: días (desde, hasta) desde el listado
+    listados: dict | None = field(default=None, repr=False)  # {símbolo: fecha de listado}, lo resuelve evaluar
     miembros: dict | None = field(default=None, repr=False)  # {símbolo: meses AAAA-MM}, lo resuelve evaluar
     max_por_direccion: int | None = None  # cupo de cartera como en el bot (posiciones abiertas por dirección)
+
+    @property
+    def tolerante(self) -> bool:
+        """Universo con retirados (dinámico o listados): un símbolo sin velas en un tramo no es un error."""
+        return self.miembros is not None or self.listados is not None
 
     @property
     def minutos_por_vela(self) -> int:
@@ -127,7 +134,23 @@ def desde_dict(d: dict, ruta: Path | None = None) -> Spec:
         raise SpecInvalida(f"universo.mercado `{mercado}` inválido")
     dinamico = uni.get("dinamico")
     top = None
-    if dinamico is not None:
+    lis = uni.get("listados")
+    ventana_lis = None
+    if lis is not None:
+        # Perpetuos recién listados (bt.universo --listados): sólo cuentan los días `desde_dia`–`hasta_dia`
+        # desde la primera vela diaria de cada uno (el día 1 es esa vela). Retirados incluidos.
+        d0, d1 = (lis.get("desde_dia"), lis.get("hasta_dia")) if isinstance(lis, dict) else (None, None)
+        if not all(isinstance(x, int) and not isinstance(x, bool) for x in (d0, d1)) or not 1 <= d0 <= d1:
+            raise SpecInvalida("universo.listados necesita desde_dia y hasta_dia enteros con 1 ≤ desde_dia ≤ hasta_dia")
+        if mercado != "futures":
+            raise SpecInvalida("universo.listados sólo existe para futuros USDT")
+        if dinamico is not None:
+            raise SpecInvalida("universo.listados no se combina con universo.dinamico")
+        if uni.get("historia_spot"):
+            raise SpecInvalida("universo.listados no se combina con historia_spot (cuenta desde el listado)")
+        ventana_lis = (d0, d1)
+        simbolos = []
+    elif dinamico is not None:
         # Universo sin sesgo de supervivencia (bt.universo): los `top` más operados de cada mes.
         top = dinamico.get("top") if isinstance(dinamico, dict) else None
         if not isinstance(top, int) or not 1 <= top <= 50:
@@ -224,7 +247,7 @@ def desde_dict(d: dict, ruta: Path | None = None) -> Spec:
                 str(desde) if desde else None, criterio, ruta, d, historia_spot,
                 familia=familia, holdout_contaminado=bool(d.get("holdout_contaminado", False)),
                 madre=madre, max_por_direccion=cupo, pruebas_previas=previas, dinamico_top=top,
-                medicion=bool(d.get("medicion", False)), solo_desarrollo=solo_desarrollo)
+                listados_ventana=ventana_lis, medicion=bool(d.get("medicion", False)), solo_desarrollo=solo_desarrollo)
 
 
 def cargar(ruta: Path | str) -> Spec:

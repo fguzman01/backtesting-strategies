@@ -87,10 +87,14 @@ def _e(x) -> str:
 
 
 def _n_simbolos(e: dict) -> int:
-    return len(e["spec"]["universo"].get("simbolos") or (e.get("universoDinamico") or {}).get("simbolos", []))
+    return len(e["spec"]["universo"].get("simbolos") or (e.get("universoDinamico") or e.get("universoListados")
+                                                          or {}).get("simbolos", []))
 
 
 def _simbolos_txt(e: dict) -> str:
+    lis = e.get("universoListados")
+    if lis:
+        return f"listados: días {lis['desde_dia']}–{lis['hasta_dia']} tras el listado ({len(lis['simbolos'])} símbolos)"
     din = e.get("universoDinamico")
     if din:
         return f"dinámico: top {din['top']} de cada mes, con retirados ({len(din['simbolos'])} símbolos)"

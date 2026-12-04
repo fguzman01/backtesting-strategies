@@ -112,3 +112,99 @@ def test_no_cripto_confirmados_quedan_excluidos():
     for sim in ("SPCXUSDT", "DRAMUSDT", "SNXXUSDT"):
         assert not universo.es_candidato(sim)
     assert universo.es_candidato("SOLUSDT")
+
+
+# --- universo «listados» (#129) ---
+
+def _spec_listados(desde_dia=1, hasta_dia=14, **uni):
+    d = _spec()
+    d["universo"] = {"mercado": "futures", "listados": {"desde_dia": desde_dia, "hasta_dia": hasta_dia},
+                     "intervalo": "1d", "funding": False, **uni}
+    return d
+
+
+def test_spec_listados_valida():
+    s = desde_dict(_spec_listados(2, 5))
+    assert s.listados_ventana == (2, 5) and s.simbolos == [] and s.dinamico_top is None
+    for malo in (_spec_listados(0, 5), _spec_listados(6, 5), _spec_listados(1, 2.5), _spec_listados(True, 5)):
+        try:
+            desde_dict(malo)
+        except SpecInvalida:
+            continue
+        raise AssertionError("debía rechazar la ventana")
+    for extra in ({"dinamico": {"top": 5}}, {"historia_spot": True}, {"mercado": "spot", "funding": False}):
+        try:
+            desde_dict(_spec_listados(**extra))
+        except SpecInvalida:
+            continue
+        raise AssertionError(f"debía rechazar {extra}")
+
+
+def test_spec_sin_listados_queda_igual():
+    s = ev_mod.resolver_universo(desde_dict(_spec(universo={"mercado": "futures", "simbolos": ["AAAUSDT"],
+                                                            "intervalo": "1d", "funding": False})))
+    assert s.listados is None and s.listados_ventana is None and not s.tolerante and s.simbolos == ["AAAUSDT"]
+
+
+def test_listados_falta_el_archivo_da_error_claro(tmp_path):
+    try:
+        universo.cargar_listados(tmp_path / "no_existe.json")
+    except FileNotFoundError as e:
+        assert "python -m bt.universo --listados" in str(e)
+    else:
+        raise AssertionError("debía fallar")
+
+
+def _vela_desde(listado, fin="2021-03-31", semilla=0):
+    return _mercado(semilla, fin=fin).loc[listado:]
+
+
+def test_listados_cada_perpetuo_solo_cuenta_en_su_ventana_y_el_retirado_cuenta(monkeypatch):
+    tabla = {"AAAUSDT": "2020-01-10", "BBBUSDT": "2020-06-20", "MUERTOUSDT": "2020-03-01"}
+    monkeypatch.setattr(universo, "cargar_listados", lambda ruta=universo.LISTADOS: tabla)
+    spec = ev_mod.resolver_universo(desde_dict(_spec_listados(2, 30)))
+    assert spec.simbolos == ["AAAUSDT", "BBBUSDT", "MUERTOUSDT"]
+    # El motor necesita historia previa para la señal: con entrada=20 las primeras señales llegan tarde, así
+    # que se prueba el filtro directamente con trades sintéticos en los bordes de la ventana.
+    from bt.engine import Trade
+    campos = Trade.__dataclass_fields__
+    base = {k: None for k in campos}
+    def tr(f):
+        return Trade(**{**base, "senal_en": f, "abierto_en": f})
+    fechas = ["2020-01-09", "2020-01-10", "2020-01-11", "2020-02-08", "2020-02-09", "2020-02-10"]
+    out = ev_mod._en_universo(spec, "AAAUSDT", [tr(f) for f in fechas])
+    # días 2–30 desde el 2020-01-10 (día 1): 2020-01-11 … 2020-02-08 (el día 30)
+    assert [t.senal_en for t in out] == ["2020-01-11", "2020-02-08"]
+    assert ev_mod._en_universo(spec, "BBBUSDT", [tr("2020-01-11")]) == []          # BBB aún no existía
+    assert len(ev_mod._en_universo(spec, "BBBUSDT", [tr("2020-06-21")])) == 1
+    assert len(ev_mod._en_universo(spec, "MUERTOUSDT", [tr("2020-03-02")])) == 1    # el retirado sigue contando
+    assert ev_mod._en_universo(spec, "OTROUSDT", [tr("2020-03-02")]) == []          # fuera de la tabla
+
+
+def test_listados_tramo_completo_tolera_retirados_y_filtra(monkeypatch):
+    tabla = {"AAAUSDT": "2020-01-10", "MUERTOUSDT": "2020-03-01"}
+    datos = {"AAAUSDT": _mercado(1, fin="2026-10-30"), "MUERTOUSDT": _vela_desde("2020-03-01", "2020-12-31", 3)}
+    monkeypatch.setattr(universo, "cargar_listados", lambda ruta=universo.LISTADOS: tabla)
+    spec = ev_mod.resolver_universo(desde_dict(_spec_listados(1, 400)))
+    assert spec.tolerante
+    t = ev_mod._tramo(spec, lambda s, i, m: datos[s], lambda s: None, holdout=False)
+    assert "MUERTOUSDT" in t["porSimbolo"] and t["porSimbolo"]["MUERTOUSDT"]["n"] > 0
+    # AAA cuenta sólo hasta 400 días tras el listado: todo su trade abre antes de 2021-02-14
+    h = ev_mod._tramo(spec, lambda s, i, m: datos[s], lambda s: None, holdout=True)
+    assert h["porSimbolo"].get("AAAUSDT", {"n": 0})["n"] == 0
+    assert any("MUERTOUSDT" in x for x in h["simbolosSinDatos"])
+
+
+def test_listados_la_fecha_de_listado_no_mira_el_futuro_y_se_detecta_el_lookahead_plantado():
+    from bt.checks import chequear_lookahead
+    from bt.strategies import tendencia_donchian
+    df = _mercado(5)
+    assert chequear_lookahead(tendencia_donchian.senales, df, entrada=20, salida=10) == []
+    # La fecha de listado es la primera vela: no cambia al cortar la historia después.
+    assert df.iloc[:100].index[0] == df.index[0]
+
+    def con_futuro(d, **_):
+        out = tendencia_donchian.senales(d, entrada=20, salida=10).copy()
+        out["entrada_larga"] = (d["close"].shift(-1) > d["close"]).fillna(False)  # mira t+1: plantado
+        return out
+    assert chequear_lookahead(con_futuro, df)

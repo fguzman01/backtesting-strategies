@@ -54,6 +54,9 @@ def resolver_universo(spec: Spec, tabla: dict | None = None) -> Spec:
 
     from bt import universo
 
+    if spec.listados_ventana and spec.listados is None:
+        tabla_l = universo.cargar_listados()
+        return dataclasses.replace(spec, simbolos=sorted(tabla_l), listados=dict(sorted(tabla_l.items())))
     if not spec.dinamico_top or spec.miembros is not None:
         return spec
     tabla = tabla if tabla is not None else universo.cargar_tabla()
@@ -63,7 +66,21 @@ def resolver_universo(spec: Spec, tabla: dict | None = None) -> Spec:
 
 
 def _en_universo(spec: Spec, s: str, trades: list[Trade]) -> list[Trade]:
-    """Con universo dinámico, sólo cuentan las señales de los meses en que el símbolo era del top."""
+    """Con universo dinámico, sólo cuentan las señales de los meses en que el símbolo era del top; con
+    «listados», las de los días `desde`–`hasta` desde su fecha de listado (la señal en `t` ya conocía esa fecha)."""
+    if spec.listados is not None:
+        if s not in spec.listados:
+            return []
+        d0, d1 = spec.listados_ventana
+        lista = pd.Timestamp(spec.listados[s])
+        ini, fin = lista + pd.Timedelta(days=d0 - 1), lista + pd.Timedelta(days=d1)  # [ini, fin)
+        out = []
+        for t in trades:
+            f = pd.Timestamp(t.senal_en or t.abierto_en)
+            f = f.tz_convert("UTC").tz_localize(None) if f.tzinfo else f
+            if ini <= f < fin:
+                out.append(t)
+        return out
     if spec.miembros is None:
         return trades
     meses = set(spec.miembros.get(s, ()))
@@ -100,7 +117,7 @@ def _tramo(spec: Spec, cargar_velas: CargarVelas, cargar_funding: CargarFunding,
             try:
                 velas_c[s] = _velas(s)
             except (ValueError, FileNotFoundError) as e:
-                if spec.miembros is None:
+                if not spec.tolerante:
                     raise
                 sin_datos.append(f"{s}: {e}")
         fund_c = {s: cargar_funding(s) for s in velas_c} if spec.funding else {}
@@ -111,7 +128,7 @@ def _tramo(spec: Spec, cargar_velas: CargarVelas, cargar_funding: CargarFunding,
                 funding=fund_c,
             )
         except (ValueError, FileNotFoundError) as e:
-            if spec.miembros is None:
+            if not spec.tolerante:
                 raise
             sin_datos.append(str(e))
             rs = {}
@@ -134,7 +151,7 @@ def _tramo(spec: Spec, cargar_velas: CargarVelas, cargar_funding: CargarFunding,
                 )
         except (ValueError, FileNotFoundError) as e:
             # Con universo dinámico, un retirado puede no tener velas en este tramo: no es un error.
-            if spec.miembros is None:
+            if not spec.tolerante:
                 raise
             sin_datos.append(f"{s}: {e}")
             continue
@@ -460,6 +477,8 @@ def evaluar(
         "preregistro": preregistro(spec),
         "maxPorDireccion": spec.max_por_direccion,
         "universoDinamico": {"top": spec.dinamico_top, "simbolos": spec.simbolos} if spec.dinamico_top else None,
+        "universoListados": ({"desde_dia": spec.listados_ventana[0], "hasta_dia": spec.listados_ventana[1],
+                              "simbolos": spec.simbolos} if spec.listados_ventana else None),
         "comparacionMadre": madre,
         "estabilidad": estab,
         "desarrollo": dev,
@@ -494,6 +513,10 @@ def _fmt_dias(x: float | None) -> str:
 
 def _universo_txt(ev: dict) -> str:
     u, din = ev["spec"]["universo"], ev.get("universoDinamico")
+    lis = ev.get("universoListados")
+    if lis:
+        return (f"listados: días {lis['desde_dia']}–{lis['hasta_dia']} desde el listado de cada perpetuo, "
+                f"incluidos los retirados ({len(lis['simbolos'])} símbolos en total)")
     if din:
         return (f"dinámico: los {din['top']} más operados de cada mes, incluidos los retirados "
                 f"({len(din['simbolos'])} símbolos en total)")

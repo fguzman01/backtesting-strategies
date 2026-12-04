@@ -187,6 +187,15 @@ def fechas_listado(
     return dict(sorted(out.items()))
 
 
+def cargar_listados(ruta: Path = LISTADOS) -> dict[str, str]:
+    """{símbolo: fecha de listado (primera vela diaria)} de `results/universo/listados.json`."""
+    if not ruta.exists():
+        raise FileNotFoundError(
+            f"falta {ruta}; generalo con `python -m bt.universo --listados` (o el workflow listados.yml)"
+        )
+    return json.loads(ruta.read_text(encoding="utf-8"))
+
+
 def construir_listados(ruta: Path = LISTADOS) -> Path:
     existentes = json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() else {}
     tabla = fechas_listado(existentes=existentes)
