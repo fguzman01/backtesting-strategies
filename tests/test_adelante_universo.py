@@ -195,16 +195,28 @@ def test_listados_tramo_completo_tolera_retirados_y_filtra(monkeypatch):
     assert any("MUERTOUSDT" in x for x in h["simbolosSinDatos"])
 
 
-def test_listados_la_fecha_de_listado_no_mira_el_futuro_y_se_detecta_el_lookahead_plantado():
-    from bt.checks import chequear_lookahead
-    from bt.strategies import tendencia_donchian
-    df = _mercado(5)
-    assert chequear_lookahead(tendencia_donchian.senales, df, entrada=20, salida=10) == []
-    # La fecha de listado es la primera vela: no cambia al cortar la historia después.
-    assert df.iloc[:100].index[0] == df.index[0]
+def test_listados_el_filtro_usa_solo_fecha_de_listado_y_de_senal(monkeypatch):
+    """Cada trade se decide con SU fecha de señal y la fecha de listado: lo que pase después no cuenta."""
+    from bt.engine import Trade
+    base = {k: None for k in Trade.__dataclass_fields__}
 
-    def con_futuro(d, **_):
-        out = tendencia_donchian.senales(d, entrada=20, salida=10).copy()
-        out["entrada_larga"] = (d["close"].shift(-1) > d["close"]).fillna(False)  # mira t+1: plantado
-        return out
-    assert chequear_lookahead(con_futuro, df)
+    def tr(f):
+        return Trade(**{**base, "senal_en": f, "abierto_en": f})
+    monkeypatch.setattr(universo, "cargar_listados", lambda ruta=universo.LISTADOS: {"AAAUSDT": "2020-05-01"})
+    spec = ev_mod.resolver_universo(desde_dict(_spec_listados(1, 3)))
+    t0, t1, t2 = tr("2020-04-30"), tr("2020-05-01"), tr("2020-05-04")
+    solo = ev_mod._en_universo(spec, "AAAUSDT", [t1])
+    con_futuro = ev_mod._en_universo(spec, "AAAUSDT", [t0, t1, t2, tr("2021-01-01")])
+    assert solo == [t1] and con_futuro == [t1]          # antes del listado y después de la ventana: fuera
+    assert ev_mod._en_universo(spec, "AAAUSDT", []) == []
+
+
+def test_entrada_aprobada_con_listados_lleva_simbolos_y_no_se_marca_como_vivos(monkeypatch):
+    ev = {"id": "x", "spec": {"estrategia": {"modulo": "m"}, "universo": {"intervalo": "1d"}, "config": {}},
+          "universoListados": {"desde_dia": 1, "hasta_dia": 5, "simbolos": ["AAAUSDT", "BBBUSDT"]},
+          "desarrollo": {"ventana": ["a", "b"], "global": {"n": 1, "avgRNeto": 0.1, "ic95": [0, 1]}},
+          "holdout": {"ventana": ["a", "b"], "global": {"n": 1, "avgRNeto": 0.1, "ic95": [0, 1]}},
+          "fecha": "2026-12-04", "commit": "c"}
+    e = ev_mod._entrada_aprobada(ev)
+    assert e["simbolos"] == ["AAAUSDT", "BBBUSDT"] and e["universo_listados"] == {"desde_dia": 1, "hasta_dia": 5}
+    assert not (not e.get("universo_dinamico_top") and not e.get("universo_listados"))

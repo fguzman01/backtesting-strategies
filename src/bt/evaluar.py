@@ -639,7 +639,9 @@ def _entrada_aprobada(ev: dict) -> dict:
         "params": s["estrategia"].get("params") or {},
         "mercado": s["universo"].get("mercado", "futures"),
         "intervalo": s["universo"]["intervalo"],
-        "simbolos": s["universo"].get("simbolos") or (ev.get("universoDinamico") or {}).get("simbolos", []),
+        "simbolos": s["universo"].get("simbolos")
+        or (ev.get("universoDinamico") or ev.get("universoListados") or {}).get("simbolos", []),
+        "universo_listados": {k: v for k, v in (ev.get("universoListados") or {}).items() if k != "simbolos"} or None,
         "universo_dinamico_top": (ev.get("universoDinamico") or {}).get("top"),
         "config": s.get("config") or {},
         "desarrollo": resumen(ev["desarrollo"]),
