@@ -160,3 +160,9 @@ se rechazó porque el azar rendía más que la regla).
 Al 2026-10-11, producción de btc-signal-web: 91 trades, −0.332R, mientras el backtest daba ~0.
 Deslizamiento y cooldowns ya descartados como causa. Hasta explicarla, un backtest positivo es
 condición necesaria, no suficiente: por eso lo aprobado pasa primero por paper.
+
+**Universo «listados» (desde 2026-12-04):** `universo.listados: {desde_dia: 1, hasta_dia: 14}` toma todos
+los perpetuos de `results/universo/listados.json` (retirados incluidos; lo arma `bt.universo --listados`,
+workflow `listados.yml`; sin el archivo falla diciendo cómo generarlo). De cada uno sólo cuentan las
+señales de los días `desde_dia`–`hasta_dia` desde su primera vela diaria (día 1 = esa vela, conocida al
+momento de la señal: sin look-ahead). Es para estudios de eventos de listado; no se combina con `dinamico`.

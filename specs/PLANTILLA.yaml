@@ -41,6 +41,10 @@ universo:
   # operados de CADA mes, incluidos los que Binance retiró después (bt.universo). Sólo futuros cripto,
   # la tabla empieza en 2020-04, sin historia_spot.
   # dinamico: {top: 20}
+  # O, para estudios de eventos de listado (no se combina con dinamico ni historia_spot): todos los perpetuos de
+  # results/universo/listados.json (retirados incluidos); de cada uno cuentan sólo las señales de los días
+  # desde_dia..hasta_dia desde su primera vela diaria (día 1 = esa vela). Sin simbolos.
+  # listados: {desde_dia: 1, hasta_dia: 14}
   intervalo: 1d             # 5m 15m 30m 1h 2h 4h 6h 8h 12h 1d
   # Señal 5m–30m: stop y objetivo suelen caer en la misma vela y el orden decide el resultado. El motor
   # (bt.engine.simular, intrabar=velas_1m) lo resuelve con velas de 1m; sin eso el scalp sale optimista o
