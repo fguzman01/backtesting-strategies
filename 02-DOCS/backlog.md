@@ -4,15 +4,12 @@
 
 ## Recomendadas para esta semana
 
-1. **#129** Universo «listados» en bt.spec/bt.evaluar (destraba la idea 18)
-2. **#112** Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision
-3. **#126** Confirmar en Actions las métricas de futuros (paso 2 de #112)
+1. **#112** Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision
+2. **#126** Confirmar en Actions las métricas de futuros (paso 2 de #112)
 
 ## Espera tu decisión
 
-| # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
-|---|---|---|---|---|---|---|
-| [#129](https://github.com/fguzman01/backtesting-strategies/issues/129) | Universo «listados» en bt.spec/bt.evaluar (destraba la idea 18) | mejora | P1 | medio | en-revision | fusionar o rechazar el PR |
+Nada.
 
 ## En marcha
 
@@ -29,6 +26,7 @@
 
 ## Hechas (últimas 20)
 
+- [#129](https://github.com/fguzman01/backtesting-strategies/issues/129) Universo «listados» en bt.spec/bt.evaluar (destraba la idea 18) (2026-12-04)
 - [#119](https://github.com/fguzman01/backtesting-strategies/issues/119) bt.auditoria: silenciar el aviso de timeout en specs ya diagnosticadas (2026-12-03)
 - [#118](https://github.com/fguzman01/backtesting-strategies/issues/118) bt.puente: avisar si `desde` del informe es posterior al primer trade conocido (2026-12-01)
 - [#120](https://github.com/fguzman01/backtesting-strategies/issues/120) Generar results/universo/listados.json en Actions para destrabar la idea 18 (2026-11-30)
