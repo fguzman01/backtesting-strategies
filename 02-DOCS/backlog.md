@@ -4,25 +4,25 @@
 
 ## Recomendadas para esta semana
 
-1. **#112** Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision
-2. **#126** Confirmar en Actions las métricas de futuros (paso 2 de #112)
-3. **#134** bt.puente: leer `desde` del nivel de la estrategia (hoy el aviso de ventana es código muerto con el informe real)
+1. **#134** bt.puente: leer `desde` del nivel de la estrategia (hoy el aviso de ventana es código muerto con el informe real)
+2. **#112** Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision
+3. **#126** Confirmar en Actions las métricas de futuros (paso 2 de #112)
 
 ## Espera tu decisión
 
 | # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
 |---|---|---|---|---|---|---|
-| [#134](https://github.com/fguzman01/backtesting-strategies/issues/134) | bt.puente: leer `desde` del nivel de la estrategia (hoy el aviso de ventana es código muerto con el informe real) | bug | P1 | bajo | propuesta | aprobar o descartar |
 | [#136](https://github.com/fguzman01/backtesting-strategies/issues/136) | Destrabar la idea 18: actualizar su fila en ideas.md ahora que #129 y listados.json existen | mejora | P1 | bajo | propuesta | aprobar o descartar |
-| [#135](https://github.com/fguzman01/backtesting-strategies/issues/135) | Correr `bt.puente --cupo 3` semanal en Actions (única fila «No» de la paridad con el bot) | mejora | P2 | alto | propuesta | aprobar o descartar |
 | [#137](https://github.com/fguzman01/backtesting-strategies/issues/137) | Cola de ideas vacía por 4 corridas del explorador: decidir una familia nueva o reabrir una en pausa | mejora | P2 | bajo | propuesta | aprobar o descartar |
 
 ## En marcha
 
 | # | Tarea | Tipo | Prio | Riesgo | Estado |
 |---|---|---|---|---|---|
+| [#134](https://github.com/fguzman01/backtesting-strategies/issues/134) | bt.puente: leer `desde` del nivel de la estrategia (hoy el aviso de ventana es código muerto con el informe real) | bug | P1 | bajo | aprobada |
 | [#112](https://github.com/fguzman01/backtesting-strategies/issues/112) | Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision | mejora | P2 | medio | en-curso |
 | [#126](https://github.com/fguzman01/backtesting-strategies/issues/126) | Confirmar en Actions las métricas de futuros (paso 2 de #112) | mejora | P2 | bajo | en-curso |
+| [#135](https://github.com/fguzman01/backtesting-strategies/issues/135) | Correr `bt.puente --cupo 3` semanal en Actions (única fila «No» de la paridad con el bot) | mejora | P2 | alto | aprobada |
 
 ## Requiere sesión con Felipe
 
