@@ -8,6 +8,14 @@ backtest quedó por encima del intervalo de ±2 EE del paper.
 Además se anotan acá los issues `retro` de la factory (comentarios del bot sobre una ficha o una
 aprobada) y qué se hizo con cada uno.
 
+## Informe del 2026-12-05 (PROD, commit 0d61542)
+
+| Estrategia | Nivel | Paper n | Paper avgR ±2 EE | Holdout backtest | Lectura | Madre en la misma ventana |
+|---|---|---|---|---|---|---|
+| `2026-11-02-trend4h-tope-7d` → TREND_4H_T7 | observacion | 23 (+3 abiertas) | +0.163 [-0.655, +0.981] | +0.036 (n=916) | muestra chica: no se concluye | TREND_4H: n=0 —; diferencia — — |
+
+Issues `retro` abiertos al 2026-12-06: ninguno. Lectura: T7 pasó de +0.198 (n=18, 11-28) a +0.163 (n=23, 12-05), ±2 EE de ±0.82R: muestra chica, no se concluye (23 de 60 cerradas, ~34 días de 3 meses). Ningún umbral se cumple. **Dato a corregir:** el informe publica `desde` (2026-12-04) al nivel de la estrategia, no en `paper`, y vuelve a ser posterior al primer trade (≈2026-11-02): `bt.puente` lee `paper.desde`, así que su aviso de ventana no se dispara (ver auditoría 2026-12-06, mejora 1). Para `--cupo` usar `--desde 2026-11-02`.
+
 ## Informe del 2026-11-28 (PROD, commit 036103b)
 
 | Estrategia | Nivel | Paper n | Paper avgR ±2 EE | Holdout backtest | Lectura | Madre en la misma ventana |
