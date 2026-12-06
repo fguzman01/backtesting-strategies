@@ -6,10 +6,14 @@
 
 1. **#112** Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision
 2. **#126** Confirmar en Actions las métricas de futuros (paso 2 de #112)
+3. **#134** bt.puente: leer `desde` del nivel de la estrategia (hoy el aviso de ventana es código muerto con el informe real)
 
 ## Espera tu decisión
 
-Nada.
+| # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
+|---|---|---|---|---|---|---|
+| [#134](https://github.com/fguzman01/backtesting-strategies/issues/134) | bt.puente: leer `desde` del nivel de la estrategia (hoy el aviso de ventana es código muerto con el informe real) | bug | P1 | bajo | propuesta | aprobar o descartar |
+| [#135](https://github.com/fguzman01/backtesting-strategies/issues/135) | Correr `bt.puente --cupo 3` semanal en Actions (única fila «No» de la paridad con el bot) | mejora | P2 | alto | propuesta | aprobar o descartar |
 
 ## En marcha
 
