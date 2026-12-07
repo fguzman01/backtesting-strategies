@@ -18,10 +18,10 @@ de cada agente. «Pruebas» cuenta las evaluaciones de la factory más las exter
 
 | Familia | Estado | Datos | Pruebas | Ideas en cola | Nota |
 |---|---|---|---|---|---|
-| Posicionamiento y apalancamiento (open interest, largos/cortos, tomadores) | **abierta** | métricas de futuros (`bt.data`, desde ~2021) | 0 | 0 | prioritaria; datos listos el 3-dic |
-| Listados de perpetuos | **abierta** | `listados.json` + universo `listados` | 1 (corto día 2: +0.086, no pasa) | 0 | otros sentidos/ventanas con mecanismo distinto |
+| Posicionamiento y apalancamiento (open interest, largos/cortos, tomadores) | **abierta** | métricas de futuros (`bt.data`, desde ~2021) | 0 | 2 (ideas 29, 30) | prioritaria; datos listos el 3-dic |
+| Listados de perpetuos | **abierta** | `listados.json` + universo `listados` | 1 (corto día 2: +0.086, no pasa) | 0 (31 como propuesta) | otros sentidos/ventanas con mecanismo distinto |
 | Régimen de mercado (volatilidad, tendencia de BTC como filtro de otra señal) | **abierta** | velas | 0 | 0 | filtros sobre familias abiertas, no sobre tendencia |
-| Continuación por volumen | abierta | velas (volumen total) | 1 (idea 13: −0.046) | 0 | sólo con mecanismo nuevo; se amplía con #142 (volumen de tomadores por vela) |
+| Continuación por volumen | abierta | velas (volumen total) | 1 (idea 13: −0.046) | 1 (idea 32) | sólo con mecanismo nuevo; se amplía con #142 (volumen de tomadores por vela) |
 | Base perpetuo–spot | sin datos | `premiumIndexKlines` (#142) | 0 | 0 | se abre cuando estén los datos |
 | Flujo de tomadores por vela | sin datos | columna taker de las velas (#142) | 0 (idea 16 descartada sin medir) | 0 | se abre cuando estén los datos |
 | Tendencia | saturada | velas | 15 (5 acá) | 0 | sólo T7 en paper; no más variantes |
