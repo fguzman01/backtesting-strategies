@@ -29,3 +29,18 @@ def test_anotar_en_ideas_dice_si_pasa_el_cribado(tmp_path):
     anotar_en_ideas({**base, "id": "c-2", "veredicto": "RECHAZADA", "motivos": ["desarrollo: falla «tramos»"]}, ruta)
     texto = ruta.read_text(encoding="utf-8")
     assert "→ **pasa el cribado: va a pre-registro completo**" in texto and "→ **no pasa el cribado**" in texto
+
+
+def test_anotar_en_ideas_con_flechas_viejas_en_la_fila(tmp_path):
+    """Una fila con notas viejas que ya traen «→ **» igual recibe el veredicto (pasó con la idea 18, 2026-12-07)."""
+    from bt.evaluar import anotar_en_ideas
+
+    ruta = tmp_path / "ideas.md"
+    ruta.write_text("| 18 | x | **pre-registrada** (l-1): cribado. Antes: espera #129 → **en cola (cribado)** |\n",
+                    encoding="utf-8")
+    ev = {"id": "l-1", "veredicto": "RECHAZADA", "nivel": None, "fecha": "2026-12-07T06:00:00+00:00", "holdout": None,
+          "spec": {"solo_desarrollo": True}, "motivos": ["desarrollo: falla «tramos»"],
+          "desarrollo": {"global": {"n": 447, "avgRNeto": 0.086, "ic95": [-0.003, 0.175]}}}
+    assert anotar_en_ideas(ev, ruta)
+    assert "→ **no pasa el cribado** (2026-12-07)" in ruta.read_text(encoding="utf-8")
+    assert not anotar_en_ideas(ev, ruta)

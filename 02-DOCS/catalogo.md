@@ -33,9 +33,9 @@ prioridad** por la regla de abajo; el motor transversal queda disponible. Sus id
 cribado») sale de prioridad, y sus ideas en cola pasan a `en pausa (rotación)` hasta que Felipe decida. El explorador
 trae ideas de **otras** familias. Así no se gasta una semana entera de pruebas en una familia que no da.
 
-**Próxima familia prioritaria (Felipe, 2026-11-26): posicionamiento y apalancamiento**, en cuanto la factory baje
-las métricas de futuros de Binance (#112: open interest, relación largos/cortos, volumen de compradores vs vendedores).
-Desde esa corrida, el explorador busca ahí primero: cambios de open interest con precio, extremos de largos/cortos,
+**Familia prioritaria (Felipe, 2026-11-26): posicionamiento y apalancamiento.** Las métricas de futuros de Binance
+(open interest, relación largos/cortos, volumen de compradores vs vendedores) **ya están disponibles** en `bt.data`
+(confirmadas el 2026-12-03, `02-DOCS/datos.md`). El explorador busca ahí primero: cambios de open interest con precio, extremos de largos/cortos,
 desbalance de tomadores con posicionamiento. Las ideas C de esta familia entran a cribado.
 
 **Fuera de prioridad:** corte transversal diario (desde 2026-11-24), variantes de tendencia (la familia suma 15 pruebas), funding/base (cerrados) y
@@ -98,7 +98,7 @@ estacionalidad (cerrada).
 ## Datos nuevos disponibles (2026-12-02, #112)
 
 `bt.data` baja ahora las métricas diarias de futuros (open interest, largos/cortos de traders grandes y de todas las
-cuentas, volumen comprador/vendedor de tomadores; cada 5 min, desde ~2021, **por confirmar** en Actions). Ver
+cuentas, volumen comprador/vendedor de tomadores; cada 5 min con huecos, desde ~2021: **confirmado** en Actions el 2026-12-03). Ver
 `02-DOCS/datos.md`. Las ideas que estaban bloqueadas por falta de posicionamiento (evidencia C: ideas 16, 26) pueden
 reabrirse con estos datos, siguiendo la regla 0 (mecanismo nuevo o más muestra). El investigador y el explorador deben
 tenerlos en cuenta.
