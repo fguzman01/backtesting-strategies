@@ -23,6 +23,7 @@
 | [#126](https://github.com/fguzman01/backtesting-strategies/issues/126) | Confirmar en Actions las métricas de futuros (paso 2 de #112) | mejora | P2 | bajo | en-curso |
 | [#135](https://github.com/fguzman01/backtesting-strategies/issues/135) | Correr `bt.puente --cupo 3` semanal en Actions (única fila «No» de la paridad con el bot) | mejora | P2 | alto | aprobada |
 | [#137](https://github.com/fguzman01/backtesting-strategies/issues/137) | Cola de ideas vacía por 4 corridas del explorador: decidir una familia nueva o reabrir una en pausa | mejora | P2 | bajo | aprobada |
+| [#140](https://github.com/fguzman01/backtesting-strategies/issues/140) | Confirmar create_time y cadencia de las métricas de futuros (paso 2 de #126) | mejora | P2 | bajo | aprobada |
 
 ## Requiere sesión con Felipe
 
