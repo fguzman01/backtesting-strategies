@@ -54,8 +54,14 @@ listados en 2020 (SOL, AVAX, NEAR, UNI, DOT) no ganan historia. Cuidados:
   `data/futures/um/daily/metrics/<SIM>/` (cada 5 min) a `data/metrics/<SIM>.csv` (fuera de git, incremental).
   Columnas: `sum_open_interest`, `sum_open_interest_value`, `count_toptrader_long_short_ratio`,
   `sum_toptrader_long_short_ratio`, `count_long_short_ratio`, `sum_taker_long_short_vol_ratio`.
-- **Pendiente de confirmar en Actions** (`metricas-confirmar.yml`, a mano): URL, nombres de columnas y fecha de
-  inicio real (se espera ~2021, no 2017). El parseo usa los nombres del encabezado; si difieren, se ajusta
-  `COLUMNAS_METRICAS` y esta nota. Sin datos, `bt.data` sale con un error claro.
+- **Confirmado en Actions** (`metricas-confirmar.yml`, corrida del 2026-12-03): la URL de data.binance.vision responde y
+  el encabezado real es exactamente `create_time,symbol,sum_open_interest,sum_open_interest_value,
+  count_toptrader_long_short_ratio,sum_toptrader_long_short_ratio,count_long_short_ratio,
+  sum_taker_long_short_vol_ratio` (coincide con `COLUMNAS_METRICAS`). Historia: BTCUSDT no tiene el 15-ene-2020 y sí
+  el 15-ene-2021 (el inicio es ~2021, no 2017; el día exacto de la primera fila no se midió).
+- **Aún sin confirmar:** (a) que `create_time` sea el momento de la foto (base del no look-ahead; `metricas_alineadas`
+  asume que sí y usa sólo filas con `create_time <=` cierre de la vela); (b) la frecuencia: las dos primeras filas del
+  muestreo (2026-11-30) están separadas 20 min, no 5, así que puede haber huecos; `metricas_alineadas` toma la última
+  fila publicada, sea cual sea el espaciado. Sin datos, `bt.data` sale con un error claro.
 - En una estrategia: `bt.data.metricas_alineadas(df_velas, cargar_metricas(sim), intervalo)`. La vela `t` recibe la
   última fila con `create_time <= cierre de t` (sin look-ahead); `bt.checks.chequear_metricas_sin_futuro` lo verifica.
