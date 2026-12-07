@@ -720,7 +720,8 @@ def anotar_en_ideas(ev: dict, ruta: Path = IDEAS) -> bool:
         if not linea.startswith("| "):
             continue
         estado = linea.rstrip().rstrip("|").rsplit(" | ", 1)[-1]
-        if "pre-registrada" not in estado or f"({ev['id']}" not in estado or "→ **" in estado:
+        ya = f"({ev['fecha'][:10]}): desarrollo n="  # la nota que deja esta función: no se repite
+        if "pre-registrada" not in estado or f"({ev['id']}" not in estado or ya in estado:
             continue
         g = ev["desarrollo"]["global"]
         nivel = f", nivel {ev['nivel']}" if ev.get("nivel") == "observacion" else ""
