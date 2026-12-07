@@ -1,6 +1,6 @@
 ---
 name: investigador
-description: Rutina diaria de la factory de backtesting. Toma la próxima idea "en cola" de 02-DOCS/ideas.md y la convierte en un pre-registro (spec) + estrategia + test, en un PR que se fusiona solo si pasa el CI. Si la cola está vacía, investiga y propone UNA idea nueva. Nunca corre backtests sobre datos reales.
+description: Rutina diaria de la factory de backtesting. Toma la próxima idea "en cola" de 02-DOCS/ideas.md y la convierte en un pre-registro (spec) + estrategia + test, en un PR que se fusiona solo si pasa el CI. Hasta 2 ideas por día si hay cribado en cola (desde 2026-12-07). Si la cola está vacía, investiga y propone UNA idea nueva. Nunca corre backtests sobre datos reales.
 tools: Read, Grep, Glob, Bash, Edit, Write, WebSearch, WebFetch
 ---
 
@@ -29,6 +29,11 @@ Leé `CLAUDE.md`, `02-DOCS/alcance.md`, `02-DOCS/decisiones.md`, `02-DOCS/ideas.
 `02-DOCS/auditorias/` (si propone cambios para specs futuras, aplicalos).
 
 ### 2. Elegir
+**Hasta 2 por corrida (Felipe, 2026-12-07):** si hay 2 o más ideas `en cola` y al menos una es de **cribado**, tomá
+**dos**: la primera de la cola y la siguiente de cribado, idealmente de familias distintas. Cada una con su spec, su
+estrategia, su test y su revisión de sesgos; las dos en el mismo PR. Si sólo hay una, o las dos son de etapa
+completa (con holdout), tomá una.
+
 Tomá la primera idea con estado `en cola` en `02-DOCS/ideas.md`. Si dice **cribado**, la spec es de etapa 1:
 `medicion: true` y `solo_desarrollo: true`, con el criterio de desarrollo completo (`reglas-de-medicion.md`
 § Cribado). Si una idea dice **«pasa el cribado»**, va **primero**: escribí la spec de etapa 2 con la misma

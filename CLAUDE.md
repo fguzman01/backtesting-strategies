@@ -69,7 +69,8 @@ de scalp a diario (señal entre 5m y 1d, trades de horas a pocos días). Nada se
 | `.claude/agents/po.md` | Analista/PO: mantiene las tareas del sistema como GitHub Issues (`estado:` `tipo:` `prio:` `riesgo:`) |
 | `02-DOCS/backlog.md` | Vista **generada** desde los issues (`bt.backlog`, `backlog.yml`); no se edita a mano |
 | `.claude/agents/explorador.md` | Rutina semanal: investiga estrategias conocidas → `02-DOCS/catalogo.md` → cola de ideas |
-| `02-DOCS/catalogo.md` | Catálogo de estrategias conocidas con su evidencia (A–D), mantenido por el explorador |
+| `02-DOCS/catalogo.md` | Catálogo de estrategias conocidas con su evidencia (A–D) y **mapa de familias** (≥ 3 abiertas), mantenido por el explorador |
+| `.claude/agents/generador.md` | Rutina lun y jue: arma ideas desde los datos que ya hay (datos × mecanismo × horizonte) → cola de cribado |
 | `scripts/rutas_automerge.py` | Qué rutas puede fusionar sola la rutina (usado por `automerge.yml`) |
 | `src/bt/strategies/` | Una estrategia por archivo, función `senales(df, **params)`. `tendencia_donchian` = TREND_1D |
 | `tests/referencia/` | Copias de scripts de btc-signal-web usadas como oráculo en los tests de paridad |
