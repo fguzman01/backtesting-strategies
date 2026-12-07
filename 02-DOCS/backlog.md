@@ -10,14 +10,13 @@
 
 ## Espera tu decisión
 
-| # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
-|---|---|---|---|---|---|---|
-| [#134](https://github.com/fguzman01/backtesting-strategies/issues/134) | bt.puente: leer `desde` del nivel de la estrategia (hoy el aviso de ventana es código muerto con el informe real) | bug | P1 | bajo | diseñada | aprobar el plan |
+Nada.
 
 ## En marcha
 
 | # | Tarea | Tipo | Prio | Riesgo | Estado |
 |---|---|---|---|---|---|
+| [#134](https://github.com/fguzman01/backtesting-strategies/issues/134) | bt.puente: leer `desde` del nivel de la estrategia (hoy el aviso de ventana es código muerto con el informe real) | bug | P1 | bajo | en-curso |
 | [#136](https://github.com/fguzman01/backtesting-strategies/issues/136) | Destrabar la idea 18: actualizar su fila en ideas.md ahora que #129 y listados.json existen | mejora | P1 | bajo | en-curso |
 | [#112](https://github.com/fguzman01/backtesting-strategies/issues/112) | Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision | mejora | P2 | medio | en-curso |
 | [#126](https://github.com/fguzman01/backtesting-strategies/issues/126) | Confirmar en Actions las métricas de futuros (paso 2 de #112) | mejora | P2 | bajo | en-curso |
