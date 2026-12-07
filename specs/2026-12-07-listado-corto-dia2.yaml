@@ -13,7 +13,7 @@ hipotesis: >
   Regla, UNA sola configuración fijada antes de correr, tomada de la idea y de la dirección común de las
   fuentes (no de datos): el día 1 es la primera vela diaria de cada perpetuo de `results/universo/listados.json`
   (todos los perpetuos USDT, retirados incluidos). La señal sale en el cierre del día 1 y el motor entra
-  CORTO en la apertura del día 2. Stop 25 % por encima de la entrada real (`stop_pct` × cierre del día 1:
+  CORTO en la apertura del día 2. Stop a `stop_pct` × cierre del día 1 (≈ 25 % del precio) por encima de la entrada real (
   amplio a propósito porque los listados son muy volátiles y un ATR no existe con una vela; el riesgo por
   trade es grande en precio, así que la comisión pesa muy poco en R). Sin objetivo ni trailing; tope 7
   velas diarias (sale el stop o el timeout). Costos: 0.1 % por lado (0.05 % comisión + 0.05 %
@@ -79,7 +79,7 @@ ventana_desarrollo:
   desde: "2020-02-01"
 
 criterio_aprobacion:
-  n_minimo: 200             # ~800 listados con día 1 posterior a 2020-02 y ≤ 2025-09; 200 deja margen por retirados sin velas
+  n_minimo: 200             # ~400 listados con día 1 en 2020-02→2025-09 (2025-26 queda casi todo en el holdout); el cupo de 3 por dirección (orden: tiempo, luego símbolo alfabético) puede descartar parte; si n<200 el veredicto es NO_CONCLUYENTE, no se afloja
   ic95_excluye_cero: true
   ajuste_por_pruebas: true
   concluyente: true
