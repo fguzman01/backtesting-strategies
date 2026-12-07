@@ -10,7 +10,10 @@
 
 ## Espera tu decisión
 
-Nada.
+| # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
+|---|---|---|---|---|---|---|
+| [#142](https://github.com/fguzman01/backtesting-strategies/issues/142) | Datos nuevos: volumen de tomadores por vela y base perpetuo–spot (premiumIndexKlines) | mejora | P1 | medio | diseñada | aprobar el plan |
+| [#135](https://github.com/fguzman01/backtesting-strategies/issues/135) | Correr `bt.puente --cupo 3` semanal en Actions (única fila «No» de la paridad con el bot) | mejora | P2 | alto | diseñada | aprobar el plan |
 
 ## En marcha
 
@@ -18,10 +21,8 @@ Nada.
 |---|---|---|---|---|---|
 | [#134](https://github.com/fguzman01/backtesting-strategies/issues/134) | bt.puente: leer `desde` del nivel de la estrategia (hoy el aviso de ventana es código muerto con el informe real) | bug | P1 | bajo | en-curso |
 | [#136](https://github.com/fguzman01/backtesting-strategies/issues/136) | Destrabar la idea 18: actualizar su fila en ideas.md ahora que #129 y listados.json existen | mejora | P1 | bajo | en-curso |
-| [#142](https://github.com/fguzman01/backtesting-strategies/issues/142) | Datos nuevos: volumen de tomadores por vela y base perpetuo–spot (premiumIndexKlines) | mejora | P1 | medio | aprobada |
 | [#112](https://github.com/fguzman01/backtesting-strategies/issues/112) | Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision | mejora | P2 | medio | en-curso |
 | [#126](https://github.com/fguzman01/backtesting-strategies/issues/126) | Confirmar en Actions las métricas de futuros (paso 2 de #112) | mejora | P2 | bajo | en-curso |
-| [#135](https://github.com/fguzman01/backtesting-strategies/issues/135) | Correr `bt.puente --cupo 3` semanal en Actions (única fila «No» de la paridad con el bot) | mejora | P2 | alto | aprobada |
 | [#137](https://github.com/fguzman01/backtesting-strategies/issues/137) | Cola de ideas vacía por 4 corridas del explorador: decidir una familia nueva o reabrir una en pausa | mejora | P2 | bajo | aprobada |
 | [#140](https://github.com/fguzman01/backtesting-strategies/issues/140) | Confirmar create_time y cadencia de las métricas de futuros (paso 2 de #126) | mejora | P2 | bajo | aprobada |
 
