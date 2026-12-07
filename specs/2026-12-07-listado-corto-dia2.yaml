@@ -1,0 +1,93 @@
+id: 2026-12-07-listado-corto-dia2
+estado: pre-registrada
+fuente: "Idea #18 de 02-DOCS/ideas.md (en cola, cribado; destrabada por #129 y results/universo/listados.json). Catálogo: Listado de perpetuos nuevos: pico y corrección. Evidencia C: Ante 2019 (BRL WP 5, spot y sobre el anuncio), tesis Erasmus (390 cross-listings: retornos anormales negativos desde el día 1 posterior), TechFlow (20 listados de Binance 2022-23: −11.3 % promedio en 7 días), BitMEX Q1 2025 (~50 % de los perpetuos marca su máximo el día 1). Todo vía resúmenes; sin costos ni fuera de muestra sobre perpetuos."
+pregunta: "¿Operar CORTO cada perpetuo USDT de Binance desde la apertura del día 2 de su listado, con stop amplio y tope de 7 días, tiene edge neto de comisión?"
+
+hipotesis: >
+  Mecanismo: el listado concentra atención y flujo minorista nuevo en pocos días; los primeros compradores
+  pagan la novedad (pico en el día 1 o pocos días después) y el precio se corrige cuando el flujo se agota.
+  Quien compra el pico pierde y el corto cobra. Hay una asimetría de lado: en un perpetuo recién listado
+  casi no hay historia ni precio de referencia, y el corto lo opera quien tiene a quién vender (el
+  préstamo no es un problema en perpetuos).
+
+  Regla, UNA sola configuración fijada antes de correr, tomada de la idea y de la dirección común de las
+  fuentes (no de datos): el día 1 es la primera vela diaria de cada perpetuo de `results/universo/listados.json`
+  (todos los perpetuos USDT, retirados incluidos). La señal sale en el cierre del día 1 y el motor entra
+  CORTO en la apertura del día 2. Stop a `stop_pct` × cierre del día 1 (≈ 25 % del precio) por encima de la entrada real (
+  amplio a propósito porque los listados son muy volátiles y un ATR no existe con una vela; el riesgo por
+  trade es grande en precio, así que la comisión pesa muy poco en R). Sin objetivo ni trailing; tope 7
+  velas diarias (sale el stop o el timeout). Costos: 0.1 % por lado (0.05 % comisión + 0.05 %
+  deslizamiento: los primeros días tienen spreads anchos) y funding de futuros (cobra al corto si el funding
+  es negativo). Sentido: el de las fuentes; el inverso (largo) NO se prueba, ni otros días de entrada, ni
+  otros topes ni stops.
+
+  Es una ETAPA 1 (cribado, `reglas-de-medicion.md` § Cribado): mide sólo desarrollo, con el criterio de
+  desarrollo completo y sin mirar nunca el holdout. Si pasa todo, queda NO_CONCLUYENTE por «holdout no
+  mirado» y se pre-registra la etapa 2 con la misma regla y los mismos parámetros.
+
+  Ventana: desde 2020-02-01. Los perpetuos que ya existían antes de que empiecen los datos (2020-01)
+  figuran con fecha de listado 2020-01-01 por truncamiento, no porque se hayan listado ese día: su señal
+  del «día 1» cae antes de la ventana y se anula sola; así no entra ningún listado falso.
+
+  Riesgos declarados: (1) evidencia C: lo único académico es spot y sobre anuncios, lo de perpetuos son
+  informes de industria con métricas distintas y sin costos; (2) squeeze: un token que se dispara los
+  primeros días corta con pérdida de 1 R completa (stop 25 %) y puede haber huecos por encima del stop;
+  (3) liquidez y llenado de los primeros días: la apertura del día 2 puede no ser ejecutable al precio
+  simulado y el corto puede no tener volumen real (el deslizamiento de 0.05 % probablemente subestima);
+  (4) los listados se agrupan en el tiempo (2025-26 tiene 508 de 902) y en regímenes de mercado: las
+  entradas se correlacionan y el IC de ±2 EE es optimista; (5) el retorno medio de un listado puede estar
+  dominado por pocos outliers al alza (media +27 % en IOSG, mediana +4.1 %): el cupo y los tramos son el
+  contrapeso; (6) sesgo de supervivencia inverso: los retirados están incluidos, así que el universo es
+  el correcto, pero un token retirado deja de tener velas y su trade termina en FIN o sin resolver.
+
+ya_probado: >
+  decisiones.md: no hay medición de eventos de listado en este repo ni en btc-signal-web. Lo cercano:
+  la reversión de corto plazo se rechazó 6 veces (idea 9 y la familia reversión) y la continuación por
+  volumen/compresión (ideas 12, 13) también; esas operan sobre la serie propia con una regla de precio,
+  acá el disparador es el evento calendario (la fecha de listado), distinto de tendencia, reversión,
+  estacionalidad y corte transversal. Familia nueva: 0 pruebas previas.
+
+horizonte:
+  tipo: diario
+  duracion_mediana_esperada: "5-7 días (stop amplio, tope 7 días)"
+
+familia: listados
+medicion: true
+solo_desarrollo: true
+pruebas_previas: 0          # no hay mediciones de listados fuera de este repo
+holdout_contaminado: false
+
+estrategia:
+  modulo: listado_corto
+  params: {stop_pct: 0.25}
+
+universo:
+  mercado: futures
+  listados: {desde_dia: 1, hasta_dia: 1}   # sólo la señal del día 1 (entrada en la apertura del día 2)
+  intervalo: 1d
+  funding: true
+
+config:
+  fee_pct_por_lado: 0.001   # comisión 0.05% + deslizamiento 0.05%
+  deslizamiento_pct: 0.0
+  timeout_velas: 7          # 7 días en 1d
+  objetivo_r: null
+  cerrar_al_final: true
+  max_por_direccion: 3
+
+ventana_desarrollo:
+  desde: "2020-02-01"
+
+criterio_aprobacion:
+  n_minimo: 200             # ~400 listados con día 1 en 2020-02→2025-09 (2025-26 queda casi todo en el holdout); el cupo de 3 por dirección (orden: tiempo, luego símbolo alfabético) puede descartar parte; si n<200 el veredicto es NO_CONCLUYENTE, no se afloja
+  ic95_excluye_cero: true
+  ajuste_por_pruebas: true
+  concluyente: true
+  tramos_positivos_minimo: 3
+  supera_nulo_p95: true
+  estabilidad_minima: 0.5
+  holdout:
+    avgRNeto_positivo: true
+    aguanta_costos: true
+    sin_mejores_no_negativo: true
+    fraccion_desarrollo_minima: 0.33
