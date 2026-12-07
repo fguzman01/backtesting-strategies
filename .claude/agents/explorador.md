@@ -36,6 +36,10 @@ evidencia **A o B** (estudio de eventos con costos o efecto en varias fuentes), 
 completá su fuente: Felipe ya la aprobó con esa condición. Para la 17 la evidencia de partida ya es A:
 sumá réplicas y el horizonte que mejor documenten (1, 2 o 3 días), sin elegirlo mirando datos.
 No propongas variantes de tendencia.
+**Mapa de familias** (`catalogo.md`, desde 2026-12-07): repartí entre las familias `abierta`, como mucho 2 ideas
+por familia por corrida, y actualizá su columna «Ideas en cola». Si quedan menos de 3 familias abiertas, proponé en
+el PR cuál abrir (con qué datos). El **generador** (lunes y jueves) también llena la cola desde los datos: no repitas
+lo que él ya dejó.
 **Rotación:** si una familia lleva 3 mediciones seguidas sin pasar (`results/evaluaciones/` y `ideas.md`), no le
 agregues ideas: buscá en otras (regla de `catalogo.md`). Cada corrida trae ideas de **al menos 2 familias distintas**.
 - **Papers y research:** SSRN, arXiv (q-fin), research de exchanges y fondos cripto. Temas que

@@ -10,6 +10,29 @@ D (anécdota, foro, sin metodología).
 
 **Reglas:** resumen con palabras propias y link a la fuente; nunca código copiado ni texto de pago.
 
+## Mapa de familias (desde 2026-12-07)
+
+Lo usan el explorador y el generador para repartir ideas, y el revisor del proceso para medir cobertura. **Regla
+(Felipe, 2026-12-07): siempre al menos 3 familias `abierta` en paralelo**, y ninguna recibe más de 2 ideas por corrida
+de cada agente. «Pruebas» cuenta las evaluaciones de la factory más las externas (btc-signal-web) cuando se conocen.
+
+| Familia | Estado | Datos | Pruebas | Ideas en cola | Nota |
+|---|---|---|---|---|---|
+| Posicionamiento y apalancamiento (open interest, largos/cortos, tomadores) | **abierta** | métricas de futuros (`bt.data`, desde ~2021) | 0 | 0 | prioritaria; datos listos el 3-dic |
+| Listados de perpetuos | **abierta** | `listados.json` + universo `listados` | 1 (corto día 2: +0.086, no pasa) | 0 | otros sentidos/ventanas con mecanismo distinto |
+| Régimen de mercado (volatilidad, tendencia de BTC como filtro de otra señal) | **abierta** | velas | 0 | 0 | filtros sobre familias abiertas, no sobre tendencia |
+| Continuación por volumen | abierta | velas (volumen total) | 1 (idea 13: −0.046) | 0 | sólo con mecanismo nuevo; se amplía con #142 (volumen de tomadores por vela) |
+| Base perpetuo–spot | sin datos | `premiumIndexKlines` (#142) | 0 | 0 | se abre cuando estén los datos |
+| Flujo de tomadores por vela | sin datos | columna taker de las velas (#142) | 0 (idea 16 descartada sin medir) | 0 | se abre cuando estén los datos |
+| Tendencia | saturada | velas | 15 (5 acá) | 0 | sólo T7 en paper; no más variantes |
+| Corte transversal diario | pausada (rotación) | velas, top 20 | 5 sin pasar | 0 | ideas 24, 25, 28 en pausa |
+| Reversión a la media | cerrada | velas | 6 (5 en btc) | — | |
+| Estacionalidad / sesiones | cerrada | velas | 4 | — | |
+| Funding (a favor y en contra) | cerrada | funding | 2 (btc) + carry fuera de alcance | — | |
+| Pares / stat-arb | cerrada | velas | 1 (btc) | — | |
+| Ruptura tras compresión | cerrada | velas | 1 + 12 en btc (breakout) | — | |
+| Eventos de derivados y macro (Deribit, FOMC) | sin datos | — | 0 | — | evidencia C/D |
+
 ## Familias prioritarias (Felipe, 2026-11-15)
 
 La cola se quedó vacía: lo que se encontraba era C/D o variantes de tendencia. Hasta que Felipe lo cambie,
