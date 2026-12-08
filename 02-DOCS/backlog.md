@@ -4,16 +4,13 @@
 
 ## Recomendadas para esta semana
 
-1. **#134** bt.puente: leer `desde` del nivel de la estrategia (hoy el aviso de ventana es código muerto con el informe real)
-2. **#136** Destrabar la idea 18: actualizar su fila en ideas.md ahora que #129 y listados.json existen
-3. **#142** Datos nuevos: volumen de tomadores por vela y base perpetuo–spot (premiumIndexKlines)
+1. **#136** Destrabar la idea 18: actualizar su fila en ideas.md ahora que #129 y listados.json existen
+2. **#142** Datos nuevos: volumen de tomadores por vela y base perpetuo–spot (premiumIndexKlines)
+3. **#145** Pasar métricas de futuros y velas de spot a las estrategias (destraba ideas 29, 30 y 32)
 
 ## Espera tu decisión
 
-| # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
-|---|---|---|---|---|---|---|
-| [#134](https://github.com/fguzman01/backtesting-strategies/issues/134) | bt.puente: leer `desde` del nivel de la estrategia (hoy el aviso de ventana es código muerto con el informe real) | bug | P1 | bajo | en-revision | fusionar o rechazar el PR |
-| [#145](https://github.com/fguzman01/backtesting-strategies/issues/145) | Pasar métricas de futuros y velas de spot a las estrategias (destraba ideas 29, 30 y 32) | mejora | P1 | medio | propuesta | aprobar o descartar |
+Nada.
 
 ## En marcha
 
@@ -21,6 +18,7 @@
 |---|---|---|---|---|---|
 | [#136](https://github.com/fguzman01/backtesting-strategies/issues/136) | Destrabar la idea 18: actualizar su fila en ideas.md ahora que #129 y listados.json existen | mejora | P1 | bajo | en-curso |
 | [#142](https://github.com/fguzman01/backtesting-strategies/issues/142) | Datos nuevos: volumen de tomadores por vela y base perpetuo–spot (premiumIndexKlines) | mejora | P1 | medio | en-curso |
+| [#145](https://github.com/fguzman01/backtesting-strategies/issues/145) | Pasar métricas de futuros y velas de spot a las estrategias (destraba ideas 29, 30 y 32) | mejora | P1 | medio | aprobada |
 | [#112](https://github.com/fguzman01/backtesting-strategies/issues/112) | Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision | mejora | P2 | medio | en-curso |
 | [#126](https://github.com/fguzman01/backtesting-strategies/issues/126) | Confirmar en Actions las métricas de futuros (paso 2 de #112) | mejora | P2 | bajo | en-curso |
 | [#135](https://github.com/fguzman01/backtesting-strategies/issues/135) | Correr `bt.puente --cupo 3` semanal en Actions (única fila «No» de la paridad con el bot) | mejora | P2 | alto | en-curso |
@@ -35,6 +33,7 @@
 
 ## Hechas (últimas 20)
 
+- [#134](https://github.com/fguzman01/backtesting-strategies/issues/134) bt.puente: leer `desde` del nivel de la estrategia (hoy el aviso de ventana es código muerto con el informe real) (2026-12-08)
 - [#129](https://github.com/fguzman01/backtesting-strategies/issues/129) Universo «listados» en bt.spec/bt.evaluar (destraba la idea 18) (2026-12-04)
 - [#119](https://github.com/fguzman01/backtesting-strategies/issues/119) bt.auditoria: silenciar el aviso de timeout en specs ya diagnosticadas (2026-12-03)
 - [#118](https://github.com/fguzman01/backtesting-strategies/issues/118) bt.puente: avisar si `desde` del informe es posterior al primer trade conocido (2026-12-01)
