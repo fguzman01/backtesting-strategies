@@ -1,0 +1,28 @@
+{
+  "generado": "2026-12-05T12:00:00Z",
+  "ambiente": "PROD",
+  "commit": "0d61542",
+  "estrategias": [
+    {
+      "id": "2026-11-02-trend4h-tope-7d",
+      "implementadaComo": "TREND_4H_T7",
+      "nivel": "observacion",
+      "desde": "2026-12-04T16:11:00Z",
+      "abiertas": 3,
+      "sinR": 0,
+      "lectura": "coherente",
+      "paper": {
+        "n": 23,
+        "avgRNeto": 0.163,
+        "ic95": [-0.655, 0.981],
+        "sumaR": 3.75,
+        "porMotivo": {"SL": 14, "timeout": 5, "canal": 4}
+      },
+      "backtest": {
+        "desarrollo": {"n": 4631, "avgRNeto": 0.245, "ic95": [0.18, 0.31]},
+        "holdout": {"n": 916, "avgRNeto": 0.036, "ic95": [-0.094, 0.166]}
+      },
+      "madre": {"estrategia": "TREND_4H", "paper": {"n": 0, "avgRNeto": null, "ic95": null}, "diferencia": null, "ic95": null}
+    }
+  ]
+}

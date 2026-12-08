@@ -237,3 +237,42 @@ def test_cupo_con_aviso_exige_desde_explicito(tmp_path, monkeypatch):
     # con --desde explícito ya no corta por el aviso (llega a la spec, que no existe en tmp → 2 por otra causa)
     with pytest.raises(FileNotFoundError):
         puente.paridad_cupo_md(_con_desde("2026-11-01"), 3, "2026-10-01", None, specs=tmp_path)
+
+
+def _informe_real():
+    import json
+    from pathlib import Path
+
+    ruta = Path(__file__).parent / "fixtures" / "informe_paper_2026-12-05.json"
+    return json.loads(ruta.read_text(encoding="utf-8"))
+
+
+def test_aviso_con_el_informe_real_desde_a_nivel_de_estrategia():
+    # El bot publica `desde` junto a `abiertas`/`sinR` (no en `paper`): 23 trades no caben en 1 día.
+    inf = _informe_real()
+    assert "desde" not in inf["estrategias"][0]["paper"]
+    avisos = puente.avisos_ventana(inf)
+    assert len(avisos) == 1 and "2026-12-04" in avisos[0]
+    assert "Ventana del paper dudosa" in puente.resumen_md(inf)
+
+
+def test_desde_en_estrategia_y_en_paper_y_primer_trade_en_cualquiera():
+    inf = _informe_real()
+    e = inf["estrategias"][0]
+    e["primerTrade"] = "2026-11-02T08:00:00Z"
+    assert "primer trade (2026-11-02)" in puente.avisos_ventana(inf)[0]
+    # mismo dato en `paper` en vez de la estrategia: mismo aviso
+    e["paper"].update(desde=e.pop("desde"), primerTrade=e.pop("primerTrade"))
+    assert "primer trade (2026-11-02)" in puente.avisos_ventana(inf)[0]
+    # ventana compatible con los trades: sin aviso
+    e["paper"]["desde"] = "2026-11-02"
+    assert not puente.avisos_ventana(inf)
+
+
+def test_cupo_con_informe_real_exige_desde(tmp_path):
+    with pytest.raises(puente.InformeInvalido, match="--desde"):
+        puente.paridad_cupo_md(_informe_real(), 3, None, None, specs=tmp_path)
+    inf = _informe_real()
+    inf["estrategias"][0].pop("desde")
+    with pytest.raises(puente.InformeInvalido, match="no trae la ventana"):
+        puente.paridad_cupo_md(inf, 3, None, None, specs=tmp_path)

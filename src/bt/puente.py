@@ -12,8 +12,8 @@ markdown y lo anota en `02-DOCS/retroalimentacion.md`, que es lo que lee el audi
     python -m bt.puente /tmp/informe.json --cupo 3 --desde 2026-10-01   # backtest con cupo del bot
 
 `--cupo` corre la spec de cada estrategia del informe con `max_por_direccion=N` en la ventana del paper
-(el esquema del informe no documenta el inicio del paper: se toma de `paper.desde` si el bot lo
-agrega, y si no hay que pasar `--desde` con la fecha del primer trade del paper; `--hasta` por defecto es
+(el esquema del informe no documenta el inicio del paper: se toma de `desde` (en la estrategia o en `paper`)
+si el bot lo agrega, y si no hay que pasar `--desde` con la fecha del primer trade del paper; `--hasta` por defecto es
 la fecha del informe) y muestra su avgR ±2 EE junto al del paper. Es una medición de paridad (queda en
 `results/mediciones.jsonl`): no escribe
 evaluaciones ni toca approved.json, y no alimenta ninguna decisión de aprobación.
@@ -105,27 +105,35 @@ def resumen_md(inf: dict) -> str:
     return "\n".join(lineas) + "\n"
 
 
+def _fecha_ventana(e: dict, campo: str) -> str:
+    """`desde`/`primerTrade` (AAAA-MM-DD) del informe: el bot los publica en la estrategia; también en `paper`."""
+    return str(e.get(campo) or e["paper"].get(campo) or "")[:10]
+
+
 def _aviso_ventana(e: dict, generado: str) -> str | None:
-    """Aviso si `paper.desde` es incompatible con haber operado: hay trades y empieza tarde."""
+    """Aviso si `desde` es incompatible con haber operado: hay trades y empieza tarde.
+
+    Sólo avisa: `desde` del bot parece el último reinicio, no el inicio del paper (#117).
+    """
     p = e["paper"]
-    desde = (p.get("desde") or "")[:10]
+    desde = _fecha_ventana(e, "desde")
     if not desde or not p.get("n"):
         return None
-    primero = (p.get("primerTrade") or "")[:10]
+    primero = _fecha_ventana(e, "primerTrade")
     if primero:
         if desde > primero:
-            return f"{e['id']}: paper.desde {desde} es posterior al primer trade ({primero})"
+            return f"{e['id']}: desde {desde} es posterior al primer trade ({primero})"
         return None
     # Sin la fecha del primer trade: con un trade por día o más, n trades no caben en menos de n días.
     limite = (date.fromisoformat(generado[:10]) - timedelta(days=int(p["n"]))).isoformat()
     if desde > limite:
-        return (f"{e['id']}: paper.desde {desde} es posterior a {limite} (generado menos n={p['n']} días); "
+        return (f"{e['id']}: desde {desde} es posterior a {limite} (generado menos n={p['n']} días); "
                 "no cuadra con los trades del paper")
     return None
 
 
 def avisos_ventana(inf: dict) -> list[str]:
-    """Avisos sobre `paper.desde` del informe (ventana dudosa); lista vacía si todo cuadra."""
+    """Avisos sobre `desde` del informe (ventana dudosa); lista vacía si todo cuadra."""
     avisos = (_aviso_ventana(e, inf["generado"]) for e in validar(inf))
     return [a for a in avisos if a]
 
@@ -234,7 +242,7 @@ def paridad_cupo_md(inf: dict, cupo: int, desde: str | None, hasta: str | None, 
         aviso = None if desde else _aviso_ventana(e, inf["generado"])
         if aviso:
             raise InformeInvalido(f"{aviso}; pasá --desde con la fecha del primer trade del paper")
-        d = desde or (e["paper"].get("desde") or "")[:10]
+        d = desde or _fecha_ventana(e, "desde")
         if not d:
             raise InformeInvalido(f"{e['id']}: el informe no trae la ventana del paper; pasá --desde")
         bt = backtest_con_cupo(spec_mod.cargar(specs / f"{e['id']}.yaml"), d, hasta, cupo, **cargas)
