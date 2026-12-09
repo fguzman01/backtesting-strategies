@@ -100,8 +100,10 @@ def test_futuro_no_cambia_el_pasado(fake, monkeypatch):
     pd.testing.assert_frame_equal(base.iloc[: t + 1], cambiado.iloc[: t + 1])
     # el chequeo de métricas sobre las columnas nuevas pasa
     met = _metricas(fut)
-    al = data.metricas_alineadas(fut, met, "1d")
-    assert chequear_metricas_sin_futuro(fut, met, al, "1d") == []
+    sin_prefijo = base[COLS_M].rename(columns=lambda c: c[2:])
+    assert chequear_metricas_sin_futuro(fut, met, sin_prefijo, "1d") == []
+    tramposa = sin_prefijo.shift(-1)  # una métrica de la vela siguiente: el chequeo la tiene que cazar
+    assert chequear_metricas_sin_futuro(fut, met, tramposa, "1d")
 
 
 def _espia(vistos):
@@ -147,9 +149,10 @@ def test_lookahead_de_una_estrategia_con_columnas(fake):
 
     def senales(d, **p):
         s = strategies.cargar("donchian_breakout")(d[["open", "high", "low", "close", "volume"]])
-        s["direccion"] = np.where(d["m_count_long_short_ratio"] > 1e9, 1, s["direccion"])
+        s["direccion"] = np.where(d["m_count_long_short_ratio"] > 20000, 1, s["direccion"])
         return s
 
+    assert (senales(df)["direccion"] != strategies.cargar("donchian_breakout")(fut)["direccion"]).any()
     assert chequear_lookahead(senales, df) == []
 
 
