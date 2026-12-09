@@ -105,8 +105,10 @@ def _tramo(spec: Spec, cargar_velas: CargarVelas, cargar_funding: CargarFunding,
 
     def _velas(s: str) -> pd.DataFrame:
         if spec.historia_spot and cargar_velas is data.cargar:
-            return data.cargar_extendida(s, spec.intervalo)
-        return cargar_velas(s, spec.intervalo, spec.mercado)
+            df = data.cargar_extendida(s, spec.intervalo)
+        else:
+            df = cargar_velas(s, spec.intervalo, spec.mercado)
+        return data.agregar_datos(df, s, spec.intervalo, spec.datos)
 
     # Corte transversal: el ranking necesita las velas de todos los símbolos a la vez; el resto del
     # tramo (cupo, métricas, nulo) es igual. Sin el flag `CORTE_TRANSVERSAL`, nada de esto corre.
@@ -761,16 +763,25 @@ def _spot_si_existe(simbolo: str, intervalo: str) -> str:
         return f"{simbolo}: sin spot en data.binance.vision (se usa sólo futuros)"
 
 
+def _metricas_si_existen(simbolo: str) -> str:
+    try:
+        return str(data.descargar_metricas(simbolo))
+    except RuntimeError:
+        return f"{simbolo}: sin métricas de futuros en data.binance.vision"
+
+
 def bajar(spec: Spec) -> None:
-    """Velas (y funding) de todos los símbolos, en paralelo. Completa lo que ya haya en caché."""
+    """Velas (y funding, métricas, spot) de todos los símbolos, en paralelo. Completa lo que ya haya en caché."""
     from concurrent.futures import ThreadPoolExecutor
 
     spec = resolver_universo(spec)
     tareas = [lambda s=s: data.descargar(s, spec.intervalo, "2020-01", spec.mercado) for s in spec.simbolos]
     if spec.funding:
         tareas += [lambda s=s: data.descargar_funding(s, "2020-01") for s in spec.simbolos]
-    if spec.historia_spot:
+    if spec.historia_spot or "spot" in spec.datos:
         tareas += [lambda s=s: _spot_si_existe(s, spec.intervalo) for s in spec.simbolos]
+    if "metricas" in spec.datos:
+        tareas += [lambda s=s: _metricas_si_existen(s) for s in spec.simbolos]
     with ThreadPoolExecutor(8) as ex:
         for ruta in ex.map(lambda f: f(), tareas):
             print(f"  {ruta}", flush=True)

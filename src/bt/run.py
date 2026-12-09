@@ -17,6 +17,7 @@ import pandas as pd
 
 from bt import bitacora, data, metrics, strategies
 from bt.engine import Config, Trade, simular_ambos
+from bt.spec import DATOS_AUXILIARES
 from bt.splits import _ts, resolver_ventana
 
 
@@ -169,6 +170,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--objetivo-r", type=float, default=None)
     p.add_argument("--cerrar-al-final", action="store_true", help="cerrar lo abierto al último cierre")
     p.add_argument("--funding", action="store_true", help="cobrar funding (data/funding/<SIMBOLO>.csv)")
+    p.add_argument("--aux", action="append", default=[], choices=list(DATOS_AUXILIARES),
+                   help="datos auxiliares como columnas extra: metricas (m_*) y/o spot (spot_*)")
     p.add_argument("--nota")
     p.add_argument("--datos", type=Path, default=data.DIR_DATOS)
     p.add_argument("--no-registrar", action="store_true")
@@ -179,6 +182,7 @@ def main(argv: list[str] | None = None) -> None:
     params = {k: _valor(v) for k, v in params.items()}
     cfg = Config(a.fee, a.deslizamiento, a.timeout, a.objetivo_r, a.cerrar_al_final)
     df = data.cargar(a.simbolo, a.intervalo, a.mercado, a.datos)
+    df = data.agregar_datos(df, a.simbolo.upper(), a.intervalo, tuple(a.aux))
     r = correr(
         a.estrategia, df, simbolo=a.simbolo.upper(), intervalo=a.intervalo, mercado=a.mercado,
         desde=a.desde, hasta=a.hasta, holdout=a.holdout, cfg=cfg, params=params, nota=a.nota,
