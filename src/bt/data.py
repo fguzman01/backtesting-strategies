@@ -297,6 +297,29 @@ def metricas_alineadas(df_velas: pd.DataFrame, metricas: pd.DataFrame, intervalo
     return m
 
 
+def agregar_datos(df: pd.DataFrame, simbolo: str, intervalo: str, datos) -> pd.DataFrame:
+    """Suma al df de velas los datos auxiliares que pidió la spec (`universo.datos`), sin look-ahead.
+
+    - `metricas`: columnas `m_<nombre>` (open interest, largos/cortos, tomadores) con la última fila
+      publicada hasta el CIERRE de cada vela (`metricas_alineadas`).
+    - `spot`: columnas `spot_open/high/low/close/volume` de la vela spot con la misma apertura (cierra
+      a la vez que la del perpetuo); NaN donde el spot no tiene vela.
+    Sin `datos` devuelve el mismo df: las estrategias que no los piden dan el mismo número.
+    """
+    if not datos:
+        return df
+    extra = []
+    if "metricas" in datos:
+        m = metricas_alineadas(df, cargar_metricas(simbolo), intervalo)
+        extra.append(m.add_prefix("m_"))
+    if "spot" in datos:
+        sp = cargar(simbolo, intervalo, "spot")[["open", "high", "low", "close", "volume"]]
+        extra.append(sp.reindex(df.index).add_prefix("spot_"))
+    out = pd.concat([df, *extra], axis=1)
+    out.attrs.update(df.attrs)
+    return out
+
+
 def calidad(df: pd.DataFrame, minutos: int, desde=None, hasta=None) -> dict:
     """Problemas de datos dentro de una ventana: lo que el auditor revisa antes de creerle a un número."""
     if desde is not None:

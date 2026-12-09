@@ -19,6 +19,8 @@ INTERVALOS = {"5m": 5, "15m": 15, "30m": 30, "1h": 60, "2h": 120, "4h": 240, "6h
               "12h": 720, "1d": 1440}
 TIMEOUT_MAX_DIAS = 28  # 14 hasta el 2026-11-17 (alcance.md)
 DURACION_MEDIANA_MAX_DIAS = 14  # 7 hasta el 2026-11-17
+# Datos extra que la spec puede pedir y el motor entrega como columnas del df (m_* y spot_*).
+DATOS_AUXILIARES = ("metricas", "spot")
 TIPOS = {"scalp", "swing", "diario"}
 ESTADOS = {"borrador", "pre-registrada", "referencia"}
 CRITERIOS = {"n_minimo", "ic95_excluye_cero", "concluyente", "tramos_positivos_minimo", "supera_nulo_p95",
@@ -89,6 +91,7 @@ class Spec:
     listados: dict | None = field(default=None, repr=False)  # {símbolo: fecha de listado}, lo resuelve evaluar
     miembros: dict | None = field(default=None, repr=False)  # {símbolo: meses AAAA-MM}, lo resuelve evaluar
     max_por_direccion: int | None = None  # cupo de cartera como en el bot (posiciones abiertas por dirección)
+    datos: tuple[str, ...] = ()  # datos auxiliares que la estrategia recibe como columnas extra (DATOS_AUXILIARES)
 
     @property
     def tolerante(self) -> bool:
@@ -171,6 +174,15 @@ def desde_dict(d: dict, ruta: Path | None = None) -> Spec:
     funding = bool(uni.get("funding", mercado == "futures"))
     if funding and mercado != "futures":
         raise SpecInvalida("el funding sólo existe en futuros")
+    datos_aux = uni.get("datos") or []
+    if not isinstance(datos_aux, list) or any(x not in DATOS_AUXILIARES for x in datos_aux):
+        raise SpecInvalida(f"universo.datos tiene que ser una lista con valores de {list(DATOS_AUXILIARES)}")
+    if len(set(datos_aux)) != len(datos_aux):
+        raise SpecInvalida("universo.datos tiene valores repetidos")
+    if "metricas" in datos_aux and mercado != "futures":
+        raise SpecInvalida("universo.datos `metricas` (open interest, largos/cortos) sólo existe en futuros")
+    if "spot" in datos_aux and mercado != "futures":
+        raise SpecInvalida("universo.datos `spot` agrega las velas spot al perpetuo: sólo con mercado futures")
     historia_spot = bool(uni.get("historia_spot", False))
     if historia_spot and mercado != "futures":
         raise SpecInvalida("historia_spot completa con spot la historia de los FUTUROS; con mercado spot no aplica")
@@ -247,7 +259,8 @@ def desde_dict(d: dict, ruta: Path | None = None) -> Spec:
                 str(desde) if desde else None, criterio, ruta, d, historia_spot,
                 familia=familia, holdout_contaminado=bool(d.get("holdout_contaminado", False)),
                 madre=madre, max_por_direccion=cupo, pruebas_previas=previas, dinamico_top=top,
-                listados_ventana=ventana_lis, medicion=bool(d.get("medicion", False)), solo_desarrollo=solo_desarrollo)
+                listados_ventana=ventana_lis, medicion=bool(d.get("medicion", False)), solo_desarrollo=solo_desarrollo,
+                datos=tuple(datos_aux))
 
 
 def cargar(ruta: Path | str) -> Spec:
