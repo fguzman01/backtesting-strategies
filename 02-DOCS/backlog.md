@@ -5,14 +5,12 @@
 ## Recomendadas para esta semana
 
 1. **#142** Datos nuevos: volumen de tomadores por vela y base perpetuo–spot (premiumIndexKlines)
-2. **#145** Pasar métricas de futuros y velas de spot a las estrategias (destraba ideas 29, 30 y 32)
-3. **#112** Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision
+2. **#112** Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision
+3. **#126** Confirmar en Actions las métricas de futuros (paso 2 de #112)
 
 ## Espera tu decisión
 
-| # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
-|---|---|---|---|---|---|---|
-| [#145](https://github.com/fguzman01/backtesting-strategies/issues/145) | Pasar métricas de futuros y velas de spot a las estrategias (destraba ideas 29, 30 y 32) | mejora | P1 | medio | en-revision | fusionar o rechazar el PR |
+Nada.
 
 ## En marcha
 
@@ -34,6 +32,7 @@
 
 ## Hechas (últimas 20)
 
+- [#145](https://github.com/fguzman01/backtesting-strategies/issues/145) Pasar métricas de futuros y velas de spot a las estrategias (destraba ideas 29, 30 y 32) (2026-12-09)
 - [#134](https://github.com/fguzman01/backtesting-strategies/issues/134) bt.puente: leer `desde` del nivel de la estrategia (hoy el aviso de ventana es código muerto con el informe real) (2026-12-08)
 - [#129](https://github.com/fguzman01/backtesting-strategies/issues/129) Universo «listados» en bt.spec/bt.evaluar (destraba la idea 18) (2026-12-04)
 - [#119](https://github.com/fguzman01/backtesting-strategies/issues/119) bt.auditoria: silenciar el aviso de timeout en specs ya diagnosticadas (2026-12-03)
@@ -53,7 +52,6 @@
 - [#63](https://github.com/fguzman01/backtesting-strategies/issues/63) Ficha de approved.json: avgR sin sesgo de supervivencia y comparación con la madre (2026-11-10)
 - [#61](https://github.com/fguzman01/backtesting-strategies/issues/61) Contar el holdout por familia de estrategias en bt.auditoria (2026-11-10)
 - [#49](https://github.com/fguzman01/backtesting-strategies/issues/49) Prueba del operador: agregar al resumen del lunes cuántos issues hay abiertos (2026-11-09)
-- [#46](https://github.com/fguzman01/backtesting-strategies/issues/46) Fijar el umbral de estabilidad de parámetros por defecto (2026-11-07)
 
 ## Descartadas (últimas 20)
 
