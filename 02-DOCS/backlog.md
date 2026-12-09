@@ -10,14 +10,15 @@
 
 ## Espera tu decisión
 
-Nada.
+| # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
+|---|---|---|---|---|---|---|
+| [#145](https://github.com/fguzman01/backtesting-strategies/issues/145) | Pasar métricas de futuros y velas de spot a las estrategias (destraba ideas 29, 30 y 32) | mejora | P1 | medio | en-revision | fusionar o rechazar el PR |
 
 ## En marcha
 
 | # | Tarea | Tipo | Prio | Riesgo | Estado |
 |---|---|---|---|---|---|
 | [#142](https://github.com/fguzman01/backtesting-strategies/issues/142) | Datos nuevos: volumen de tomadores por vela y base perpetuo–spot (premiumIndexKlines) | mejora | P1 | medio | en-curso |
-| [#145](https://github.com/fguzman01/backtesting-strategies/issues/145) | Pasar métricas de futuros y velas de spot a las estrategias (destraba ideas 29, 30 y 32) | mejora | P1 | medio | en-curso |
 | [#112](https://github.com/fguzman01/backtesting-strategies/issues/112) | Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision | mejora | P2 | medio | en-curso |
 | [#126](https://github.com/fguzman01/backtesting-strategies/issues/126) | Confirmar en Actions las métricas de futuros (paso 2 de #112) | mejora | P2 | bajo | en-curso |
 | [#135](https://github.com/fguzman01/backtesting-strategies/issues/135) | Correr `bt.puente --cupo 3` semanal en Actions (única fila «No» de la paridad con el bot) | mejora | P2 | alto | en-curso |
