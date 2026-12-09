@@ -4,9 +4,9 @@
 
 ## Recomendadas para esta semana
 
-1. **#136** Destrabar la idea 18: actualizar su fila en ideas.md ahora que #129 y listados.json existen
-2. **#142** Datos nuevos: volumen de tomadores por vela y base perpetuo–spot (premiumIndexKlines)
-3. **#145** Pasar métricas de futuros y velas de spot a las estrategias (destraba ideas 29, 30 y 32)
+1. **#142** Datos nuevos: volumen de tomadores por vela y base perpetuo–spot (premiumIndexKlines)
+2. **#145** Pasar métricas de futuros y velas de spot a las estrategias (destraba ideas 29, 30 y 32)
+3. **#112** Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision
 
 ## Espera tu decisión
 
@@ -16,7 +16,6 @@ Nada.
 
 | # | Tarea | Tipo | Prio | Riesgo | Estado |
 |---|---|---|---|---|---|
-| [#136](https://github.com/fguzman01/backtesting-strategies/issues/136) | Destrabar la idea 18: actualizar su fila en ideas.md ahora que #129 y listados.json existen | mejora | P1 | bajo | en-curso |
 | [#142](https://github.com/fguzman01/backtesting-strategies/issues/142) | Datos nuevos: volumen de tomadores por vela y base perpetuo–spot (premiumIndexKlines) | mejora | P1 | medio | en-curso |
 | [#145](https://github.com/fguzman01/backtesting-strategies/issues/145) | Pasar métricas de futuros y velas de spot a las estrategias (destraba ideas 29, 30 y 32) | mejora | P1 | medio | en-curso |
 | [#112](https://github.com/fguzman01/backtesting-strategies/issues/112) | Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision | mejora | P2 | medio | en-curso |
@@ -30,6 +29,7 @@ Nada.
 | # | Tarea | Tipo | Prio | Riesgo | Estado |
 |---|---|---|---|---|---|
 | [#117](https://github.com/fguzman01/backtesting-strategies/issues/117) | Aclarar `paper.desde` en el informe del bot (btc-signal-web) para la revisión de T7 | investigacion | P1 | bajo | requiere-sesion |
+| [#136](https://github.com/fguzman01/backtesting-strategies/issues/136) | Destrabar la idea 18: actualizar su fila en ideas.md ahora que #129 y listados.json existen | mejora | P1 | bajo | requiere-sesion |
 
 ## Hechas (últimas 20)
 
