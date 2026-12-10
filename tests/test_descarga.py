@@ -214,3 +214,15 @@ def test_premio_alineado_sin_look_ahead(tmp_path, monkeypatch):
         monkeypatch.undo()
         data.cargar_premio("NOEXISTE", "1d", tmp_path)
 
+
+
+def test_cache_vieja_no_pierde_historia_si_desde_es_posterior(tmp_path, monkeypatch):
+    hoy = dt.datetime.now(dt.UTC).date()
+    monkeypatch.setattr(data, "_get", lambda u: None if re.search(r"-(\d{4})-(\d{2})\.zip$", u) is None
+                        or "/daily/" in u or (int(u[-11:-7]), int(u[-6:-4])) >= (hoy.year, hoy.month)
+                        else _zip_klines(int(u[-11:-7]), int(u[-6:-4])))
+    ruta = data.ruta_local("XUSDT", "1d", base=tmp_path)
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    ruta.write_text("time,open,high,low,close,volume\n1577836800000,9,9,9,9,9\n")  # 2020-01-01
+    data.descargar("XUSDT", "1d", "2024-01", base=tmp_path)
+    assert data.desde_csv(ruta).index[0].date() == dt.date(2020, 1, 1)

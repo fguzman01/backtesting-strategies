@@ -154,6 +154,10 @@ def descargar(
         previas = destino
         destino = destino.with_suffix(".nuevo")
         inicio, filas = dt.datetime.strptime(desde, "%Y-%m").date(), {}
+        with previas.open() as f:
+            t0 = [int(r[0]) for r in csv.reader(f) if r and r[0].isdigit()]
+        if t0:  # no se pierde historia: se rebaja desde el inicio de la caché vieja si es anterior a `desde`
+            inicio = min(inicio, dt.datetime.fromtimestamp(min(t0) / 1000, dt.UTC).date().replace(day=1))
     else:
         previas = None
         inicio, filas = _desde_incremental(destino, dt.datetime.strptime(desde, "%Y-%m").date())
