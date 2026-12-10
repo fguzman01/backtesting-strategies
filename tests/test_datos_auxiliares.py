@@ -66,6 +66,9 @@ def test_spec_valida_el_campo():
             _spec(malo)
     with pytest.raises(SpecInvalida):
         _spec(["metricas"], mercado="spot")
+    assert _spec(["premio"]).datos == ("premio",)
+    with pytest.raises(SpecInvalida):
+        _spec(["premio"], mercado="spot")
 
 
 def test_sin_datos_el_df_es_el_mismo(fake):

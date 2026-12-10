@@ -8,6 +8,7 @@ Uso:
     python -m bt.data PAXGUSDT 1d 2020-01 --mercado spot
     python -m bt.data BTCUSDT 1d 2020-01 --funding      # también data/funding/BTCUSDT.csv
     python -m bt.data BTCUSDT metrics 2021-12            # open interest, largos/cortos, volumen comprador
+    python -m bt.data BTCUSDT premium 1h 2020-01         # premiumIndexKlines: base perpetuo–spot
 """
 
 from __future__ import annotations
@@ -31,6 +32,11 @@ COLUMNAS = ["time", "open", "high", "low", "close", "volume"]
 DIR_DATOS = Path("data") / "klines"
 DIR_FUNDING = Path("data") / "funding"
 DIR_METRICAS = Path("data") / "metrics"
+DIR_PREMIO = Path("data") / "premium"
+# Columnas agregadas de las velas (#142): no entran en COLUMNAS ni en el motor; sólo las ven las estrategias.
+# Posiciones en el zip de klines: 7 quote_volume, 8 trades, 9 taker_buy_base, 10 taker_buy_quote.
+COLUMNAS_TOMADORES = ["quote_volume", "trades", "taker_buy_base", "taker_buy_quote"]
+COLUMNAS_PREMIO = ["open", "high", "low", "close"]
 # Columnas numéricas de las métricas diarias de futuros (cada 5 min). Se confirman en Actions
 # (`metricas-confirmar.yml`): el parseo usa los nombres del encabezado, no posiciones.
 COLUMNAS_METRICAS = [
@@ -56,8 +62,12 @@ def _a_ms(t: int) -> int:
     return t // 1000 if t > 10**14 else t
 
 
-def parsear_zip(blob: bytes) -> dict[int, list[str]]:
-    """Filas `time -> [time, o, h, l, c, v]` de un zip de klines. Ignora cabeceras."""
+def parsear_zip(blob: bytes, completo: bool = False) -> dict[int, list[str]]:
+    """Filas `time -> [time, o, h, l, c, v]` de un zip de klines. Ignora cabeceras.
+
+    Con `completo=True` se suman `COLUMNAS_TOMADORES` (volumen en dólares, trades, volumen comprado por
+    tomadores); si la fila no las trae quedan vacías (NaN al cargar).
+    """
     filas: dict[int, list[str]] = {}
     with zipfile.ZipFile(io.BytesIO(blob)) as z:
         for nombre in z.namelist():
@@ -66,7 +76,10 @@ def parsear_zip(blob: bytes) -> dict[int, list[str]]:
                 if not fila or not fila[0].strip().isdigit():
                     continue
                 t = _a_ms(int(fila[0]))
-                filas[t] = [str(t), *fila[1:6]]
+                fila_t = [str(t), *fila[1:6]]
+                if completo:
+                    fila_t += [fila[i] if len(fila) > i else "" for i in (7, 8, 9, 10)]
+                filas[t] = fila_t
     return filas
 
 
@@ -101,10 +114,11 @@ def _desde_incremental(destino: Path, inicio: dt.date) -> tuple[dt.date, dict[in
     return max(inicio, dt.date(y, m, 1)), filas
 
 
-def _mes_klines(raiz: str, raiz_d: str, simbolo: str, intervalo: str, y: int, m: int, hoy: dt.date):
+def _mes_klines(raiz: str, raiz_d: str, simbolo: str, intervalo: str, y: int, m: int, hoy: dt.date,
+                completo: bool = False):
     blob = _get(f"{raiz}/{simbolo}-{intervalo}-{y}-{m:02d}.zip")
     if blob:
-        return parsear_zip(blob)
+        return parsear_zip(blob, completo)
     filas: dict[int, list[str]] = {}
     if (y, m) >= (hoy.year, hoy.month) or (y, m) == _mes_anterior(hoy):
         # El mensual del mes en curso (y a veces del anterior) aún no existe: ir por diarios.
@@ -112,9 +126,15 @@ def _mes_klines(raiz: str, raiz_d: str, simbolo: str, intervalo: str, y: int, m:
         while d.month == m and d < hoy:
             b = _get(f"{raiz_d}/{simbolo}-{intervalo}-{d.isoformat()}.zip")
             if b:
-                filas.update(parsear_zip(b))
+                filas.update(parsear_zip(b, completo))
             d += dt.timedelta(days=1)
     return filas
+
+
+def _cache_completa(destino: Path) -> bool:
+    """¿El CSV local ya trae las columnas de tomadores? Una caché vieja (6 columnas) se rebaja entera."""
+    with destino.open() as f:
+        return f.readline().strip().split(",") == COLUMNAS + COLUMNAS_TOMADORES
 
 
 def descargar(
@@ -129,10 +149,21 @@ def descargar(
     raiz_d = f"{BASES[mercado]}/daily/klines/{simbolo}/{intervalo}"
     hoy = dt.datetime.now(dt.UTC).date()
     destino = ruta_local(simbolo, intervalo, mercado, base)
-    inicio, filas = _desde_incremental(destino, dt.datetime.strptime(desde, "%Y-%m").date())
+    if destino.exists() and not _cache_completa(destino):
+        # Caché anterior a #142: sin columnas de tomadores. Se rebaja entera (las 6 primeras no cambian).
+        previas = destino
+        destino = destino.with_suffix(".nuevo")
+        inicio, filas = dt.datetime.strptime(desde, "%Y-%m").date(), {}
+        with previas.open() as f:
+            t0 = [int(r[0]) for r in csv.reader(f) if r and r[0].isdigit()]
+        if t0:  # no se pierde historia: se rebaja desde el inicio de la caché vieja si es anterior a `desde`
+            inicio = min(inicio, dt.datetime.fromtimestamp(min(t0) / 1000, dt.UTC).date().replace(day=1))
+    else:
+        previas = None
+        inicio, filas = _desde_incremental(destino, dt.datetime.strptime(desde, "%Y-%m").date())
 
     with ThreadPoolExecutor(HILOS) as ex:
-        for parte in ex.map(lambda ym: _mes_klines(raiz, raiz_d, simbolo, intervalo, *ym, hoy),
+        for parte in ex.map(lambda ym: _mes_klines(raiz, raiz_d, simbolo, intervalo, *ym, hoy, True),
                             list(_meses(inicio, hoy))):
             filas.update(parte)
 
@@ -141,9 +172,12 @@ def descargar(
     destino.parent.mkdir(parents=True, exist_ok=True)
     with destino.open("w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(COLUMNAS)
+        w.writerow(COLUMNAS + COLUMNAS_TOMADORES)
         for t in sorted(filas):
             w.writerow(filas[t])
+    if previas is not None:
+        destino.replace(previas)
+        destino = previas
     return destino
 
 
@@ -194,6 +228,51 @@ def cargar_funding(simbolo: str, base: Path = DIR_FUNDING) -> pd.Series:
     df = pd.read_csv(ruta)
     indice = pd.to_datetime(df["time"], unit="ms", utc=True)
     return pd.Series(df["rate"].astype(float).to_numpy(), index=indice)
+
+
+def descargar_premio(simbolo: str, intervalo: str, desde: str = "2020-01", base: Path = DIR_PREMIO) -> Path:
+    """`premiumIndexKlines` de futuros USDⓈ-M → data/premium/<SIMBOLO>-<intervalo>.csv (time,open,high,low,close).
+
+    El premio es (precio del perpetuo − índice spot) / índice: la base perpetuo–spot. Mismo patrón que las velas:
+    zips mensuales y diarios del mes en curso, incremental. La URL se confirma en Actions (`metricas-confirmar.yml`).
+    """
+    simbolo = simbolo.upper()
+    raiz = f"{BASES['futures']}/monthly/premiumIndexKlines/{simbolo}/{intervalo}"
+    raiz_d = f"{BASES['futures']}/daily/premiumIndexKlines/{simbolo}/{intervalo}"
+    hoy = dt.datetime.now(dt.UTC).date()
+    destino = base / f"{simbolo}-{intervalo}.csv"
+    inicio, previas = _desde_incremental(destino, dt.datetime.strptime(desde, "%Y-%m").date())
+    filas: dict[int, list[str]] = {t: r[:5] for t, r in previas.items()}
+    with ThreadPoolExecutor(HILOS) as ex:
+        for parte in ex.map(lambda ym: _mes_klines(raiz, raiz_d, simbolo, intervalo, *ym, hoy),
+                            list(_meses(inicio, hoy))):
+            filas.update({t: r[:5] for t, r in parte.items()})
+    if not filas:
+        raise RuntimeError(f"sin premiumIndexKlines para {simbolo} {intervalo} desde {desde}")
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    with destino.open("w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["time", *COLUMNAS_PREMIO])
+        for t in sorted(filas):
+            w.writerow(filas[t])
+    return destino
+
+
+def cargar_premio(simbolo: str, intervalo: str, base: Path = DIR_PREMIO) -> pd.DataFrame:
+    """Premio indexado por la apertura de la vela (UTC). Error claro si no se bajó."""
+    ruta = base / f"{simbolo.upper()}-{intervalo}.csv"
+    if not ruta.exists():
+        raise FileNotFoundError(f"{ruta} no existe. Bajalo con: python -m bt.data {simbolo} premium {intervalo}")
+    return desde_csv(ruta)
+
+
+def premio_alineado(df_velas: pd.DataFrame, premio: pd.DataFrame) -> pd.DataFrame:
+    """Columnas `open/high/low/close` del premio para cada vela, sin look-ahead.
+
+    Las `premiumIndexKlines` tienen el mismo intervalo que las velas y se alinean por apertura: la fila de la
+    vela `t` cierra a la vez que la vela `t` y no trae nada posterior. NaN donde no hay premio.
+    """
+    return premio[COLUMNAS_PREMIO].reindex(df_velas.index)
 
 
 def parsear_metricas(blob: bytes) -> dict[int, list[str]]:
@@ -304,6 +383,8 @@ def agregar_datos(df: pd.DataFrame, simbolo: str, intervalo: str, datos) -> pd.D
       publicada hasta el CIERRE de cada vela (`metricas_alineadas`).
     - `spot`: columnas `spot_open/high/low/close/volume` de la vela spot con la misma apertura (cierra
       a la vez que la del perpetuo); NaN donde el spot no tiene vela.
+    - `premio`: columnas `premio_open/high/low/close` de `premiumIndexKlines` (base perpetuo–spot), de la vela
+      con la misma apertura (`premio_alineado`).
     Sin `datos` devuelve el mismo df: las estrategias que no los piden dan el mismo número.
     """
     if not datos:
@@ -315,6 +396,8 @@ def agregar_datos(df: pd.DataFrame, simbolo: str, intervalo: str, datos) -> pd.D
     if "spot" in datos:
         sp = cargar(simbolo, intervalo, "spot")[["open", "high", "low", "close", "volume"]]
         extra.append(sp.reindex(df.index).add_prefix("spot_"))
+    if "premio" in datos:
+        extra.append(premio_alineado(df, cargar_premio(simbolo, intervalo)).add_prefix("premio_"))
     out = pd.concat([df, *extra], axis=1)
     out.attrs.update(df.attrs)
     return out
@@ -394,9 +477,18 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("simbolo")
     p.add_argument("intervalo")
     p.add_argument("desde", nargs="?", default="2020-01", help="AAAA-MM")
+    p.add_argument("mes", nargs="?", default=None, help=argparse.SUPPRESS)  # sólo para `premium <intervalo> <desde>`
     p.add_argument("--mercado", choices=sorted(BASES), default="futures")
     p.add_argument("--funding", action="store_true", help="bajar también el funding (sólo futuros)")
     a = p.parse_args(argv)
+    if a.intervalo == "premium":
+        # python -m bt.data BTCUSDT premium 1h 2020-01: el intervalo cae en `desde` y el mes en `mes`
+        if not a.mes and a.desde == "2020-01":
+            raise SystemExit("uso: python -m bt.data <SIMBOLO> premium <intervalo> <desde>")
+        ruta = descargar_premio(a.simbolo, a.desde, a.mes or "2020-01")
+        df = cargar_premio(a.simbolo, a.desde, ruta.parent)
+        print(f"{ruta}: {len(df)} velas de premio, {df.index[0]} → {df.index[-1]}")
+        return
     if a.intervalo == "metrics":
         ruta = descargar_metricas(a.simbolo, a.desde)
         df = cargar_metricas(a.simbolo, ruta.parent)

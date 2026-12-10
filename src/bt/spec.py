@@ -20,7 +20,7 @@ INTERVALOS = {"5m": 5, "15m": 15, "30m": 30, "1h": 60, "2h": 120, "4h": 240, "6h
 TIMEOUT_MAX_DIAS = 28  # 14 hasta el 2026-11-17 (alcance.md)
 DURACION_MEDIANA_MAX_DIAS = 14  # 7 hasta el 2026-11-17
 # Datos extra que la spec puede pedir y el motor entrega como columnas del df (m_* y spot_*).
-DATOS_AUXILIARES = ("metricas", "spot")
+DATOS_AUXILIARES = ("metricas", "spot", "premio")
 TIPOS = {"scalp", "swing", "diario"}
 ESTADOS = {"borrador", "pre-registrada", "referencia"}
 CRITERIOS = {"n_minimo", "ic95_excluye_cero", "concluyente", "tramos_positivos_minimo", "supera_nulo_p95",
@@ -181,6 +181,8 @@ def desde_dict(d: dict, ruta: Path | None = None) -> Spec:
         raise SpecInvalida("universo.datos tiene valores repetidos")
     if "metricas" in datos_aux and mercado != "futures":
         raise SpecInvalida("universo.datos `metricas` (open interest, largos/cortos) sólo existe en futuros")
+    if "premio" in datos_aux and mercado != "futures":
+        raise SpecInvalida("universo.datos `premio` (base perpetuo–spot) sólo existe en futuros")
     if "spot" in datos_aux and mercado != "futures":
         raise SpecInvalida("universo.datos `spot` agrega las velas spot al perpetuo: sólo con mercado futures")
     historia_spot = bool(uni.get("historia_spot", False))

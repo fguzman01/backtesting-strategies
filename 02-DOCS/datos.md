@@ -65,3 +65,20 @@ listados en 2020 (SOL, AVAX, NEAR, UNI, DOT) no ganan historia. Cuidados:
   fila publicada, sea cual sea el espaciado. Sin datos, `bt.data` sale con un error claro.
 - En una estrategia: `bt.data.metricas_alineadas(df_velas, cargar_metricas(sim), intervalo)`. La vela `t` recibe la
   última fila con `create_time <= cierre de t` (sin look-ahead); `bt.checks.chequear_metricas_sin_futuro` lo verifica.
+
+## Flujo de tomadores por vela y base perpetuo–spot (#142, desde 2026-12-10)
+
+- **Velas:** `python -m bt.data <SIM> <intervalo> <desde>` guarda ahora, además de `COLUMNAS` (`time…volume`), las
+  columnas `quote_volume` (volumen en dólares), `trades`, `taker_buy_base` y `taker_buy_quote` (volumen comprado por
+  tomadores; el vendido es `volume − taker_buy_base`). Son agregadas: no entran en `COLUMNAS` ni en el motor, así que
+  ninguna evaluación hecha cambia (test de determinismo en `tests/test_descarga.py`). Una caché vieja (6 columnas) se
+  lee igual y se rebaja entera la próxima vez que se baje; las 6 primeras columnas no cambian.
+- **Premio perpetuo–spot:** `python -m bt.data <SIM> premium <intervalo> <desde>` baja `premiumIndexKlines` de
+  `data/futures/um/{monthly,daily}/premiumIndexKlines/<SIM>/<intervalo>/` a `data/premium/<SIM>-<intervalo>.csv`
+  (`time,open,high,low,close`; fuera de git, incremental). Una spec lo pide con `universo.datos: [premio]` y la
+  estrategia recibe `premio_open/high/low/close` de la vela con la misma apertura (cierra a la vez que ella: sin
+  look-ahead; `data.premio_alineado`). Sólo futuros.
+- **Sin confirmar desde la sesión:** la URL de `premiumIndexKlines` y que las columnas 7–10 de las velas sean las de
+  arriba (sin red a data.binance.vision). Los confirma el paso nuevo de `metricas-confirmar.yml`
+  (`workflow_dispatch`); **dueño: Felipe**, corriéndolo con «Run workflow». Si la URL o las columnas difieren, se corrige
+  `data.py` antes de usar los datos en una spec.
