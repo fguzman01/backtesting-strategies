@@ -770,6 +770,13 @@ def _metricas_si_existen(simbolo: str) -> str:
         return f"{simbolo}: sin métricas de futuros en data.binance.vision"
 
 
+def _premio_si_existe(simbolo: str, intervalo: str) -> str:
+    try:
+        return str(data.descargar_premio(simbolo, intervalo))
+    except RuntimeError:
+        return f"{simbolo}: sin premiumIndexKlines en data.binance.vision"
+
+
 def bajar(spec: Spec) -> None:
     """Velas (y funding, métricas, spot) de todos los símbolos, en paralelo. Completa lo que ya haya en caché."""
     from concurrent.futures import ThreadPoolExecutor
@@ -780,6 +787,8 @@ def bajar(spec: Spec) -> None:
         tareas += [lambda s=s: data.descargar_funding(s, "2020-01") for s in spec.simbolos]
     if spec.historia_spot or "spot" in spec.datos:
         tareas += [lambda s=s: _spot_si_existe(s, spec.intervalo) for s in spec.simbolos]
+    if "premio" in spec.datos:
+        tareas += [lambda s=s: _premio_si_existe(s, spec.intervalo) for s in spec.simbolos]
     if "metricas" in spec.datos:
         tareas += [lambda s=s: _metricas_si_existen(s) for s in spec.simbolos]
     with ThreadPoolExecutor(8) as ex:

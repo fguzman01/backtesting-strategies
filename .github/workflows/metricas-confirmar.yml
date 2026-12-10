@@ -1,6 +1,8 @@
 # Paso previo de #112: confirma la URL y las columnas reales de las métricas diarias de futuros
 # (data.binance.vision no responde desde las sesiones). Baja un día de BTCUSDT y muestra el encabezado.
 # Sólo lee y muestra: no escribe nada en el repo.
+# Desde #142 también confirma la URL de premiumIndexKlines y las columnas de tomadores de las velas
+# (dueño del paso pendiente: Felipe, corriendo este workflow con «Run workflow»).
 name: metricas-confirmar
 
 on:
@@ -39,4 +41,23 @@ jobs:
               b = _get(f"{BASES['futures']}/daily/metrics/BTCUSDT/BTCUSDT-metrics-{y}-{m:02d}-15.zip") or \
                   _get(f"{S3}/daily/metrics/BTCUSDT/BTCUSDT-metrics-{y}-{m:02d}-15.zip")
               print(y, m, "hay" if b else "no hay")
+          PY
+      - name: premiumIndexKlines y columnas de tomadores de las velas (#142)
+        run: |
+          python - <<'PY'
+          import datetime as dt, io, zipfile
+          from bt.data import BASES, _get, descargar_premio, cargar_premio, descargar, cargar
+          from bt.universo import S3
+          y, m = (dt.date.today().replace(day=1) - dt.timedelta(days=1)).timetuple()[:2]
+          for nombre, ruta in (("premio", f"monthly/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-{y}-{m:02d}.zip"),
+                               ("velas", f"monthly/klines/BTCUSDT/1h/BTCUSDT-1h-{y}-{m:02d}.zip")):
+              blob = _get(f"{BASES['futures']}/{ruta}") or _get(f"{S3}/data/futures/um/{ruta}")
+              print(nombre, "->", "ok" if blob else "sin respuesta")
+              if blob:
+                  z = zipfile.ZipFile(io.BytesIO(blob))
+                  print("\n".join(z.read(z.namelist()[0]).decode().splitlines()[:3]))
+          # El flujo completo de bt.data sobre un mes: tiene que dejar las columnas nuevas.
+          desde = f"{y}-{m:02d}"
+          print(descargar_premio("BTCUSDT", "1h", desde)); print(cargar_premio("BTCUSDT", "1h").tail(2))
+          print(descargar("BTCUSDT", "1h", desde)); print(cargar("BTCUSDT", "1h").tail(2).T)
           PY
