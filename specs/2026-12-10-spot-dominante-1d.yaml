@@ -1,0 +1,89 @@
+id: 2026-12-10-spot-dominante-1d
+estado: pre-registrada
+fuente: "Idea #32 de 02-DOCS/ideas.md (en cola, cribado; destrabada por #145: la estrategia recibe las velas de spot como columnas spot_*). Generador 2026-12-07. Mecanismo propio, sin estudio directo: evidencia C."
+pregunta: "¿Continuar en la dirección del día cuando el volumen spot/perpetuo de un símbolo del top 20 dinámico está en su percentil 90 de 30 días (movimiento guiado por contado, no por apalancamiento) tiene edge neto de comisión en 1d?"
+
+hipotesis: >
+  Mecanismo: un movimiento en el que el contado pesa mucho más que de costumbre lo hacen compradores (o
+  vendedores) sin apalancamiento: tenedores, tesorerías, quien retira a una billetera. Su demanda dura
+  días y no se liquida; un movimiento hecho en el perpetuo es apalancado y tiende a desarmarse solo.
+  Pierde quien vende (o compra) contra un flujo de contado persistente creyendo que es especulación de
+  futuros que se va a revertir. No se arbitra solo porque el flujo grande de contado se reparte en días.
+
+  Regla, UNA sola configuración fijada antes de correr (la de la idea 32, no sale de datos): en el cierre
+  diario de cada símbolo del top 20 dinámico con par spot, S = volumen spot / volumen del perpetuo (ambos
+  en unidades del activo) y pS = percentil de S contra las 30 velas anteriores (la vela actual no entra en
+  su referencia). Si pS >= 90: LARGO si el retorno del día del perpetuo (cierre/apertura − 1) es > 0, CORTO
+  si es < 0. Entrada en la apertura siguiente, stop 2 ATR(14), sin objetivo ni trailing, tope 7 velas
+  diarias, una posición por símbolo, cupo 3 por dirección. Costos 0.1 % por lado (comisión + deslizamiento)
+  y funding. No se prueban 80/95, otras ventanas, otros stops ni el sentido inverso.
+
+  Decisiones fijadas antes de correr sobre los riesgos de la idea: los símbolos sin spot de igual nombre
+  (p. ej. `1000…`) quedan fuera, porque el motor los omite solo; los períodos con promoción de comisión
+  cero en spot (BTC/ETH 2022–2023) y los listados nuevos en spot NO se excluyen (lo conservador: dejarlos
+  mete ruido en contra de la regla, no a favor).
+
+  Es una ETAPA 1 (cribado, `reglas-de-medicion.md` § Cribado): sólo desarrollo, criterio completo, sin
+  mirar nunca el holdout. Si pasa todo queda NO_CONCLUYENTE por «holdout no mirado» y se pre-registra la
+  etapa 2 con la misma regla y los mismos parámetros.
+
+  Riesgos declarados: (1) evidencia C: el mecanismo (contado vs apalancado) no tiene un estudio directo;
+  (2) la señal depende del retorno del día, así que solapa con momentum de 1 día (idea 19, ≈ 0) y con
+  continuación; (3) S puede dispararse por razones sin flujo real (promociones, listados en spot, cambios
+  de comisión) y el signo del día no distingue; (4) el stop de 2 ATR diarios es ~6–10 % contra 0.2 % de
+  ida y vuelta: la comisión pesa poco en R, pero el edge bruto también es chico; (5) las entradas se
+  agrupan en días de mucho volumen de todo el mercado, el IC de ±2 EE es optimista; (6) no hay holdout
+  mirado en esta etapa.
+
+ya_probado: >
+  decisiones.md: la idea 13 (continuación por volumen TOTAL anormal + movimiento ≥ 2 ATR en 4h) fue
+  rechazada (−0.046). Acá no se pide volumen alto ni movimiento grande: la señal es DÓNDE se negocia
+  (spot vs perpetuo), un mecanismo distinto, y el intervalo es 1d. El momentum de 1 día transversal
+  (idea 19) y los premios de corte transversal cerraron en ≈ 0; esto es serie de tiempo por símbolo con
+  disparador de microestructura de mercados, no un ranking. Funding y reversión: no relacionados.
+
+horizonte:
+  tipo: diario
+  duracion_mediana_esperada: "3-7 días (stop 2 ATR, tope 7 días)"
+
+familia: continuacion_volumen
+medicion: true
+solo_desarrollo: true
+pruebas_previas: 0          # ninguna variante medida fuera de este repo; la idea 13 de este repo se cuenta sola
+holdout_contaminado: false
+
+estrategia:
+  modulo: spot_dominante
+  params: {ventana: 30, pct: 0.9, atr_n: 14, stop_atr: 2.0}
+
+universo:
+  mercado: futures
+  dinamico: {top: 20}
+  intervalo: 1d
+  funding: true
+  datos: [spot]
+
+config:
+  fee_pct_por_lado: 0.001   # comisión 0.05% + deslizamiento 0.05%
+  deslizamiento_pct: 0.0
+  timeout_velas: 7          # 7 días en 1d
+  objetivo_r: null
+  cerrar_al_final: true
+  max_por_direccion: 3
+
+ventana_desarrollo:
+  desde: "2020-04-01"       # primer mes de la tabla del universo dinámico
+
+criterio_aprobacion:
+  n_minimo: 300
+  ic95_excluye_cero: true
+  ajuste_por_pruebas: true
+  concluyente: true
+  tramos_positivos_minimo: 3
+  supera_nulo_p95: true
+  estabilidad_minima: 0.5
+  holdout:
+    avgRNeto_positivo: true
+    aguanta_costos: true
+    sin_mejores_no_negativo: true
+    fraccion_desarrollo_minima: 0.33
