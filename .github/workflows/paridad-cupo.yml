@@ -1,0 +1,95 @@
+# Paridad del cupo de 3 por dirección (T7) entre el backtest y el paper del bot: corre
+# `bt.puente --cupo 3 --desde <fecha>` con red (las sesiones no llegan a data.binance.vision) y deja la
+# salida en results/reports/paridad-cupo.md por PR, para que el auditor pueda citar esa fila (#135).
+# La ventana NO se inventa: `desde` es una entrada (workflow_dispatch) o viene del informe del bot
+# (`desde` / `paper.desde`). Sin ninguna de las dos, avisa y termina sin correr (depende de #117).
+# Secretos: BOT_REPO_TOKEN (lo pone Felipe) para leer la rama `factory-paper` de btc-signal-web.
+# Es una medición de paridad: no escribe evaluaciones ni toca approved.json. Se revierte borrando el archivo.
+name: paridad-cupo
+
+on:
+  schedule:
+    - cron: "47 12 * * 1"   # lunes, después del informe diario del bot y del resumen
+  workflow_dispatch:
+    inputs:
+      desde:
+        description: "Inicio de la ventana del paper (AAAA-MM-DD); vacío = el del informe del bot"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: evaluar   # la misma que evaluar, listados y adelante
+  cancel-in-progress: false
+
+jobs:
+  paridad:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+      - name: Informe del paper (btc-signal-web)
+        env:
+          BOT: ${{ secrets.BOT_REPO_TOKEN }}
+        run: |
+          if [ -z "$BOT" ]; then
+            echo "::warning::falta el secreto BOT_REPO_TOKEN: no se puede leer el informe del paper; no se corre"
+            echo "sin_informe=1" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          if git clone -q --depth 1 --branch factory-paper "https://x-access-token:${BOT}@github.com/fguzman01/btc-signal-web.git" bot; then
+            cp bot/factory-paper.json informe.json
+          else
+            echo "::warning::no se pudo clonar la rama factory-paper; no se corre"
+            echo "sin_informe=1" >> "$GITHUB_ENV"
+          fi
+      - name: Paridad con cupo 3
+        if: env.sin_informe != '1'
+        env:
+          DESDE: ${{ inputs.desde }}
+        run: |
+          # La bitácora (results/mediciones.jsonl) registra la corrida sola, pero no se commitea a propósito:
+          # es una medición de paridad, no una evaluación. Sólo se sube paridad-cupo.md.
+          args=()
+          if [ -n "$DESDE" ]; then args+=(--desde "$DESDE"); fi
+          if python -m bt.puente informe.json --cupo 3 "${args[@]}" > paridad.out 2> paridad.err; then
+            {
+              echo "# Paridad del cupo con el paper del bot"
+              echo
+              echo "Generado por \`paridad-cupo.yml\` el $(date -u +%Y-%m-%d). Sólo medición: no cambia veredictos."
+              echo
+              cat paridad.out
+            } > results/reports/paridad-cupo.md
+          elif grep -Eq "pasá --desde|no trae la ventana" paridad.err; then
+            echo "::warning::sin ventana válida del paper (falta #117 o pasá desde), no se corrió: $(cat paridad.err)"
+            echo "sin_ventana=1" >> "$GITHUB_ENV"
+          else
+            echo "::error::falló la paridad (¿descarga de datos?):"
+            cat paridad.err
+            exit 1
+          fi
+      - name: Abrir PR con la salida
+        if: env.sin_informe != '1' && env.sin_ventana != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/reports/paridad-cupo.md
+          if git diff --cached --quiet; then echo "sin cambios"; exit 0; fi
+          rama="paridad-cupo/$(date -u +%Y%m%d)"
+          git checkout -b "$rama"
+          git commit -m "Paridad del cupo de 3 con el paper ($(date -u +%Y-%m-%d))"
+          git push origin "$rama"
+          gh pr create --base main --head "$rama" --title "Paridad del cupo de 3 con el paper ($(date -u +%Y-%m-%d))" \
+            --body "Salida de \`bt.puente --cupo 3\` (\`paridad-cupo.yml\`). Sólo medición de paridad con el bot; no toca approved.json ni evaluaciones. Refs #135."
