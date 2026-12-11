@@ -10,7 +10,9 @@
 
 ## Espera tu decisión
 
-Nada.
+| # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
+|---|---|---|---|---|---|---|
+| [#152](https://github.com/fguzman01/backtesting-strategies/issues/152) | Agregar las métricas de futuros por vela (media/percentil de todas las filas del día) para la idea 30 | mejora | P2 | bajo | propuesta | aprobar o descartar |
 
 ## En marcha
 
