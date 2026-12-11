@@ -1,0 +1,86 @@
+id: 2026-12-11-minoristas-vs-grandes-1d
+estado: pre-registrada
+fuente: "Idea #29 de 02-DOCS/ideas.md (en cola, cribado; destrabada por #145: la estrategia recibe las métricas de futuros como columnas m_*). Generador 2026-12-07. Mecanismo propio, sin estudio directo: evidencia C."
+pregunta: "¿Operar contra las cuentas minoristas cuando su largo/corto está en el percentil 90 (o 10) de 30 días y los traders grandes no las acompañan tiene edge neto de comisión en 1d, en el top 20 dinámico?"
+
+hipotesis: >
+  Mecanismo: cuando las cuentas minoristas (count_long_short_ratio, todas las cuentas) se amontonan de un
+  lado y los traders grandes por tamaño de posición (sum_toptrader_long_short_ratio) no las acompañan, el
+  lado minorista es el desinformado: pierde el minorista apalancado que entra tarde y paga el spread, y lo
+  gana la contraparte más informada. No se arbitra solo porque el amontonamiento se sostiene con
+  apalancamiento y el dato es ruidoso.
+
+  Regla, UNA sola configuración fijada antes de correr (la de la idea 29, no sale de datos): en el cierre
+  diario (00:00 UTC) de cada símbolo del top 20 dinámico con métricas, pG = fracción de los 30 cierres
+  ANTERIORES con count_long_short_ratio <= al de hoy, y pT = lo mismo con sum_toptrader_long_short_ratio
+  (la vela actual no entra en su propia referencia). CORTO si pG >= 0.90 y pT <= 0.50; LARGO si pG <= 0.10
+  y pT >= 0.50. Entrada en la apertura siguiente, stop 2 ATR(14) de 1d, sin objetivo ni trailing, tope 7
+  velas diarias, una posición por símbolo, cupo 3 por dirección. Costos 0.1 % por lado (comisión +
+  deslizamiento) y funding. No se prueban 80/95, otras ventanas, otros stops ni el sentido inverso.
+  Métricas con `metricas_alineadas`: la vela recibe la última foto con create_time <= su cierre. Los
+  símbolos sin métricas (incluidos retirados antiguos) quedan fuera; ventana desde 2021-12 (inicio de la
+  historia de métricas que baja `bt.data`).
+
+  Es una ETAPA 1 (cribado, `reglas-de-medicion.md` § Cribado): sólo desarrollo, criterio completo, sin
+  mirar nunca el holdout. Si pasa todo queda NO_CONCLUYENTE por «holdout no mirado» y se pre-registra la
+  etapa 2 con la misma regla y los mismos parámetros.
+
+  Riesgos declarados: (1) evidencia C: sin estudio directo; (2) si la señal resulta ser sólo
+  amontonamiento minorista, el pariente rechazado (contrarian por funding, idea 7: el amontonamiento
+  CONTINÚA) predice que falla; (3) `create_time` como momento de la foto y la cadencia de 5 min siguen sin
+  confirmar (#140): si create_time fuera posterior a la foto, la alineación es más conservadora, no menos;
+  si fuera anterior, habría look-ahead leve; el resultado se lee con esa reserva; (4) mes alcista: el
+  control nulo debe pasar en el mismo mes; (5) las entradas se agrupan en días de estrés de todo el
+  mercado, el IC de ±2 EE es optimista; (6) corto sesgado a mercados alcistas con funding positivo.
+
+ya_probado: >
+  decisiones.md: contrarian por funding (idea 7, descartada; btc-signal-web 2026-10-20): el funding alto
+  anuncia continuación, no reversión. Acá no se apuesta contra el apalancamiento total sino contra UN
+  grupo (minoristas) cuando el otro (traders grandes) no coincide. Posicionamiento por largo/corto: 0
+  pruebas previas en esta factory.
+
+horizonte:
+  tipo: diario
+  duracion_mediana_esperada: "3-7 días (stop 2 ATR, tope 7 días)"
+
+familia: posicionamiento
+medicion: true
+solo_desarrollo: true
+pruebas_previas: 0
+holdout_contaminado: false
+
+estrategia:
+  modulo: minoristas_vs_grandes
+  params: {ventana: 30, pct_alto: 0.9, pct_medio: 0.5, atr_n: 14, stop_atr: 2.0}
+
+universo:
+  mercado: futures
+  dinamico: {top: 20}
+  intervalo: 1d
+  funding: true
+  datos: [metricas]
+
+config:
+  fee_pct_por_lado: 0.001   # comisión 0.05% + deslizamiento 0.05%
+  deslizamiento_pct: 0.0
+  timeout_velas: 7
+  objetivo_r: null
+  cerrar_al_final: true
+  max_por_direccion: 3
+
+ventana_desarrollo:
+  desde: "2021-12-01"       # inicio de la historia de métricas (bt.data)
+
+criterio_aprobacion:
+  n_minimo: 300
+  ic95_excluye_cero: true
+  ajuste_por_pruebas: true
+  concluyente: true
+  tramos_positivos_minimo: 3
+  supera_nulo_p95: true
+  estabilidad_minima: 0.5
+  holdout:
+    avgRNeto_positivo: true
+    aguanta_costos: true
+    sin_mejores_no_negativo: true
+    fraccion_desarrollo_minima: 0.33
