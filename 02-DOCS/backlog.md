@@ -6,13 +6,11 @@
 
 1. **#112** Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision
 2. **#126** Confirmar en Actions las métricas de futuros (paso 2 de #112)
-3. **#135** Correr `bt.puente --cupo 3` semanal en Actions (única fila «No» de la paridad con el bot)
+3. **#140** Confirmar create_time y cadencia de las métricas de futuros (paso 2 de #126)
 
 ## Espera tu decisión
 
-| # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
-|---|---|---|---|---|---|---|
-| [#135](https://github.com/fguzman01/backtesting-strategies/issues/135) | Correr `bt.puente --cupo 3` semanal en Actions (única fila «No» de la paridad con el bot) | mejora | P2 | alto | en-revision | fusionar o rechazar el PR |
+Nada.
 
 ## En marcha
 
@@ -33,6 +31,7 @@
 
 ## Hechas (últimas 20)
 
+- [#135](https://github.com/fguzman01/backtesting-strategies/issues/135) Correr `bt.puente --cupo 3` semanal en Actions (única fila «No» de la paridad con el bot) (2026-12-11)
 - [#142](https://github.com/fguzman01/backtesting-strategies/issues/142) Datos nuevos: volumen de tomadores por vela y base perpetuo–spot (premiumIndexKlines) (2026-12-10)
 - [#145](https://github.com/fguzman01/backtesting-strategies/issues/145) Pasar métricas de futuros y velas de spot a las estrategias (destraba ideas 29, 30 y 32) (2026-12-09)
 - [#134](https://github.com/fguzman01/backtesting-strategies/issues/134) bt.puente: leer `desde` del nivel de la estrategia (hoy el aviso de ventana es código muerto con el informe real) (2026-12-08)
@@ -52,7 +51,6 @@
 - [#68](https://github.com/fguzman01/backtesting-strategies/issues/68) Comparar TREND_4H_T7 con su madre (TREND_4H sin tope) en desarrollo (2026-11-14)
 - [#62](https://github.com/fguzman01/backtesting-strategies/issues/62) Corregir el conteo de «aprobadas» del chequeo de snooping en bt.auditoria (2026-11-11)
 - [#63](https://github.com/fguzman01/backtesting-strategies/issues/63) Ficha de approved.json: avgR sin sesgo de supervivencia y comparación con la madre (2026-11-10)
-- [#61](https://github.com/fguzman01/backtesting-strategies/issues/61) Contar el holdout por familia de estrategias en bt.auditoria (2026-11-10)
 
 ## Descartadas (últimas 20)
 
