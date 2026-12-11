@@ -276,3 +276,26 @@ def test_cupo_con_informe_real_exige_desde(tmp_path):
     inf["estrategias"][0].pop("desde")
     with pytest.raises(puente.InformeInvalido, match="no trae la ventana"):
         puente.paridad_cupo_md(inf, 3, None, None, specs=tmp_path)
+
+
+def test_main_cupo_sin_desde_no_corre_y_sale_con_2(tmp_path, capsys):
+    """El workflow paridad-cupo no inventa ventana: sin `desde` ni `paper.desde`, no hay backtest."""
+    inf = _informe_real()
+    inf["estrategias"][0].pop("desde", None)
+    inf.get("paper", {}).pop("desde", None)
+    ruta = tmp_path / "informe.json"
+    ruta.write_text(__import__("json").dumps(inf), encoding="utf-8")
+    assert puente.main([str(ruta), "--cupo", "3"]) == 2
+    assert "error:" in capsys.readouterr().err
+
+
+def test_workflow_paridad_cupo_es_semanal_acepta_desde_y_no_toca_approved():
+    from pathlib import Path
+
+    texto = (Path(__file__).resolve().parents[1] / ".github/workflows/paridad-cupo.yml").read_text(encoding="utf-8")
+    assert "schedule:" in texto and "workflow_dispatch:" in texto and "desde:" in texto
+    assert "bt.puente informe.json --cupo 3" in texto
+    assert "results/reports/paridad-cupo.md" in texto
+    assert "git add results/reports/paridad-cupo.md" in texto and "git add -A" not in texto
+    assert "exit 1" in texto  # un fallo de descarga no se disfraza de «sin ventana»
+    assert "push origin HEAD:main" not in texto  # sale por PR, no directo a main
