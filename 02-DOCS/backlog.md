@@ -16,6 +16,7 @@
 | [#158](https://github.com/fguzman01/backtesting-strategies/issues/158) | Confirmar el secreto BOT_REPO_TOKEN antes del lunes 14-dic (primera corrida de paridad-cupo) | investigacion | P1 | bajo | propuesta | aprobar o descartar |
 | [#159](https://github.com/fguzman01/backtesting-strategies/issues/159) | bt.auditoria: chequeo «nivel de la factory vs. nivel del bot» (paperOnly en el informe) | mejora | P2 | bajo | propuesta | aprobar o descartar |
 | [#161](https://github.com/fguzman01/backtesting-strategies/issues/161) | Medir el costo de ejecución real de T7 (entrada/stop de la demo vs. paper) antes de encender el real | investigacion | P2 | medio | propuesta | aprobar o descartar |
+| [#162](https://github.com/fguzman01/backtesting-strategies/issues/162) | Que el generador no encole ideas cuyos datos la estrategia aún no recibe (3 de 3 bloqueadas el 08-dic) | mejora | P2 | bajo | propuesta | aprobar o descartar |
 | [#160](https://github.com/fguzman01/backtesting-strategies/issues/160) | Specs de evento: declarar «tenencia fija» para no repetir el aviso de timeout alto | mejora | P3 | bajo | propuesta | aprobar o descartar |
 
 ## En marcha
