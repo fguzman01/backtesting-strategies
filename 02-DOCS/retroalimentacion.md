@@ -8,6 +8,12 @@ backtest quedó por encima del intervalo de ±2 EE del paper.
 Además se anotan acá los issues `retro` de la factory (comentarios del bot sobre una ficha o una
 aprobada) y qué se hizo con cada uno.
 
+## Informe del 2026-12-12 (PROD, commit b882bd9)
+
+| Estrategia | Nivel | Paper n | Paper avgR ±2 EE | Holdout backtest | Lectura | Madre en la misma ventana |
+|---|---|---|---|---|---|---|
+| `2026-11-02-trend4h-tope-7d` → TREND_4H_T7 | observacion | 26 (+3 abiertas) | +0.496 [-0.337, +1.329] | +0.036 (n=916) | muestra chica: no se concluye | TREND_4H: n=21 +0.701; diferencia -0.204 [-1.661, +1.252] |
+
 ## Informe del 2026-12-05 (PROD, commit 0d61542)
 
 | Estrategia | Nivel | Paper n | Paper avgR ±2 EE | Holdout backtest | Lectura | Madre en la misma ventana |
