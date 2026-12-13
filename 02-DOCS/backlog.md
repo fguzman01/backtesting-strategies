@@ -10,10 +10,7 @@
 
 ## Espera tu decisión
 
-| # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
-|---|---|---|---|---|---|---|
-| [#161](https://github.com/fguzman01/backtesting-strategies/issues/161) | Medir el costo de ejecución real de T7 (entrada/stop de la demo vs. paper) antes de encender el real | investigacion | P2 | medio | propuesta | aprobar o descartar |
-| [#162](https://github.com/fguzman01/backtesting-strategies/issues/162) | Que el generador no encole ideas cuyos datos la estrategia aún no recibe (3 de 3 bloqueadas el 08-dic) | mejora | P2 | bajo | propuesta | aprobar o descartar |
+Nada.
 
 ## En marcha
 
@@ -26,6 +23,8 @@
 | [#140](https://github.com/fguzman01/backtesting-strategies/issues/140) | Confirmar create_time y cadencia de las métricas de futuros (paso 2 de #126) | mejora | P2 | bajo | en-curso |
 | [#152](https://github.com/fguzman01/backtesting-strategies/issues/152) | Agregar las métricas de futuros por vela (media/percentil de todas las filas del día) para la idea 30 | mejora | P2 | bajo | en-curso |
 | [#159](https://github.com/fguzman01/backtesting-strategies/issues/159) | bt.auditoria: chequeo «nivel de la factory vs. nivel del bot» (paperOnly en el informe) | mejora | P2 | bajo | aprobada |
+| [#161](https://github.com/fguzman01/backtesting-strategies/issues/161) | Medir el costo de ejecución real de T7 (entrada/stop de la demo vs. paper) antes de encender el real | investigacion | P2 | medio | aprobada |
+| [#162](https://github.com/fguzman01/backtesting-strategies/issues/162) | Que el generador no encole ideas cuyos datos la estrategia aún no recibe (3 de 3 bloqueadas el 08-dic) | mejora | P2 | bajo | aprobada |
 | [#160](https://github.com/fguzman01/backtesting-strategies/issues/160) | Specs de evento: declarar «tenencia fija» para no repetir el aviso de timeout alto | mejora | P3 | bajo | aprobada |
 
 ## Requiere sesión con Felipe
