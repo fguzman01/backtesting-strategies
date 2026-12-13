@@ -4,9 +4,9 @@
 
 ## Recomendadas para esta semana
 
-1. **#157** Decidir cómo se refleja en la factory la excepción de T7 apta para real (approved.json dice «sólo paper»)
-2. **#158** Confirmar el secreto BOT_REPO_TOKEN antes del lunes 14-dic (primera corrida de paridad-cupo)
-3. **#112** Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision
+1. **#158** Confirmar el secreto BOT_REPO_TOKEN antes del lunes 14-dic (primera corrida de paridad-cupo)
+2. **#112** Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision
+3. **#126** Confirmar en Actions las métricas de futuros (paso 2 de #112)
 
 ## Espera tu decisión
 
@@ -16,7 +16,6 @@ Nada.
 
 | # | Tarea | Tipo | Prio | Riesgo | Estado |
 |---|---|---|---|---|---|
-| [#157](https://github.com/fguzman01/backtesting-strategies/issues/157) | Decidir cómo se refleja en la factory la excepción de T7 apta para real (approved.json dice «sólo paper») | investigacion | P1 | medio | aprobada |
 | [#158](https://github.com/fguzman01/backtesting-strategies/issues/158) | Confirmar el secreto BOT_REPO_TOKEN antes del lunes 14-dic (primera corrida de paridad-cupo) | investigacion | P1 | bajo | aprobada |
 | [#112](https://github.com/fguzman01/backtesting-strategies/issues/112) | Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision | mejora | P2 | medio | en-curso |
 | [#126](https://github.com/fguzman01/backtesting-strategies/issues/126) | Confirmar en Actions las métricas de futuros (paso 2 de #112) | mejora | P2 | bajo | en-curso |
@@ -29,6 +28,7 @@ Nada.
 
 ## Hechas (últimas 20)
 
+- [#157](https://github.com/fguzman01/backtesting-strategies/issues/157) Decidir cómo se refleja en la factory la excepción de T7 apta para real (approved.json dice «sólo paper») (2026-12-13)
 - [#137](https://github.com/fguzman01/backtesting-strategies/issues/137) Cola de ideas vacía por 4 corridas del explorador: decidir una familia nueva o reabrir una en pausa (2026-12-13)
 - [#117](https://github.com/fguzman01/backtesting-strategies/issues/117) Aclarar `paper.desde` en el informe del bot (btc-signal-web) para la revisión de T7 (2026-12-13)
 - [#136](https://github.com/fguzman01/backtesting-strategies/issues/136) Destrabar la idea 18: actualizar su fila en ideas.md ahora que #129 y listados.json existen (2026-12-13)
@@ -48,7 +48,6 @@ Nada.
 - [#85](https://github.com/fguzman01/backtesting-strategies/issues/85) Backtest de T7 con cupo 3 por dirección en la ventana del paper (para la revisión de los 60 trades) (2026-11-19)
 - [#84](https://github.com/fguzman01/backtesting-strategies/issues/84) bt.auditoria: avisar cuando una aprobada no le gana a su madre (2026-11-18)
 - [#81](https://github.com/fguzman01/backtesting-strategies/issues/81) Motor: estrategias de corte transversal (ordenar símbolos entre sí cada vela) (2026-11-17)
-- [#86](https://github.com/fguzman01/backtesting-strategies/issues/86) Verificar si el motor cobra el funding en futuros 4h y declararlo en la ficha (2026-11-16)
 
 ## Descartadas (últimas 20)
 
