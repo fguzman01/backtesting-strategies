@@ -27,16 +27,11 @@ Nada.
 | [#162](https://github.com/fguzman01/backtesting-strategies/issues/162) | Que el generador no encole ideas cuyos datos la estrategia aún no recibe (3 de 3 bloqueadas el 08-dic) | mejora | P2 | bajo | aprobada |
 | [#160](https://github.com/fguzman01/backtesting-strategies/issues/160) | Specs de evento: declarar «tenencia fija» para no repetir el aviso de timeout alto | mejora | P3 | bajo | aprobada |
 
-## Requiere sesión con Felipe
-
-| # | Tarea | Tipo | Prio | Riesgo | Estado |
-|---|---|---|---|---|---|
-| [#117](https://github.com/fguzman01/backtesting-strategies/issues/117) | Aclarar `paper.desde` en el informe del bot (btc-signal-web) para la revisión de T7 | investigacion | P1 | bajo | requiere-sesion |
-| [#136](https://github.com/fguzman01/backtesting-strategies/issues/136) | Destrabar la idea 18: actualizar su fila en ideas.md ahora que #129 y listados.json existen | mejora | P1 | bajo | requiere-sesion |
-| [#137](https://github.com/fguzman01/backtesting-strategies/issues/137) | Cola de ideas vacía por 4 corridas del explorador: decidir una familia nueva o reabrir una en pausa | mejora | P2 | bajo | requiere-sesion |
-
 ## Hechas (últimas 20)
 
+- [#137](https://github.com/fguzman01/backtesting-strategies/issues/137) Cola de ideas vacía por 4 corridas del explorador: decidir una familia nueva o reabrir una en pausa (2026-12-13)
+- [#117](https://github.com/fguzman01/backtesting-strategies/issues/117) Aclarar `paper.desde` en el informe del bot (btc-signal-web) para la revisión de T7 (2026-12-13)
+- [#136](https://github.com/fguzman01/backtesting-strategies/issues/136) Destrabar la idea 18: actualizar su fila en ideas.md ahora que #129 y listados.json existen (2026-12-13)
 - [#135](https://github.com/fguzman01/backtesting-strategies/issues/135) Correr `bt.puente --cupo 3` semanal en Actions (única fila «No» de la paridad con el bot) (2026-12-11)
 - [#142](https://github.com/fguzman01/backtesting-strategies/issues/142) Datos nuevos: volumen de tomadores por vela y base perpetuo–spot (premiumIndexKlines) (2026-12-10)
 - [#145](https://github.com/fguzman01/backtesting-strategies/issues/145) Pasar métricas de futuros y velas de spot a las estrategias (destraba ideas 29, 30 y 32) (2026-12-09)
@@ -54,9 +49,6 @@ Nada.
 - [#84](https://github.com/fguzman01/backtesting-strategies/issues/84) bt.auditoria: avisar cuando una aprobada no le gana a su madre (2026-11-18)
 - [#81](https://github.com/fguzman01/backtesting-strategies/issues/81) Motor: estrategias de corte transversal (ordenar símbolos entre sí cada vela) (2026-11-17)
 - [#86](https://github.com/fguzman01/backtesting-strategies/issues/86) Verificar si el motor cobra el funding en futuros 4h y declararlo en la ficha (2026-11-16)
-- [#68](https://github.com/fguzman01/backtesting-strategies/issues/68) Comparar TREND_4H_T7 con su madre (TREND_4H sin tope) en desarrollo (2026-11-14)
-- [#62](https://github.com/fguzman01/backtesting-strategies/issues/62) Corregir el conteo de «aprobadas» del chequeo de snooping en bt.auditoria (2026-11-11)
-- [#63](https://github.com/fguzman01/backtesting-strategies/issues/63) Ficha de approved.json: avgR sin sesgo de supervivencia y comparación con la madre (2026-11-10)
 
 ## Descartadas (últimas 20)
 
