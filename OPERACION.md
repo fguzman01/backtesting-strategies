@@ -114,7 +114,7 @@ cuenta completa, no un proyecto. Ocupación al 2026-11-06 (hora de Chile):
 |---|---|---|
 | 20:00–01:00 | QA btc 20:00 (opus) · informe btc 22:00 (opus) · desarrollador btc 00:00 (opus) | **alta** |
 | 01:00–03:30 | — | libre |
-| **02:53–08:37** | lun. y jue. generador 02:53 · investigador factory 03:37 (hasta 2 ideas) · Seedbox analista 08:23; mié. y sáb. explorador 04:23; dom. auditor 05:13 y PO factory 07:47 | **baja entre semana** |
+| **02:53–08:37** | lun. y jue. generador y mié. y sáb. explorador 02:53 (misma rutina, ver abajo) · investigador factory 03:37 (hasta 2 ideas) · Seedbox analista 08:23; dom. auditor 05:13 y PO factory 07:47 | **baja entre semana** |
 | 09:00–14:00 | desarrollador btc 09:00 (sonnet); lun. PO btc 10:00 (opus); sesiones de Felipe | media |
 | 14:00–20:00 | sesiones de Felipe; dom. arquitecto btc 18:00 (opus) | la usa Felipe |
 
@@ -176,3 +176,5 @@ Servicio propio y chico, reutilizable en todos los proyectos (decisión de Felip
 - **Cierre del día:** sólo si hubo movimiento o hay decisiones pendientes. Confirmado por Felipe.
 - **Salud del proceso** (Felipe, 2026-11-10): el cierre avisa, sin Claude, de issues quietos más de lo esperado (`aprobada` 1 día; `propuesta`, `diseñada`, `en-revision`, `requiere-sesion` 3 días; `en-curso` no avisa porque es la cola), PRs abiertos hace más de 24 h y workflows que fallaron en el día. Un aviso basta para mandar el cierre. La revisión con Claude es semanal, no diaria.
 - **Auditoría del proceso con Felipe** (2026-11-12): cuando se audita lo que pasó, todo lo que salió mal o se puede mejorar **se aplica en el proceso en el momento** (agentes, workflows, reglas), no queda como nota. Se deja una línea acá o en el agente que cambió, con la fecha y el caso que lo motivó.
+
+**Rutina de ideas (2026-12-13):** el generador y el explorador corren en **una sola rutina** («Factory backtesting · explorador (mié, sáb) y generador (lun, jue)», 02:53 Chile), que elige el rol por el día. La rutina propia del generador falló dos veces (7 y 10-dic) porque las rutinas creadas desde una sesión nacen sin el repo; la del explorador sí lo tiene. La vieja quedó desactivada.
