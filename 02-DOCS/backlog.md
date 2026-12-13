@@ -5,14 +5,13 @@
 ## Recomendadas para esta semana
 
 1. **#157** Decidir cómo se refleja en la factory la excepción de T7 apta para real (approved.json dice «sólo paper»)
-2. **#112** Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision
-3. **#126** Confirmar en Actions las métricas de futuros (paso 2 de #112)
+2. **#158** Confirmar el secreto BOT_REPO_TOKEN antes del lunes 14-dic (primera corrida de paridad-cupo)
+3. **#112** Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision
 
 ## Espera tu decisión
 
 | # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
 |---|---|---|---|---|---|---|
-| [#158](https://github.com/fguzman01/backtesting-strategies/issues/158) | Confirmar el secreto BOT_REPO_TOKEN antes del lunes 14-dic (primera corrida de paridad-cupo) | investigacion | P1 | bajo | propuesta | aprobar o descartar |
 | [#161](https://github.com/fguzman01/backtesting-strategies/issues/161) | Medir el costo de ejecución real de T7 (entrada/stop de la demo vs. paper) antes de encender el real | investigacion | P2 | medio | propuesta | aprobar o descartar |
 | [#162](https://github.com/fguzman01/backtesting-strategies/issues/162) | Que el generador no encole ideas cuyos datos la estrategia aún no recibe (3 de 3 bloqueadas el 08-dic) | mejora | P2 | bajo | propuesta | aprobar o descartar |
 
@@ -21,6 +20,7 @@
 | # | Tarea | Tipo | Prio | Riesgo | Estado |
 |---|---|---|---|---|---|
 | [#157](https://github.com/fguzman01/backtesting-strategies/issues/157) | Decidir cómo se refleja en la factory la excepción de T7 apta para real (approved.json dice «sólo paper») | investigacion | P1 | medio | aprobada |
+| [#158](https://github.com/fguzman01/backtesting-strategies/issues/158) | Confirmar el secreto BOT_REPO_TOKEN antes del lunes 14-dic (primera corrida de paridad-cupo) | investigacion | P1 | bajo | aprobada |
 | [#112](https://github.com/fguzman01/backtesting-strategies/issues/112) | Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision | mejora | P2 | medio | en-curso |
 | [#126](https://github.com/fguzman01/backtesting-strategies/issues/126) | Confirmar en Actions las métricas de futuros (paso 2 de #112) | mejora | P2 | bajo | en-curso |
 | [#140](https://github.com/fguzman01/backtesting-strategies/issues/140) | Confirmar create_time y cadencia de las métricas de futuros (paso 2 de #126) | mejora | P2 | bajo | en-curso |
