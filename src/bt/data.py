@@ -22,6 +22,7 @@ import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 BASES = {
@@ -376,11 +377,39 @@ def metricas_alineadas(df_velas: pd.DataFrame, metricas: pd.DataFrame, intervalo
     return m
 
 
+def metricas_agregadas_vela(df_velas: pd.DataFrame, metricas: pd.DataFrame, intervalo: str) -> pd.DataFrame:
+    """Agrega TODAS las filas de métricas de cada vela (#152), sin look-ahead.
+
+    Para la vela `t` (índice = apertura, cierra en `t + intervalo`) toma las filas con `create_time` en
+    (cierre − duración de la vela, cierre]: excluye la fila del cierre anterior e incluye la del cierre.
+    Columnas: `md_log_taker_media` (media de `log(sum_taker_long_short_vol_ratio)`; NaN si no entró ninguna fila)
+    y `md_n_filas` (cuántas filas válidas entraron). Las filas con razón <= 0 o NaN no cuentan. El mínimo de
+    filas para usar la vela lo fija la spec, no el motor.
+    """
+    from bt.spec import INTERVALOS
+
+    paso = pd.Timedelta(minutes=INTERVALOS[intervalo])
+    cierre = df_velas.index + paso
+    m = metricas.sort_index()
+    r = m["sum_taker_long_short_vol_ratio"].to_numpy(float)
+    ok = np.isfinite(r) & (r > 0)
+    lg = np.log(np.where(ok, r, 1.0))
+    cs = np.concatenate([[0.0], np.cumsum(lg)])
+    cn = np.concatenate([[0], np.cumsum(ok)])
+    lo = m.index.searchsorted(cierre - paso, side="right")  # primera fila con create_time > cierre − paso
+    hi = m.index.searchsorted(cierre, side="right")  # filas con create_time <= cierre
+    n = cn[hi] - cn[lo]
+    media = np.where(n > 0, (cs[hi] - cs[lo]) / np.maximum(n, 1), np.nan)
+    return pd.DataFrame({"md_log_taker_media": media, "md_n_filas": n.astype(float)}, index=df_velas.index)
+
+
 def agregar_datos(df: pd.DataFrame, simbolo: str, intervalo: str, datos) -> pd.DataFrame:
     """Suma al df de velas los datos auxiliares que pidió la spec (`universo.datos`), sin look-ahead.
 
     - `metricas`: columnas `m_<nombre>` (open interest, largos/cortos, tomadores) con la última fila
       publicada hasta el CIERRE de cada vela (`metricas_alineadas`).
+    - `metricas_dia`: columnas `md_log_taker_media` y `md_n_filas` (media de log de la razón de tomadores y número
+      de filas de las métricas con `create_time` en (cierre − duración de la vela, cierre]; `metricas_agregadas_vela`).
     - `spot`: columnas `spot_open/high/low/close/volume` de la vela spot con la misma apertura (cierra
       a la vez que la del perpetuo); NaN donde el spot no tiene vela.
     - `premio`: columnas `premio_open/high/low/close` de `premiumIndexKlines` (base perpetuo–spot), de la vela
@@ -393,6 +422,8 @@ def agregar_datos(df: pd.DataFrame, simbolo: str, intervalo: str, datos) -> pd.D
     if "metricas" in datos:
         m = metricas_alineadas(df, cargar_metricas(simbolo), intervalo)
         extra.append(m.add_prefix("m_"))
+    if "metricas_dia" in datos:
+        extra.append(metricas_agregadas_vela(df, cargar_metricas(simbolo), intervalo))
     if "spot" in datos:
         sp = cargar(simbolo, intervalo, "spot")[["open", "high", "low", "close", "volume"]]
         extra.append(sp.reindex(df.index).add_prefix("spot_"))

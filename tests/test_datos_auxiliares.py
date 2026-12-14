@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 from bt import data, evaluar, run, strategies
-from bt.checks import chequear_lookahead, chequear_metricas_sin_futuro
+from bt.checks import chequear_lookahead, chequear_metricas_dia_sin_futuro, chequear_metricas_sin_futuro
 from bt.spec import SpecInvalida, desde_dict
 from bt.splits import HOLDOUT_DESDE
 
@@ -176,3 +176,25 @@ def test_bajar_pide_solo_lo_que_la_spec_dice(monkeypatch):
     llamadas.clear()
     evaluar.bajar(_spec())
     assert not any(x[0] == "metricas" or x[2:] == ("spot",) for x in llamadas)
+
+
+# ---- #152: universo.datos: [metricas_dia] ----
+
+def test_metricas_dia_valida_y_solo_futuros():
+    assert _spec(["metricas_dia"]).datos == ("metricas_dia",)
+    with pytest.raises(SpecInvalida):
+        _spec(["metricas_dia"], mercado="spot")
+
+
+def test_metricas_dia_agrega_columnas_y_sin_la_opcion_queda_igual(monkeypatch):
+    fut = _futuros()
+    idx = pd.date_range(fut.index[0], fut.index[-1] + pd.Timedelta(days=1), freq="5min", tz="UTC", name="create_time")
+    met = pd.DataFrame({c: 1.0 for c in data.COLUMNAS_METRICAS}, index=idx)
+    met["sum_taker_long_short_vol_ratio"] = np.linspace(0.5, 2.0, len(idx))
+    monkeypatch.setattr(data, "cargar_metricas", lambda s: met)
+    df = data.agregar_datos(fut, "BTCUSDT", "1d", ("metricas_dia",))
+    assert {"md_log_taker_media", "md_n_filas"} <= set(df.columns)
+    assert list(df.columns[: len(fut.columns)]) == list(fut.columns)
+    assert chequear_metricas_dia_sin_futuro(fut, met, df[["md_log_taker_media", "md_n_filas"]], "1d") == []
+    assert data.agregar_datos(fut, "BTCUSDT", "1d", ()).equals(fut)
+    assert data.agregar_datos(fut, "BTCUSDT", "1d", ("metricas",)).filter(like="md_").empty

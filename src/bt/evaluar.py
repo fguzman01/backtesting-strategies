@@ -789,7 +789,7 @@ def bajar(spec: Spec) -> None:
         tareas += [lambda s=s: _spot_si_existe(s, spec.intervalo) for s in spec.simbolos]
     if "premio" in spec.datos:
         tareas += [lambda s=s: _premio_si_existe(s, spec.intervalo) for s in spec.simbolos]
-    if "metricas" in spec.datos:
+    if "metricas" in spec.datos or "metricas_dia" in spec.datos:
         tareas += [lambda s=s: _metricas_si_existen(s) for s in spec.simbolos]
     with ThreadPoolExecutor(8) as ex:
         for ruta in ex.map(lambda f: f(), tareas):
