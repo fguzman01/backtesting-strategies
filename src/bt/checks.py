@@ -100,3 +100,26 @@ def chequear_metricas_sin_futuro(
             if not igual.all():
                 problemas.append(f"look-ahead en métrica '{col}': cambia en {a.index[int(np.argmin(igual))]}")
     return problemas
+
+
+def chequear_metricas_dia_sin_futuro(
+    df_velas: pd.DataFrame, metricas: pd.DataFrame, agregadas: pd.DataFrame, intervalo: str
+) -> list[str]:
+    """Falla si las columnas `md_*` de la vela `t` usan una fila publicada después de su cierre.
+
+    Recalcula con la historia de métricas cortada en el cierre de `t`: si cambia, usaba el futuro.
+    """
+    from bt.data import metricas_agregadas_vela
+    from bt.spec import INTERVALOS
+
+    problemas: list[str] = []
+    paso = pd.Timedelta(minutes=INTERVALOS[intervalo])
+    for pos in np.linspace(len(df_velas) // 3, len(df_velas) - 2, 5).astype(int):
+        corte = df_velas.index[pos] + paso
+        parcial = metricas_agregadas_vela(df_velas.iloc[: pos + 1], metricas[metricas.index <= corte], intervalo)
+        a = agregadas.iloc[: pos + 1]
+        for col in parcial.columns:
+            igual = np.isclose(a[col].to_numpy(float), parcial[col].to_numpy(float), equal_nan=True)
+            if not igual.all():
+                problemas.append(f"look-ahead en métrica '{col}': cambia en {a.index[int(np.argmin(igual))]}")
+    return problemas

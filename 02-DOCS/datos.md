@@ -65,6 +65,11 @@ listados en 2020 (SOL, AVAX, NEAR, UNI, DOT) no ganan historia. Cuidados:
   fila publicada, sea cual sea el espaciado. Sin datos, `bt.data` sale con un error claro.
 - En una estrategia: `bt.data.metricas_alineadas(df_velas, cargar_metricas(sim), intervalo)`. La vela `t` recibe la
   última fila con `create_time <= cierre de t` (sin look-ahead); `bt.checks.chequear_metricas_sin_futuro` lo verifica.
+- **Agregado por vela (`universo.datos: [metricas_dia]`, #152):** además de la última fila, la vela trae
+  `md_log_taker_media` (media de `log(sum_taker_long_short_vol_ratio)` de TODAS las filas con `create_time` en
+  (cierre − duración de la vela, cierre]) y `md_n_filas` (cuántas entraron; las razones ≤ 0 o NaN no cuentan; sin filas
+  → NaN y 0). El mínimo de filas por día lo fija la spec, no el motor. Sin look-ahead:
+  `bt.checks.chequear_metricas_dia_sin_futuro`. Se puede pedir junto con `metricas`.
 
 ## Flujo de tomadores por vela y base perpetuo–spot (#142, desde 2026-12-10)
 
