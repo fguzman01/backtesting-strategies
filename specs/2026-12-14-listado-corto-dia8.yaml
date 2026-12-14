@@ -1,0 +1,87 @@
+id: 2026-12-14-listado-corto-dia8
+estado: pre-registrada
+fuente: "Idea #35 de 02-DOCS/ideas.md (en cola, cribado, explorador 2026-12-12). Catálogo: Listados, corto tardío. Evidencia C+: estudio de eventos de todo listado USDT de Binance 2021–2026 (470 eventos con los muertos; mediana −11.5 % a 7 d, −14.5 % a 14 d, −21.5 % a 30 d, spot, sin costos) y Empirica (sólo búsqueda)."
+pregunta: "¿Operar CORTO cada perpetuo USDT de Binance desde la apertura del día 8 de su listado (señal en el cierre del día 7), con stop 2 ATR(7) y tope de 14 días, tiene edge neto de comisión?"
+
+hipotesis: >
+  Mecanismo: la caída de un listado no termina en la primera semana; en el estudio de eventos la mediana
+  pasa de −11.5 % a 7 d a −21.5 % a 30 d. La presión de venta llega escalonada: pierde el tenedor que
+  sostiene la novedad y el que no pudo vender en corto al principio.
+
+  Regla, UNA sola configuración fijada antes de correr: el día 1 es la primera vela diaria de cada
+  perpetuo de `results/universo/listados.json` (retirados incluidos). La señal sale en el cierre del día 7
+  y el motor entra CORTO en la apertura del día 8 (`universo.listados: {desde_dia: 7, hasta_dia: 7}`).
+  Stop = 2 × ATR(7) de las velas diarias del propio perpetuo hasta el cierre del día 7 (con sólo 7 velas
+  no hay ATR(14): se fija ATR(7) antes de mirar nada). Sin objetivo ni trailing: sale el stop o el timeout.
+  Costos 0.1 % por lado (comisión + deslizamiento) y funding. No se prueban otros días de entrada, otros
+  stops, otros topes ni el sentido inverso.
+
+  DESVÍO DECLARADO respecto de la idea: la idea decía tope 21 velas. Con stop 2 ATR y sin objetivo, una
+  parte grande de las operaciones termina en el timeout, y la evaluación exige duración mediana ≤ 14 días
+  (alcance, 2026-11-17): con tope 21 la mediana podría quedar en 21 y la spec se rechazaría sola por
+  diseño (lección de `2026-11-01-trend1d-chandelier-14d`). Se fija `timeout_velas: 14` (sale hacia el
+  día 22), decidido por el alcance y no por datos; no se mira nada antes.
+
+  Es una ETAPA 1 (cribado, `reglas-de-medicion.md` § Cribado): sólo desarrollo, criterio completo, sin
+  mirar nunca el holdout. Si pasa todo queda NO_CONCLUYENTE por «holdout no mirado» y se pre-registra la
+  etapa 2 con la misma regla y los mismos parámetros.
+
+  Riesgos declarados: (1) evidencia C+: spot y sin costos; (2) «rescatar» la madre rechazada: se fijan
+  día 8, 2 ATR(7) y 14 velas y no se prueban otros; (3) squeeze y funding en un corto de semanas, con
+  huecos sobre el stop; (4) liquidez de tokens chicos: 0.05 % de deslizamiento probablemente subestima;
+  (5) los listados se agrupan en el tiempo y en regímenes: las entradas se correlacionan y el IC de ±2 EE es
+  optimista; (6) outliers al alza dominan la media; los tramos y el nulo son el contrapeso; (7) tokens
+  retirados: entran con su historia hasta el retiro; (8) si n < `n_minimo` es NO_CONCLUYENTE, no se afloja.
+
+ya_probado: >
+  decisiones.md: madre `2026-12-07-listado-corto-dia2` (corto del día 2, tope 7 d): no pasó el cribado
+  (+0.086 [−0.003, +0.175], positivo en 3 de 4 tramos). Las ventanas no se solapan: la madre cubre los
+  días 2–8 y esta entra al final de ésa, con el mismo mecanismo de evento pero un tramo distinto de la
+  curva de caída. Es la 2.ª prueba de la familia `listados` (la corrección por pruebas pesa). Sin
+  mediciones de listados fuera de este repo. El resto (reversión, tendencia, continuación) son reglas de
+  precio sobre series propias, no un evento calendario.
+
+horizonte:
+  tipo: diario
+  duracion_mediana_esperada: "7-14 días (stop 2 ATR(7), tope 14 días)"
+
+familia: listados
+medicion: true
+solo_desarrollo: true
+pruebas_previas: 0          # no hay mediciones de listados fuera de este repo (la madre cuenta sola)
+holdout_contaminado: false  # la madre es solo_desarrollo: nunca miró el holdout
+
+estrategia:
+  modulo: listado_corto_tardio
+  params: {dia_senal: 7, atr_n: 7, stop_atr: 2.0}
+
+universo:
+  mercado: futures
+  listados: {desde_dia: 7, hasta_dia: 7}   # sólo la señal del día 7 (entrada en la apertura del día 8)
+  intervalo: 1d
+  funding: true
+
+config:
+  fee_pct_por_lado: 0.001   # comisión 0.05% + deslizamiento 0.05%
+  deslizamiento_pct: 0.0
+  timeout_velas: 14         # alcance: mediana ≤ 14 d (la idea decía 21; ver hipótesis)
+  objetivo_r: null
+  cerrar_al_final: true
+  max_por_direccion: 3
+
+ventana_desarrollo:
+  desde: "2020-02-01"
+
+criterio_aprobacion:
+  n_minimo: 200             # igual que la madre; si n<200 el veredicto es NO_CONCLUYENTE, no se afloja
+  ic95_excluye_cero: true
+  ajuste_por_pruebas: true
+  concluyente: true
+  tramos_positivos_minimo: 3
+  supera_nulo_p95: true
+  estabilidad_minima: 0.5
+  holdout:
+    avgRNeto_positivo: true
+    aguanta_costos: true
+    sin_mejores_no_negativo: true
+    fraccion_desarrollo_minima: 0.33
