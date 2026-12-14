@@ -18,12 +18,12 @@ de cada agente. «Pruebas» cuenta las evaluaciones de la factory más las exter
 
 | Familia | Estado | Datos | Pruebas | Ideas en cola | Nota |
 |---|---|---|---|---|---|
-| Posicionamiento y apalancamiento (open interest, largos/cortos, tomadores) | **abierta** | métricas de futuros (`bt.data`, desde ~2021) | 0 | 2 (ideas 29, 30) | prioritaria; datos listos el 3-dic |
+| Posicionamiento y apalancamiento (open interest, largos/cortos, tomadores) | **abierta** | métricas de futuros (`bt.data`, desde ~2021) | 1 (idea 29: +0.078, no pasa) | 4 (ideas 29, 30, 36, 37) | prioritaria; datos listos el 3-dic |
 | Listados de perpetuos | **abierta** | `listados.json` + universo `listados` | 1 (corto día 2: +0.086, no pasa) | 1 (idea 35; 31 como propuesta) | otros sentidos/ventanas con mecanismo distinto |
-| Régimen de mercado (volatilidad, tendencia de BTC como filtro de otra señal) | **abierta** | velas | 0 | 0 | filtros sobre familias abiertas, no sobre tendencia |
+| Régimen de mercado (volatilidad, tendencia de BTC como filtro de otra señal) | **abierta** | velas | 0 | 1 (idea 38) | filtros sobre familias abiertas, no sobre tendencia |
 | Continuación por volumen | abierta | velas (volumen total) | 1 (idea 13: −0.046) | 1 (idea 32) | sólo con mecanismo nuevo; se amplía con #142 (volumen de tomadores por vela) |
 | Base perpetuo–spot | **abierta** | `premiumIndexKlines` (`universo.datos: [premio]`, #142) | 0 | 1 (idea 33) | datos en `bt.data` desde 2026-12-10; URL por confirmar en Actions (`metricas-confirmar.yml`) antes de la primera spec |
-| Flujo de tomadores por vela | **abierta** | columnas `taker_buy_base`, `quote_volume`, `trades` de las velas (#142) | 0 (idea 16 descartada sin medir) | 1 (idea 34) | datos en `bt.data` desde 2026-12-10; columnas por confirmar en Actions; hay que volver a bajar las velas |
+| Flujo de tomadores por vela | **abierta** | columnas `taker_buy_base`, `quote_volume`, `trades` de las velas (#142) | 0 (idea 16 descartada sin medir) | 2 (ideas 34, 39) | datos en `bt.data` desde 2026-12-10; columnas por confirmar en Actions; hay que volver a bajar las velas |
 | Tendencia | saturada | velas | 15 (5 acá) | 0 | sólo T7 en paper; no más variantes |
 | Corte transversal diario | pausada (rotación) | velas, top 20 | 5 sin pasar | 0 | ideas 24, 25, 28 en pausa |
 | Reversión a la media | cerrada | velas | 6 (5 en btc) | — | |
