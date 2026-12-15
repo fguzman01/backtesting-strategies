@@ -61,3 +61,72 @@ jobs:
           print(descargar_premio("BTCUSDT", "1h", desde)); print(cargar_premio("BTCUSDT", "1h").tail(2))
           print(descargar("BTCUSDT", "1h", desde)); print(cargar("BTCUSDT", "1h").tail(2).T)
           PY
+      - name: create_time, cadencia y primer día (#140)
+        run: |
+          python - <<'PY'
+          import datetime as dt, io, json, urllib.error, urllib.request, zipfile
+          import pandas as pd
+          from bt.data import BASES, _get
+          from bt.universo import S3
+
+          def dia(d):
+              ruta = f"daily/metrics/BTCUSDT/BTCUSDT-metrics-{d}.zip"
+              blob = _get(f"{BASES['futures']}/{ruta}") or _get(f"{S3}/data/futures/um/{ruta}")
+              if not blob:
+                  return None
+              z = zipfile.ZipFile(io.BytesIO(blob))
+              return pd.read_csv(z.open(z.namelist()[0]), parse_dates=["create_time"])
+
+          # 1) Un día completo: espaciado entre filas.
+          d = dt.date.today() - dt.timedelta(days=3)
+          df = dia(d)
+          print("día", d, "filas", None if df is None else len(df))
+          if df is not None:
+              print("espaciado (minutos):")
+              print(df["create_time"].diff().dt.total_seconds().div(60).value_counts().sort_index().to_string())
+              print(df[["create_time", "sum_open_interest", "sum_taker_long_short_vol_ratio"]].head(6).to_string())
+
+          # 2) Primer día con datos: bisección entre 2020-01-15 (no hay) y 2021-01-15 (hay).
+          lo, hi = dt.date(2020, 1, 15), dt.date(2021, 1, 15)
+          if dia(lo) is not None or dia(hi) is None:
+              print("extremos inesperados (¿falla de red?): dia(lo)", dia(lo) is not None, "dia(hi)", dia(hi) is not None)
+          else:
+              while (hi - lo).days > 1:
+                  mid = lo + (hi - lo) / 2
+                  if dia(mid) is not None:
+                      hi = mid
+                  else:
+                      lo = mid
+              print("primer día con datos (supone historia continua):", hi, "| existe hi:", dia(hi) is not None,
+                    "| existe hi-1:", dia(hi - dt.timedelta(days=1)) is not None)
+
+          # 3) create_time vs. la API de historial de open interest (5m), sobre el último zip publicado.
+          pub = next((x for x in (dt.date.today() - dt.timedelta(days=k) for k in range(1, 6)) if dia(x) is not None), None)
+          print("último zip publicado:", pub)
+          if pub is not None:
+              m = dia(pub)
+              ini = int(dt.datetime.combine(pub, dt.time(), tzinfo=dt.timezone.utc).timestamp() * 1000)
+              url = ("https://fapi.binance.com/futures/data/openInterestHist?symbol=BTCUSDT&period=5m&limit=500"
+                     f"&startTime={ini}&endTime={ini + 86_400_000 - 1}")
+              try:
+                  api = pd.DataFrame(json.load(urllib.request.urlopen(url, timeout=30)))
+              except urllib.error.HTTPError as e:
+                  print("la API respondió HTTP", e.code, "(451 = bloqueo geográfico del runner); sin contraste")
+                  api = pd.DataFrame()
+              except Exception as e:
+                  print("la API falló:", repr(e), "; sin contraste")
+                  api = pd.DataFrame()
+              if api.empty:
+                  print("la API no devolvió filas para", pub, "(el historial en vivo sólo cubre ~30 días)")
+              else:
+                  api["t"] = pd.to_datetime(api["timestamp"], unit="ms")
+                  api["oi_api"] = api["sumOpenInterest"].astype(float)
+                  for corr in (0, -5, 5):
+                      k = m.assign(c=m["create_time"] + pd.Timedelta(minutes=corr)).merge(
+                          api[["t", "oi_api"]], left_on="c", right_on="t", how="inner")
+                      if len(k):
+                          e = ((k["sum_open_interest"] - k["oi_api"]).abs() / k["oi_api"])
+                          print(f"desfase {corr:+d} min: {len(k)} filas, diferencia relativa mediana {e.median()}, máx {e.max()}")
+                      else:
+                          print(f"desfase {corr:+d} min: sin filas que coincidan")
+          PY
