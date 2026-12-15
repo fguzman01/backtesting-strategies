@@ -1,0 +1,86 @@
+id: 2026-12-15-alts-rezagadas-1d
+estado: pre-registrada
+fuente: "Idea #38 de 02-DOCS/ideas.md (en cola, cribado, generador 2026-12-14). Mecanismo propio (BTC lidera, las alts ajustan con rezago): evidencia C."
+pregunta: "¿Cortar, el día en que BTC cae ≥ 2 ATR(14), las 3 alts del top 20 dinámico que menos cayeron tiene edge neto de comisión en 1d (tope 3 días)?"
+
+hipotesis: >
+  Mecanismo: BTC es el activo donde entra y sale primero el dinero grande; las alts, menos líquidas, ajustan
+  con rezago a las caídas de BTC, así que la que hoy cayó poco tiene más por caer. Pierden los tenedores que
+  leen «aguantó» como desacople y compran la alt «fuerte». No se arbitra solo porque cortar alts en una caída
+  cuesta (squeeze, préstamo de margen) y porque los días de evento son pocos y cada uno parece distinto.
+
+  Regla, UNA sola configuración fijada antes de correr (la de la idea 38, no sale de datos): en la vela diaria
+  `t`, el evento es que BTCUSDT cierre/apertura − 1 <= −2 × ATR(14)/cierre de BTC. Sólo ese día hay señal.
+  Entre los símbolos vigentes del top 20 dinámico del mes (BTC excluido, con vela y ATR(14) en `t`) se CORTAN
+  los 3 de mayor retorno del día (cierre/apertura − 1), sólo si hay al menos 6 vigentes. Entrada en la apertura
+  siguiente, stop 2 ATR(14) de 1d de cada alt, sin objetivo ni trailing, tope 3 velas diarias. Costos 0.1 % por
+  lado (comisión + deslizamiento) y funding. Desde 2020-04 (primer mes de la tabla del universo dinámico).
+  No se prueban otros umbrales de evento (1.5 o 3 ATR), otros k, otros topes ni el sentido inverso (largo del
+  que más cayó), ni otros días tras el evento.
+
+  Es una ETAPA 1 (cribado, `reglas-de-medicion.md` § Cribado): sólo desarrollo, criterio completo, sin mirar
+  nunca el holdout. Si pasa todo queda NO_CONCLUYENTE por «holdout no mirado» y se pre-registra la etapa 2
+  con la misma regla y los mismos parámetros.
+
+  Riesgos declarados: (1) evidencia C, mecanismo propio sin estudio directo; (2) n pequeño: un día de ≥ 2 ATR
+  de BTC ocurre unas 20–30 veces en 5 años (× 3 cortos). `n_minimo` se fija en 60 (≈ 20 eventos × 3 cortos,
+  la frecuencia que declara la idea) y NO se afloja después: si el n medido queda por debajo es NO_CONCLUYENTE
+  y se cierra como «muestra insuficiente», no como «sin edge»; (3) rebote de mercado completo tras el pánico:
+  todas las alts suben juntas y el corto pierde aunque el desacople exista; el control nulo (cortos al azar
+  en las mismas fechas de evento) es el contrapeso y se lee junto a los tramos; (4) las 3 entradas de cada
+  evento están correlacionadas y los eventos se agrupan en pocos episodios (mayo 2021, jun 2022, nov 2022…): el
+  IC de ±2 EE es optimista; (5) se parece a una reversión transversal por su signo (corto al que más sube en
+  el día), aunque el disparador es un evento de BTC y no el ranking diario.
+
+ya_probado: >
+  decisiones.md: corte transversal diario con ranking todos los días por retorno propio (momentum 1d y 7d,
+  efecto MAX, beta a la baja, volatilidad realizada) lleva 5 mediciones sin pasar, y la reversión de salto
+  (idea 8) dio −0.185 en 1h. Acá no se ordena todos los días: la señal sólo existe en los días de caída de
+  BTC y ordena por el desacople contra BTC ese mismo día. Es la 6.ª prueba de corte transversal de este
+  repo, así que la corrección por pruebas (la cuenta sola) sube el listón; la familia propia
+  `regimen_mercado` arranca en 0.
+
+horizonte:
+  tipo: diario
+  duracion_mediana_esperada: "3 días (tope 3 velas; se evalúa tenencia fija de hasta 3 días)"
+
+familia: regimen_mercado
+medicion: true
+solo_desarrollo: true
+pruebas_previas: 0
+holdout_contaminado: false
+
+estrategia:
+  modulo: alts_rezagadas
+  params: {k: 3, evento_atr: 2.0, referencia: BTCUSDT, atr_n: 14, stop_atr: 2.0}
+
+universo:
+  mercado: futures
+  dinamico: {top: 20}
+  intervalo: 1d
+  funding: true
+
+config:
+  fee_pct_por_lado: 0.001   # comisión 0.05% + deslizamiento 0.05%
+  deslizamiento_pct: 0.0
+  timeout_velas: 3
+  objetivo_r: null
+  cerrar_al_final: true
+  max_por_direccion: 3
+
+ventana_desarrollo:
+  desde: "2020-04-01"       # primer mes de la tabla del universo dinámico
+
+criterio_aprobacion:
+  n_minimo: 60
+  ic95_excluye_cero: true
+  ajuste_por_pruebas: true
+  concluyente: true
+  tramos_positivos_minimo: 3
+  supera_nulo_p95: true
+  estabilidad_minima: 0.5
+  holdout:
+    avgRNeto_positivo: true
+    aguanta_costos: true
+    sin_mejores_no_negativo: true
+    fraccion_desarrollo_minima: 0.33
