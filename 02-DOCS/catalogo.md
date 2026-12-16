@@ -18,7 +18,7 @@ de cada agente. «Pruebas» cuenta las evaluaciones de la factory más las exter
 
 | Familia | Estado | Datos | Pruebas | Ideas en cola | Nota |
 |---|---|---|---|---|---|
-| Posicionamiento y apalancamiento (open interest, largos/cortos, tomadores) | **abierta** | métricas de futuros (`bt.data`, desde ~2021) | 1 (idea 29: +0.078, no pasa) | 4 (ideas 29, 30, 36, 37) | prioritaria; datos listos el 3-dic |
+| Posicionamiento y apalancamiento (open interest, largos/cortos, tomadores) | **abierta** | métricas de futuros (`bt.data`, desde 2020-09) | 1 (idea 29: +0.078, no pasa) | 4 (ideas 29, 30, 36, 37) | prioritaria; datos listos el 3-dic |
 | Listados de perpetuos | **abierta** | `listados.json` + universo `listados` | 1 (corto día 2: +0.086, no pasa) | 1 (idea 35; 31 como propuesta) | otros sentidos/ventanas con mecanismo distinto |
 | Régimen de mercado (volatilidad, tendencia de BTC como filtro de otra señal) | **abierta** | velas | 0 | 1 (idea 38) | filtros sobre familias abiertas, no sobre tendencia |
 | Continuación por volumen | abierta | velas (volumen total) | 1 (idea 13: −0.046) | 1 (idea 32) | sólo con mecanismo nuevo; se amplía con #142 (volumen de tomadores por vela) |
@@ -127,7 +127,7 @@ estacionalidad (cerrada).
 ## Datos nuevos disponibles (2026-12-02, #112)
 
 `bt.data` baja ahora las métricas diarias de futuros (open interest, largos/cortos de traders grandes y de todas las
-cuentas, volumen comprador/vendedor de tomadores; cada 5 min con huecos, desde ~2021: **confirmado** en Actions el 2026-12-03). Ver
+cuentas, volumen comprador/vendedor de tomadores; 288 filas por día (≈ cada 5 min), desde 2020-09-01; URL y columnas **confirmadas** en Actions el 2026-12-03 y 2026-12-16; `create_time` sin confirmar). Ver
 `02-DOCS/datos.md`. Las ideas que estaban bloqueadas por falta de posicionamiento (evidencia C: ideas 16, 26) pueden
 reabrirse con estos datos, siguiendo la regla 0 (mecanismo nuevo o más muestra). El investigador y el explorador deben
 tenerlos en cuenta.

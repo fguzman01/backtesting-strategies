@@ -58,11 +58,20 @@ listados en 2020 (SOL, AVAX, NEAR, UNI, DOT) no ganan historia. Cuidados:
   el encabezado real es exactamente `create_time,symbol,sum_open_interest,sum_open_interest_value,
   count_toptrader_long_short_ratio,sum_toptrader_long_short_ratio,count_long_short_ratio,
   sum_taker_long_short_vol_ratio` (coincide con `COLUMNAS_METRICAS`). Historia: BTCUSDT no tiene el 15-ene-2020 y sí
-  el 15-ene-2021 (el inicio es ~2021, no 2017; el día exacto de la primera fila no se midió).
-- **Aún sin confirmar:** (a) que `create_time` sea el momento de la foto (base del no look-ahead; `metricas_alineadas`
-  asume que sí y usa sólo filas con `create_time <=` cierre de la vela); (b) la frecuencia: las dos primeras filas del
-  muestreo (2026-11-30) están separadas 20 min, no 5, así que puede haber huecos; `metricas_alineadas` toma la última
-  fila publicada, sea cual sea el espaciado. Sin datos, `bt.data` sale con un error claro.
+  el 15-ene-2021 (el inicio es 2020-09-01, no 2017: ver la medición de abajo).
+- **Medido en Actions** (`metricas-confirmar.yml`, corrida del 2026-12-16, #140):
+  - **Cadencia:** el zip de un día (2026-12-13) trae **288 filas** (compatible con una cada 5 min; el espaciado ya ordenado
+    y los duplicados no se midieron), **desordenadas dentro del archivo** (saltos negativos del espaciado). La
+    «separación de 20 min» entre las dos primeras filas del 2026-11-30 probablemente fue sólo el orden del archivo
+    (ese día no se examinó). `cargar_metricas` y `metricas_alineadas` ya ordenan por
+    `create_time`, así que no cambia nada; quien lea un zip a mano tiene que ordenar antes.
+  - **Primer día con datos de BTCUSDT: 2020-09-01** (bisección entre 2020-01-15 y 2021-01-15; supone historia continua,
+    el 2020-08-31 no existe). Antes se anotaba «~2021».
+  - **Aún sin confirmar:** que `create_time` sea el momento de la foto (base del no look-ahead; `metricas_alineadas`
+    asume que sí y usa sólo filas con `create_time <=` cierre de la vela). El contraste con la API en vivo de open
+    interest (`openInterestHist`) no se pudo hacer: el runner de Actions recibe **HTTP 451** (bloqueo geográfico) y
+    además (según su documentación, no medido acá) esa API sólo guarda ~30 días. Mientras no se confirme, las ideas que dependan del instante exacto de la
+    foto (#145: ideas 29/30) siguen bloqueadas.
 - En una estrategia: `bt.data.metricas_alineadas(df_velas, cargar_metricas(sim), intervalo)`. La vela `t` recibe la
   última fila con `create_time <= cierre de t` (sin look-ahead); `bt.checks.chequear_metricas_sin_futuro` lo verifica.
 - **Agregado por vela (`universo.datos: [metricas_dia]`, #152):** además de la última fila, la vela trae
