@@ -299,3 +299,42 @@ def test_workflow_paridad_cupo_es_semanal_acepta_desde_y_no_toca_approved():
     assert "git add results/reports/paridad-cupo.md" in texto and "git add -A" not in texto
     assert "exit 1" in texto  # un fallo de descarga no se disfraza de «sin ventana»
     assert "push origin HEAD:main" not in texto  # sale por PR, no directo a main
+
+
+def _con_bot(tmp_path, decisiones="", **campos):
+    import json
+
+    (tmp_path / "02-DOCS").mkdir(exist_ok=True)
+    (tmp_path / "results").mkdir(exist_ok=True)
+    (tmp_path / "results" / "approved.json").write_text(json.dumps(
+        {"estrategias": [{"id": "2026-11-02-trend4h-tope-7d", "nivel": "observacion"}]}))
+    (tmp_path / "02-DOCS" / "decisiones.md").write_text(decisiones)
+    inf = informe()
+    inf["estrategias"][0].update(campos)
+    puente.anotar(inf, tmp_path / "02-DOCS" / "retroalimentacion.md")
+    return auditoria.chequear_nivel_bot(tmp_path)
+
+
+def test_nivel_bot_coincide(tmp_path):
+    c = _con_bot(tmp_path, paperOnly=True)
+    assert c.estado == auditoria.OK and "coinciden" in c.detalle[0]
+
+
+def test_nivel_bot_difiere_sin_excepcion_avisa(tmp_path):
+    c = _con_bot(tmp_path, paperOnly=False)
+    assert c.estado == auditoria.AVISO and "sin excepción" in c.detalle[0]
+
+
+def test_nivel_bot_difiere_con_excepcion_ok(tmp_path):
+    c = _con_bot(tmp_path, decisiones="| ¿T7 real? | La excepción de Felipe: TREND_4H_T7 | 2026-12-13 |\n",
+                 paperOnly=False)
+    assert c.estado == auditoria.OK and "excepción" in c.detalle[0]
+
+
+def test_nivel_bot_aptaReal_alcanza(tmp_path):
+    assert _con_bot(tmp_path, aptaReal=True).estado == auditoria.AVISO
+
+
+def test_nivel_bot_sin_campos_es_sin_dato(tmp_path):
+    c = _con_bot(tmp_path)
+    assert c.estado == auditoria.OK and "sin dato" in c.detalle[0]

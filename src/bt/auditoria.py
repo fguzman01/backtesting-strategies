@@ -385,6 +385,46 @@ def chequear_paper(raiz: Path) -> Chequeo:
     return Chequeo("Paper del bot vs backtest", "retroalimentacion.md", AVISO if alertas else OK, detalle)
 
 
+def _excepcion_registrada(raiz: Path, *nombres: str) -> bool:
+    """¿decisiones.md tiene una fila que llame «excepción de Felipe» al nivel de esta estrategia en el bot?"""
+    ruta = raiz / "02-DOCS" / "decisiones.md"
+    if not ruta.exists():
+        return False
+    return any("excepción de felipe" in f.lower() and any(n in f for n in nombres)
+               for f in ruta.read_text(encoding="utf-8").splitlines())
+
+
+def chequear_nivel_bot(raiz: Path) -> Chequeo:
+    """El `nivel` de approved.json (observación = sólo paper) contra lo que el bot dice de sí mismo."""
+    from bt.puente import niveles_bot_vigentes
+
+    nombre, regla = "Nivel de la factory vs nivel del bot", "auditoría 2026-12-13, mejora 3"
+    ruta = raiz / "results" / "approved.json"
+    entradas = json.loads(ruta.read_text())["estrategias"] if ruta.exists() else []
+    bot = niveles_bot_vigentes(raiz / "02-DOCS" / "retroalimentacion.md")
+    if not entradas:
+        return Chequeo(nombre, regla, OK, ["no hay aprobadas"])
+    if not bot:
+        return Chequeo(nombre, regla, OK,
+                       ["sin dato: el último informe del bot no trae `paperOnly`/`aptaReal` (informePaper.ts)"])
+    avisos, ok = [], []
+    for e in entradas:
+        if e["id"] not in bot:
+            ok.append(f"{e['id']}: sin dato en el informe del bot")
+            continue
+        nombre_bot, nivel_bot = bot[e["id"]]
+        esperado = "paper" if e.get("nivel") == "observacion" else "real"
+        if nivel_bot == esperado:
+            ok.append(f"{e['id']}: factory `{e.get('nivel')}` y bot {nivel_bot} coinciden")
+        elif _excepcion_registrada(raiz, e["id"], nombre_bot):
+            ok.append(f"{e['id']}: factory `{e.get('nivel')}` y bot {nivel_bot} difieren, "
+                      "con excepción en decisiones.md")
+        else:
+            avisos.append(f"{e['id']}: factory `{e.get('nivel')}` (esperaría {esperado}) pero el bot la tiene en "
+                          f"{nivel_bot}, sin excepción registrada en decisiones.md")
+    return Chequeo(nombre, regla, AVISO if avisos else OK, avisos or ok)
+
+
 def chequear_adelante(raiz: Path) -> Chequeo:
     """Cada aprobada tiene su prueba hacia adelante al día, y se avisa si ahí rinde mal."""
     import datetime as dt
@@ -488,6 +528,7 @@ def auditar(raiz: Path = Path(".")) -> list[Chequeo]:
         chequear_ficha(raiz),
         chequear_madre(raiz),
         chequear_paper(raiz),
+        chequear_nivel_bot(raiz),
         chequear_adelante(raiz),
         chequear_estabilidad(evs),
         chequear_revisiones(raiz, evs),

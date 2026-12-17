@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import json
+import re
 import sys
 from datetime import date, timedelta
 from pathlib import Path
@@ -40,6 +41,7 @@ LECTURAS = {
     "mejor_que_backtest": "mejor que el backtest",
 }
 ALERTA = "peor_que_backtest"
+ENCABEZADO_NIVEL_BOT = "**Nivel en el bot:**"
 CABECERA = """# Retroalimentación del bot
 
 Lo que vuelve de btc-signal-web: el paper de cada aprobada contra lo que predijo la factory, una vez
@@ -93,6 +95,10 @@ def resumen_md(inf: dict) -> str:
             f"| {p['n']} (+{e.get('abiertas', 0)} abiertas) "
             f"| {_r(p['avgRNeto'])} {_ic(p.get('ic95'))} | {_r(h['avgRNeto'])} (n={h['n']}) "
             f"| {LECTURAS.get(e['lectura'], e['lectura'])} | {madre} |")
+    niveles = [(e, nivel_bot(e)) for e in estrategias]
+    if any(n for _, n in niveles):
+        lineas += ["", ENCABEZADO_NIVEL_BOT + " " + ", ".join(
+            f"`{e['id']}` ({e['implementadaComo']}): {n}" for e, n in niveles if n)]
     alertas = alertas_de(inf)
     if alertas:
         lineas += ["", "**Alertas para el auditor:** " + ", ".join(f"`{a}`" for a in alertas)]
@@ -138,6 +144,17 @@ def avisos_ventana(inf: dict) -> list[str]:
     return [a for a in avisos if a]
 
 
+def nivel_bot(e: dict) -> str | None:
+    """«paper» o «real» según lo que informa el bot (`paperOnly`/`aptaReal`); None si no lo trae."""
+    if e.get("paperOnly") is True:
+        return "paper"
+    if e.get("paperOnly") is False:
+        return "real"
+    if e.get("aptaReal") is not None:
+        return "real" if e["aptaReal"] else "paper"
+    return None
+
+
 def alertas_de(inf: dict) -> list[str]:
     return [e["id"] for e in validar(inf) if e["lectura"] == ALERTA]
 
@@ -164,6 +181,19 @@ def alertas_vigentes(ruta: Path = DOC) -> list[str]:
     ultimo = resto.split("\n## ", 1)[0]
     linea = next((x for x in ultimo.splitlines() if x.startswith("**Alertas para el auditor:**")), "")
     return [p.strip("`, ") for p in linea.split(":**", 1)[-1].split(",") if p.strip("`, ")]
+
+
+def niveles_bot_vigentes(ruta: Path = DOC) -> dict[str, tuple[str, str]]:
+    """{id factory: (nombre en el bot, «paper»|«real»)} del informe más reciente anotado.
+
+    Vacío si ese informe no traía `paperOnly`/`aptaReal` (el auditor lo muestra como «sin dato»)."""
+    if not ruta.exists():
+        return {}
+    _, _, resto = ruta.read_text(encoding="utf-8").partition("\n## Informe del ")
+    ultimo = resto.split("\n## ", 1)[0]
+    linea = next((x for x in ultimo.splitlines() if x.startswith(ENCABEZADO_NIVEL_BOT)), "")
+    return {m[0]: (m[1], m[2])
+            for m in re.findall(r"`([^`]+)` \(([^)]+)\): (paper|real)", linea)}
 
 
 def bajar_faltantes(spec, descargar=None, descargar_funding=None, base_velas: Path | None = None,
@@ -273,3 +303,4 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
