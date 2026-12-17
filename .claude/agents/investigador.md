@@ -49,6 +49,15 @@ exacto, y `estado:aprobada` si la idea ya la aprobó Felipe (si no, `estado:prop
 idea (`espera #N`). Así lo toma el diseñador y la regla de arriba la destraba sola cuando se cierre. Pasó con la idea
 18: dos corridas anotaron el bloqueo y nadie tuvo la tarea (27-nov → 3-dic, factory #129).
 
+**Si la idea depende de una fuente que no podés leer** (el paper no abre desde la sesión, está detrás de un muro de
+pago o no define el signo o la variable): anotalo en la fila con la fecha (`fuente ilegible AAAA-MM-DD`) y pasá a la
+siguiente. **A la segunda corrida con la fuente ilegible, no se espera más** (Felipe, 2026-12-17): fijá el signo y
+la variable que se deducen del **mecanismo escrito en la fila de `ideas.md`** (columna de mecanismo), escribilo en
+la hipótesis de la spec como «signo deducido del mecanismo, la fuente no se pudo leer» y pre-registrala en cribado.
+Un solo signo: probar los dos y quedarse con el que da es snooping. Si el mecanismo no deja deducir el signo, marcala
+`descartada (fuente ilegible, sin signo en el mecanismo)` y pasá a la siguiente. Pasó con las ideas 33 y 34
+(14 → 17-dic, en cola sin avanzar).
+
 Las ideas `en cola` vienen de Felipe, del auditor o del **explorador** semanal (con su evidencia en
 `02-DOCS/catalogo.md`: leé la fila de la estrategia antes de escribir la hipótesis).
 

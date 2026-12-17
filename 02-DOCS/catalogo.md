@@ -18,7 +18,7 @@ de cada agente. «Pruebas» cuenta las evaluaciones de la factory más las exter
 
 | Familia | Estado | Datos | Pruebas | Ideas en cola | Nota |
 |---|---|---|---|---|---|
-| Posicionamiento y apalancamiento (open interest, largos/cortos, tomadores) | **abierta** | métricas de futuros (`bt.data`, desde 2020-09) | 3 (ideas 29: +0.078, 30: −0.013, 36: −0.073; ninguna pasa) | 1 (idea 37) | prioritaria; datos listos el 3-dic. **Ojo:** 3 mediciones seguidas sin pasar = regla de rotación (2026-11-24): decide Felipe si la idea 37 pasa a pausa |
+| Posicionamiento y apalancamiento (open interest, largos/cortos, tomadores) | pausada (rotación, 2026-12-17) | métricas de futuros (`bt.data`, desde 2020-09) | 4 (ideas 29: +0.078, 30: −0.013, 36: −0.073, 37: −0.030; ninguna pasa) | 0 | 4 seguidas sin pasar: sale de prioridad por la regla de rotación (2026-11-24). Vuelve sólo con un mecanismo distinto o datos nuevos; el desbalance de tomadores sigue en «flujo de tomadores» |
 | Listados de perpetuos | **abierta** | `listados.json` + universo `listados` | 1 (corto día 2: +0.086, no pasa) | 1 (idea 35; 31 como propuesta) | otros sentidos/ventanas con mecanismo distinto |
 | Régimen de mercado (volatilidad, tendencia de BTC como filtro de otra señal) | **abierta** | velas | 1 (idea 38: no concluyente, n=9) | 1 (idea 43) | filtros sobre familias abiertas, no sobre tendencia |
 | Continuación por volumen | abierta | velas (volumen total) | 1 (idea 13: −0.046) | 1 (idea 32) | sólo con mecanismo nuevo; se amplía con #142 (volumen de tomadores por vela) |
