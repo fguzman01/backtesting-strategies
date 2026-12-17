@@ -1,0 +1,85 @@
+id: 2026-12-17-giro-grandes-1d
+estado: pre-registrada
+fuente: "Idea #37 de 02-DOCS/ideas.md (en cola, cribado; generador 2026-12-14). Mecanismo propio, sin estudio directo: evidencia D (blogs). Datos: métricas de futuros (#145, `universo.datos: [metricas]`)."
+pregunta: "¿Operar a favor del cambio de sesgo neto de los traders grandes (razón largo/corto por posiciones de los top traders de Binance, cambio de 3 días en percentil 90/10 de 30 días) tiene edge neto de comisión en 1d, en el top 20 dinámico?"
+
+hipotesis: >
+  Mecanismo: los traders grandes por tamaño de posición arman y desarman posición con paciencia, para no mover
+  el precio; un cambio de su sesgo neto en 3 días es información nueva que el resto incorpora de a poco. Pierde
+  quien opera contra su giro creyendo que es ruido. No se arbitra solo porque el dato público es una razón de
+  posiciones (no órdenes) y se publica agregado, sin saber cuántos traders hay detrás.
+
+  Regla, UNA sola configuración fijada antes de correr (la de la idea 37, no sale de datos): en el cierre
+  diario (00:00 UTC) de cada símbolo del top 20 dinámico con métricas, dT = log(R[t] / R[t-3]) con R =
+  `sum_toptrader_long_short_ratio` (última foto publicada hasta el cierre, `metricas_alineadas`), y pDT =
+  fracción de los 30 valores ANTERIORES de dT que son <= al de hoy (la vela actual no entra en su propia
+  referencia; la ventana de 30 tiene que estar completa). LARGO si pDT >= 0.90; CORTO si pDT <= 0.10. Entrada
+  en la apertura siguiente, stop 2 ATR(14) de 1d, sin objetivo ni trailing, tope 7 velas diarias, una posición
+  por símbolo, cupo 3 por dirección. Costos 0.1 % por lado (comisión + deslizamiento) y funding. No se prueban
+  otros lapsos (1, 5, 7 días), ventanas, percentiles, stops ni topes, ni el sentido inverso.
+
+  Es una ETAPA 1 (cribado, `reglas-de-medicion.md` § Cribado): sólo desarrollo, criterio completo, sin mirar
+  nunca el holdout. Si pasa todo queda NO_CONCLUYENTE por «holdout no mirado» y se pre-registra la etapa 2
+  con la misma regla y los mismos parámetros. Ventana desde 2021-12 (inicio de la historia de métricas); los
+  símbolos sin métricas quedan fuera.
+
+  Riesgos declarados: (1) mismos datos y misma familia que la idea 29 (`minoristas-vs-grandes`, rechazada,
+  +0.078, positiva pero no concluyente): riesgo real de «rescatar» la familia; esta prueba cuenta en la
+  corrección; (2) las señales se agrupan en días de estrés de todo el mercado: el IC de ±2 EE es optimista, el
+  control nulo del mismo mes es el contrapeso; (3) el cambio de los grandes puede ser momentum del propio
+  precio disfrazado (los grandes siguen la tendencia); no se compara contra tendencia (saturada) sino contra
+  el nulo; (4) `create_time` como momento de la foto sigue sin confirmar (#140): si fuera anterior a la foto
+  habría look-ahead leve; el resultado se lee con esa reserva; (5) la señal persiste varios días: una posición
+  por símbolo evita apilar, pero las operaciones consecutivas no son independientes.
+
+ya_probado: >
+  decisiones.md: `2026-12-11-minoristas-vs-grandes-1d` (idea 29, rechazada +0.078) medía el NIVEL de largos/cortos
+  de las cuentas minoristas contra el de los grandes; acá se mide el GIRO de los grandes solos, sin la condición
+  minorista, en las dos direcciones. Absorción del flujo (idea 30) y liquidación agotada (idea 36) usan otras
+  variables de las métricas. Posicionamiento: pruebas previas en esta factory se cuentan solas.
+
+horizonte:
+  tipo: diario
+  duracion_mediana_esperada: "3-7 días (stop 2 ATR, tope 7 días)"
+
+familia: posicionamiento
+medicion: true
+solo_desarrollo: true
+pruebas_previas: 0
+holdout_contaminado: false
+
+estrategia:
+  modulo: giro_grandes
+  params: {dias: 3, ventana: 30, pct: 0.9, atr_n: 14, stop_atr: 2.0}
+
+universo:
+  mercado: futures
+  dinamico: {top: 20}
+  intervalo: 1d
+  funding: true
+  datos: [metricas]
+
+config:
+  fee_pct_por_lado: 0.001   # comisión 0.05% + deslizamiento 0.05%
+  deslizamiento_pct: 0.0
+  timeout_velas: 7
+  objetivo_r: null
+  cerrar_al_final: true
+  max_por_direccion: 3
+
+ventana_desarrollo:
+  desde: "2021-12-01"       # inicio de la historia de métricas (bt.data)
+
+criterio_aprobacion:
+  n_minimo: 300
+  ic95_excluye_cero: true
+  ajuste_por_pruebas: true
+  concluyente: true
+  tramos_positivos_minimo: 3
+  supera_nulo_p95: true
+  estabilidad_minima: 0.5
+  holdout:
+    avgRNeto_positivo: true
+    aguanta_costos: true
+    sin_mejores_no_negativo: true
+    fraccion_desarrollo_minima: 0.33
