@@ -6,13 +6,11 @@
 
 1. **#112** Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision
 2. **#126** Confirmar en Actions las métricas de futuros (paso 2 de #112)
-3. **#159** bt.auditoria: chequeo «nivel de la factory vs. nivel del bot» (paperOnly en el informe)
+3. **#161** Medir el costo de ejecución real de T7 (entrada/stop de la demo vs. paper) antes de encender el real
 
 ## Espera tu decisión
 
-| # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
-|---|---|---|---|---|---|---|
-| [#159](https://github.com/fguzman01/backtesting-strategies/issues/159) | bt.auditoria: chequeo «nivel de la factory vs. nivel del bot» (paperOnly en el informe) | mejora | P2 | bajo | en-revision | fusionar o rechazar el PR |
+Nada.
 
 ## En marcha
 
@@ -32,6 +30,7 @@
 
 ## Hechas (últimas 20)
 
+- [#159](https://github.com/fguzman01/backtesting-strategies/issues/159) bt.auditoria: chequeo «nivel de la factory vs. nivel del bot» (paperOnly en el informe) (2026-12-17)
 - [#158](https://github.com/fguzman01/backtesting-strategies/issues/158) Confirmar el secreto BOT_REPO_TOKEN antes del lunes 14-dic (primera corrida de paridad-cupo) (2026-12-14)
 - [#152](https://github.com/fguzman01/backtesting-strategies/issues/152) Agregar las métricas de futuros por vela (media/percentil de todas las filas del día) para la idea 30 (2026-12-14)
 - [#157](https://github.com/fguzman01/backtesting-strategies/issues/157) Decidir cómo se refleja en la factory la excepción de T7 apta para real (approved.json dice «sólo paper») (2026-12-13)
@@ -51,7 +50,6 @@
 - [#103](https://github.com/fguzman01/backtesting-strategies/issues/103) Verificar si el paper del bot cobra funding en posiciones de ~3 días (T7) (2026-11-24)
 - [#102](https://github.com/fguzman01/backtesting-strategies/issues/102) bt.puente --cupo: bajar solo las velas que faltan en un clon limpio (2026-11-23)
 - [#47](https://github.com/fguzman01/backtesting-strategies/issues/47) Revisar la lista NO_CRIPTO del universo dinámico (2026-11-20)
-- [#85](https://github.com/fguzman01/backtesting-strategies/issues/85) Backtest de T7 con cupo 3 por dirección en la ventana del paper (para la revisión de los 60 trades) (2026-11-19)
 
 ## Descartadas (últimas 20)
 
