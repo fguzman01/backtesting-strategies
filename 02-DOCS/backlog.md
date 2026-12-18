@@ -10,9 +10,7 @@
 
 ## Espera tu decisión
 
-| # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
-|---|---|---|---|---|---|---|
-| [#162](https://github.com/fguzman01/backtesting-strategies/issues/162) | Que el generador no encole ideas cuyos datos la estrategia aún no recibe (3 de 3 bloqueadas el 08-dic) | mejora | P2 | bajo | en-revision | fusionar o rechazar el PR |
+Nada.
 
 ## En marcha
 
@@ -32,6 +30,7 @@
 
 ## Hechas (últimas 20)
 
+- [#162](https://github.com/fguzman01/backtesting-strategies/issues/162) Que el generador no encole ideas cuyos datos la estrategia aún no recibe (3 de 3 bloqueadas el 08-dic) (2026-12-18)
 - [#159](https://github.com/fguzman01/backtesting-strategies/issues/159) bt.auditoria: chequeo «nivel de la factory vs. nivel del bot» (paperOnly en el informe) (2026-12-17)
 - [#158](https://github.com/fguzman01/backtesting-strategies/issues/158) Confirmar el secreto BOT_REPO_TOKEN antes del lunes 14-dic (primera corrida de paridad-cupo) (2026-12-14)
 - [#152](https://github.com/fguzman01/backtesting-strategies/issues/152) Agregar las métricas de futuros por vela (media/percentil de todas las filas del día) para la idea 30 (2026-12-14)
@@ -51,7 +50,6 @@
 - [#104](https://github.com/fguzman01/backtesting-strategies/issues/104) Decidir cómo cuentan las pruebas_previas externas en la penalización Bonferroni (2026-11-24)
 - [#103](https://github.com/fguzman01/backtesting-strategies/issues/103) Verificar si el paper del bot cobra funding en posiciones de ~3 días (T7) (2026-11-24)
 - [#102](https://github.com/fguzman01/backtesting-strategies/issues/102) bt.puente --cupo: bajar solo las velas que faltan en un clon limpio (2026-11-23)
-- [#47](https://github.com/fguzman01/backtesting-strategies/issues/47) Revisar la lista NO_CRIPTO del universo dinámico (2026-11-20)
 
 ## Descartadas (últimas 20)
 
