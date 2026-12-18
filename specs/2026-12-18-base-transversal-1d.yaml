@@ -1,0 +1,82 @@
+id: 2026-12-18-base-transversal-1d
+estado: pre-registrada
+fuente: "Idea #33 de 02-DOCS/ideas.md (en cola, cribado, explorador 2026-12-12). Catálogo: Base como señal transversal. Chi, Hao, Hu & Ran, J. Futures Markets 2023 (futuros con vencimiento) y Edinburgh, Anatomy of cryptocurrency perpetual futures returns (sólo resúmenes leídos; los textos no se pudieron abrir). Evidencia B-/C. Datos: `premiumIndexKlines` 1d (#142)."
+pregunta: "¿Largo los 3 con mayor base perpetuo–spot y corto los 3 con menor base en el top 20 dinámico, a 1d con stop en ATR y tope de 7 días, tiene edge neto de comisión?"
+
+hipotesis: >
+  Mecanismo: la base (perpetuo − spot) resume el apalancamiento direccional de cada moneda. Quien pierde es
+  el que toma la otra pata de la demanda apalancada sin cobrarla bien. Sentido: signo deducido del mecanismo
+  escrito en la fila de la idea 33, la fuente no se pudo leer (LARGO la base alta, como Chi et al.; PERP3
+  sugiere el signo contrario en perpetuos pero no se pudo confirmar). Un solo signo: el contrario NO se
+  prueba aparte, hacerlo sería snooping.
+
+  Regla, UNA sola configuración fijada antes de correr: en el cierre diario (00:00 UTC) de cada símbolo
+  vigente del top 20 dinámico, B = `premio_close` de la vela de 1d (la base al cierre del día; se fija la
+  vela de 1d y no la media de las de 1h). LARGO los 3 de mayor B y CORTO los 3 de menor B (sólo si hay al
+  menos 6 símbolos con B y ATR). Entrada en la apertura siguiente, stop 2 ATR(14) de 1d, sin objetivo ni
+  trailing, tope 7 velas diarias, una posición por símbolo, cupo 3 por dirección. Costos 0.1 % por lado
+  (comisión + deslizamiento) y funding. No se prueban otras ventanas, k, stops ni topes.
+
+  Es una ETAPA 1 (cribado, `reglas-de-medicion.md` § Cribado): sólo desarrollo, criterio completo, sin mirar
+  nunca el holdout. Si pasa todo queda NO_CONCLUYENTE por «holdout no mirado» y se pre-registra la etapa 2
+  con la misma regla y los mismos parámetros. Ventana desde 2020-04; los símbolos sin `premio_close` fallan
+  visiblemente o no rankean, no se rellenan.
+
+  Riesgos declarados: (1) signo sin confirmar (evidencia B- en vencimientos, contraria posible en perpetuos);
+  (2) la base alta puede ser sólo mercado alcista: el nulo del mismo mes es el contrapeso; (3) el ranking
+  cambia despacio y las posiciones se solapan: el IC de ±2 EE es optimista, mirar tramos; (4) la URL de
+  `premiumIndexKlines` sigue sin confirmarse en Actions (`metricas-confirmar.yml`, dueño Felipe): si no
+  resolviera, la evaluación falla visible y no se lee; (5) la familia por precio (corte transversal) está en
+  pausa; ésta usa otra variable (la base), no el retorno.
+
+ya_probado: >
+  decisiones.md: funding contrarian (idea 7: el funding alto anuncia continuación), momentum de corte
+  transversal (ideas 17 y 19, ≈ 0) y posicionamiento (idea 29) usan otras variables. Spot vs perpetuo (idea
+  32, rechazada) compara volúmenes, no la base de precio. Esta es la 1.ª prueba de la base en la factory;
+  0 pruebas fuera del repo.
+
+horizonte:
+  tipo: diario
+  duracion_mediana_esperada: "3-7 días (stop 2 ATR, tope 7 días)"
+
+familia: base_perpetuo_spot
+medicion: true
+solo_desarrollo: true
+pruebas_previas: 0
+holdout_contaminado: false
+
+estrategia:
+  modulo: base_transversal
+  params: {k: 3, atr_n: 14, stop_atr: 2.0}
+
+universo:
+  mercado: futures
+  dinamico: {top: 20}
+  intervalo: 1d
+  funding: true
+  datos: [premio]
+
+config:
+  fee_pct_por_lado: 0.001   # comisión 0.05% + deslizamiento 0.05%
+  deslizamiento_pct: 0.0
+  timeout_velas: 7
+  objetivo_r: null
+  cerrar_al_final: true
+  max_por_direccion: 3
+
+ventana_desarrollo:
+  desde: "2020-04-01"
+
+criterio_aprobacion:
+  n_minimo: 300
+  ic95_excluye_cero: true
+  ajuste_por_pruebas: true
+  concluyente: true
+  tramos_positivos_minimo: 3
+  supera_nulo_p95: true
+  estabilidad_minima: 0.5
+  holdout:
+    avgRNeto_positivo: true
+    aguanta_costos: true
+    sin_mejores_no_negativo: true
+    fraccion_desarrollo_minima: 0.33
