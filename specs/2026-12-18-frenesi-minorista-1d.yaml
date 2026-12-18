@@ -1,0 +1,80 @@
+id: 2026-12-18-frenesi-minorista-1d
+estado: pre-registrada
+fuente: "Idea #41 de 02-DOCS/ideas.md (en cola, cribado, generador 2026-12-17). Mecanismo propio, sin estudio directo: evidencia C/D. Datos: columnas `quote_volume` y `trades` de las velas 1d (#142)."
+pregunta: "¿Cortar tras un salto de +1 ATR en un día con ticket promedio en el percentil 10 de 30 días (avalancha de operaciones chicas) tiene edge neto de comisión en 1d, en el top 20 dinámico?"
+
+hipotesis: >
+  Mecanismo: un salto de +1 ATR hecho con una avalancha de operaciones diminutas es compra minorista (FOMO,
+  apalancados chicos): no hay dinero grande que lo sostenga y el que compra el techo paga la reversión.
+  Pierde el último comprador minorista. Mecanismo opuesto al de la idea 40 (ticket alto = el grande sigue),
+  declarado antes de correr.
+
+  Regla, UNA sola configuración fijada antes de correr (la de la idea 41, no sale de datos): en el cierre
+  diario (00:00 UTC) de cada símbolo del top 20 dinámico, K = quote_volume / trades de la vela de 1d y pK =
+  fracción de los 30 valores ANTERIORES de K que son <= al de hoy (la ventana de 30 tiene que estar
+  completa). Si pK <= 0.10 y el retorno del día (close/open − 1) >= 1 ATR(14) / close: CORTO. Entrada en la
+  apertura siguiente, stop 2 ATR(14) de 1d, sin objetivo ni trailing, tope 3 velas diarias, una posición por
+  símbolo, cupo 3 por dirección. Sólo el lado corto: no se prueba el largo espejo ni otros percentiles,
+  ventanas, saltos, stops o topes. Costos 0.1 % por lado y funding.
+
+  Es una ETAPA 1 (cribado): sólo desarrollo, criterio completo, sin mirar nunca el holdout. Si pasa todo
+  queda NO_CONCLUYENTE por «holdout no mirado» y se pre-registra la etapa 2 con la misma regla. Ventana
+  desde 2020-04. Evento poco frecuente (percentil 10 × salto ≥ 1 ATR): `n_minimo` 60 fijado antes; si no
+  llega, queda no concluyente.
+
+  Riesgos declarados: (1) segunda prueba sobre `K` (con la idea 40, que no pasó): se corrige por pruebas;
+  (2) reversión tras salto es familia cerrada (idea 9, −0.185 a 1h; idea 36, −0.073): se acepta sólo por el
+  disparador nuevo (composición del flujo); (3) corto tras suba en mercado alcista pierde por la deriva: el
+  nulo del mismo mes y los tramos son el contrapeso; (4) `quote_volume` y `trades` sin confirmar en Actions
+  (`metricas-confirmar.yml`); (5) las señales se agrupan en días de euforia de todo el mercado: el IC de ±2
+  EE es optimista; (6) evidencia C/D.
+
+ya_probado: >
+  decisiones.md: reversión tras salto (idea 9, rechazada, 1h, sin filtro de quién opera) y tras liquidación
+  (idea 36, no pasa); ticket alto con continuación (idea 40, `2026-12-17-ticket-grande-1d`, no pasa). Esta es
+  la 2.ª prueba de la señal de ticket y la 1.ª de su lado bajo; 0 pruebas fuera del repo.
+
+horizonte:
+  tipo: diario
+  duracion_mediana_esperada: "2-3 días (stop 2 ATR, tope 3 días)"
+
+familia: flujo_tomadores
+medicion: true
+solo_desarrollo: true
+pruebas_previas: 0
+holdout_contaminado: false
+
+estrategia:
+  modulo: frenesi_minorista
+  params: {ventana: 30, pct: 0.1, salto_atr: 1.0, atr_n: 14, stop_atr: 2.0}
+
+universo:
+  mercado: futures
+  dinamico: {top: 20}
+  intervalo: 1d
+  funding: true
+
+config:
+  fee_pct_por_lado: 0.001   # comisión 0.05% + deslizamiento 0.05%
+  deslizamiento_pct: 0.0
+  timeout_velas: 3
+  objetivo_r: null
+  cerrar_al_final: true
+  max_por_direccion: 3
+
+ventana_desarrollo:
+  desde: "2020-04-01"
+
+criterio_aprobacion:
+  n_minimo: 60
+  ic95_excluye_cero: true
+  ajuste_por_pruebas: true
+  concluyente: true
+  tramos_positivos_minimo: 3
+  supera_nulo_p95: true
+  estabilidad_minima: 0.5
+  holdout:
+    avgRNeto_positivo: true
+    aguanta_costos: true
+    sin_mejores_no_negativo: true
+    fraccion_desarrollo_minima: 0.33
