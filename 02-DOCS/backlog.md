@@ -4,9 +4,9 @@
 
 ## Recomendadas para esta semana
 
-1. **#179** SCALP_1H en la factory: portar la señal y operar como el bot (para la idea 44)
-2. **#112** Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision
-3. **#126** Confirmar en Actions las métricas de futuros (paso 2 de #112)
+1. **#184** SCALP_1H 1/3: portar la señal a la factory con oráculo y test sin look-ahead (parte de #179)
+2. **#185** SCALP_1H 2/3: entrada al cruce con velas de 1m en el motor, detrás de un parámetro (parte de #179)
+3. **#186** SCALP_1H 3/3: caso de paridad en bt.validacion (−0.128, n≈6250) y habilitar la idea 44 (parte de #179)
 
 ## Espera tu decisión
 
@@ -16,7 +16,9 @@ Nada.
 
 | # | Tarea | Tipo | Prio | Riesgo | Estado |
 |---|---|---|---|---|---|
-| [#179](https://github.com/fguzman01/backtesting-strategies/issues/179) | SCALP_1H en la factory: portar la señal y operar como el bot (para la idea 44) | mejora | P1 | medio | aprobada |
+| [#184](https://github.com/fguzman01/backtesting-strategies/issues/184) | SCALP_1H 1/3: portar la señal a la factory con oráculo y test sin look-ahead (parte de #179) | mejora | P1 | medio | aprobada |
+| [#185](https://github.com/fguzman01/backtesting-strategies/issues/185) | SCALP_1H 2/3: entrada al cruce con velas de 1m en el motor, detrás de un parámetro (parte de #179) | mejora | P1 | medio | aprobada |
+| [#186](https://github.com/fguzman01/backtesting-strategies/issues/186) | SCALP_1H 3/3: caso de paridad en bt.validacion (−0.128, n≈6250) y habilitar la idea 44 (parte de #179) | mejora | P1 | medio | aprobada |
 | [#112](https://github.com/fguzman01/backtesting-strategies/issues/112) | Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision | mejora | P2 | medio | en-curso |
 | [#126](https://github.com/fguzman01/backtesting-strategies/issues/126) | Confirmar en Actions las métricas de futuros (paso 2 de #112) | mejora | P2 | bajo | en-curso |
 | [#161](https://github.com/fguzman01/backtesting-strategies/issues/161) | Medir el costo de ejecución real de T7 (entrada/stop de la demo vs. paper) antes de encender el real | investigacion | P2 | medio | en-curso |
@@ -30,6 +32,7 @@ Nada.
 
 ## Hechas (últimas 20)
 
+- [#179](https://github.com/fguzman01/backtesting-strategies/issues/179) SCALP_1H en la factory: portar la señal y operar como el bot (para la idea 44) (2026-12-18)
 - [#162](https://github.com/fguzman01/backtesting-strategies/issues/162) Que el generador no encole ideas cuyos datos la estrategia aún no recibe (3 de 3 bloqueadas el 08-dic) (2026-12-18)
 - [#159](https://github.com/fguzman01/backtesting-strategies/issues/159) bt.auditoria: chequeo «nivel de la factory vs. nivel del bot» (paperOnly en el informe) (2026-12-17)
 - [#158](https://github.com/fguzman01/backtesting-strategies/issues/158) Confirmar el secreto BOT_REPO_TOKEN antes del lunes 14-dic (primera corrida de paridad-cupo) (2026-12-14)
@@ -49,7 +52,6 @@ Nada.
 - [#111](https://github.com/fguzman01/backtesting-strategies/issues/111) Universo de perpetuos recién listados (desbloquea la idea 18) (2026-11-29)
 - [#104](https://github.com/fguzman01/backtesting-strategies/issues/104) Decidir cómo cuentan las pruebas_previas externas en la penalización Bonferroni (2026-11-24)
 - [#103](https://github.com/fguzman01/backtesting-strategies/issues/103) Verificar si el paper del bot cobra funding en posiciones de ~3 días (T7) (2026-11-24)
-- [#102](https://github.com/fguzman01/backtesting-strategies/issues/102) bt.puente --cupo: bajar solo las velas que faltan en un clon limpio (2026-11-23)
 
 ## Descartadas (últimas 20)
 
