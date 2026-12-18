@@ -40,6 +40,11 @@ como prueba de su familia y sólo llega al holdout si pasa.
 3. **Elegí de 4 a 6** celdas con el mecanismo más claro y escribilas al final de `ideas.md`, con origen
    `generador (AAAA-MM-DD)`, la regla completa, el mecanismo, la familia, el riesgo de snooping y el estado
    `en cola (cribado, generador, AAAA-MM-DD)`. Felipe ya autorizó que lo tuyo entre directo a cribado.
+   **Chequeo de datos (antes de fijar `en cola`, #162):** para cada idea, listá las columnas que su regla necesita y
+   comprobá en `02-DOCS/datos.md` y `src/bt/evaluar.py` que hoy llegan a `senales()` (velas OHLCV, funding, spot,
+   `metricas`, `metricas_dia`, `premio`, etc.; en `datos.md` constan las que están confirmadas). Si falta alguna, NO la
+   pongas `en cola`: dejala `bloqueada: espera #N` con el issue que lo destraba (si no existe, avisalo en el PR).
+   Una idea bloqueada no cuenta para las 4–6.
 4. **Mapa de familias:** sumá las ideas nuevas en la columna «Ideas en cola» de cada familia.
 5. **PR** con título que empiece EXACTAMENTE con `[rutina] Generador` (el auto-merge lo fusiona si el CI pasa). En el
    cuerpo: las ideas en una tabla (familia, mecanismo en una línea) y los «datos que abrirían» nuevas ideas.
