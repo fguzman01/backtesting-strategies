@@ -83,6 +83,12 @@ con origen = `catálogo: <nombre>`.
 
 Estado: `en cola (explorador, AAAA-MM-DD)`.
 
+**Chequeo de datos (antes de pasar una idea a `en cola`, #162):** listá las columnas que su regla necesita y
+comprobá en `02-DOCS/datos.md` y `src/bt/evaluar.py` que hoy llegan a `senales()` (velas, funding, spot, `metricas`,
+`metricas_dia`, `premio`, etc.). Si falta alguna, no entra a `en cola`: queda `bloqueada: espera #N` con el issue que
+la destraba (si no existe, avisalo en el PR). Una idea bloqueada no cuenta para la meta de 3 ni para el máximo de 2
+por familia.
+
 **Cribado** (Felipe, 2026-11-17): las de evidencia **C** que cumplan lo demás (alcance, familia abierta, no
 medida, implementable, mecanismo que explique por qué alguien pierde del otro lado) entran como
 `en cola (cribado, explorador, AAAA-MM-DD)`: el investigador las mide sólo en desarrollo
