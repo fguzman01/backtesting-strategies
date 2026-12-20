@@ -10,7 +10,11 @@
 
 ## Espera tu decisión
 
-Nada.
+| # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
+|---|---|---|---|---|---|---|
+| [#189](https://github.com/fguzman01/backtesting-strategies/issues/189) | El informe del bot debe traer paperOnly/aptaReal para que el chequeo de nivel deje de dar «sin dato» | mejora | P2 | bajo | propuesta | aprobar o descartar |
+| [#190](https://github.com/fguzman01/backtesting-strategies/issues/190) | bt.auditoria: aviso «familia con ≥ 5 pruebas sin positivas» (rotación de familias) | mejora | P3 | bajo | propuesta | aprobar o descartar |
+| [#191](https://github.com/fguzman01/backtesting-strategies/issues/191) | bt.auditoria: leer paridad-cupo.md y avisar si el backtest queda fuera del IC del paper o el reporte tiene > 14 días | mejora | P3 | bajo | propuesta | aprobar o descartar |
 
 ## En marcha
 
