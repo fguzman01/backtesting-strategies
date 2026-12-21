@@ -67,11 +67,12 @@ listados en 2020 (SOL, AVAX, NEAR, UNI, DOT) no ganan historia. Cuidados:
     `create_time`, así que no cambia nada; quien lea un zip a mano tiene que ordenar antes.
   - **Primer día con datos de BTCUSDT: 2020-09-01** (bisección entre 2020-01-15 y 2021-01-15; supone historia continua,
     el 2020-08-31 no existe). Antes se anotaba «~2021».
-  - **Aún sin confirmar:** que `create_time` sea el momento de la foto (base del no look-ahead; `metricas_alineadas`
-    asume que sí y usa sólo filas con `create_time <=` cierre de la vela). El contraste con la API en vivo de open
-    interest (`openInterestHist`) no se pudo hacer: el runner de Actions recibe **HTTP 451** (bloqueo geográfico) y
-    además (según su documentación, no medido acá) esa API sólo guarda ~30 días. Mientras no se confirme, las ideas que dependan del instante exacto de la
-    foto (#145: ideas 29/30) siguen bloqueadas.
+  - **Limitación aceptada (Felipe, 2026-12-21, #140):** no está confirmado que `create_time` sea el momento de la
+    foto. `metricas_alineadas` asume que sí y usa sólo filas con `create_time <=` cierre de la vela. El contraste con
+    la API en vivo (`openInterestHist`) no se puede hacer: el runner de Actions recibe **HTTP 451** (bloqueo
+    geográfico), y según su documentación esa API sólo guarda ~30 días. Se acepta así porque las estrategias diarias
+    usan la última foto del día, y un desfase de una foto (5 min) casi no cambia nada. Una idea que dependa del
+    instante exacto de la foto (señal intradía sobre métricas) lo declara como riesgo en su spec.
 - En una estrategia: `bt.data.metricas_alineadas(df_velas, cargar_metricas(sim), intervalo)`. La vela `t` recibe la
   última fila con `create_time <= cierre de t` (sin look-ahead); `bt.checks.chequear_metricas_sin_futuro` lo verifica.
 - **Agregado por vela (`universo.datos: [metricas_dia]`, #152):** además de la última fila, la vela trae
