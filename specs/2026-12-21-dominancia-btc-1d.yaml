@@ -1,0 +1,79 @@
+id: 2026-12-21-dominancia-btc-1d
+estado: pre-registrada
+fuente: "Idea #43 de 02-DOCS/ideas.md (en cola, cribado, generador 2026-12-17). Mecanismo propio: evidencia C. Datos: columna quote_volume de las velas 1d (#142)."
+pregunta: "¿Cortar las alts del top 20 dinámico cuando la dominancia de BTC en el volumen está en su percentil 90 de 90 días tiene edge neto de comisión en 1d (tope 3 días)?"
+
+hipotesis: >
+  Mecanismo: cuando el dinero se refugia en BTC (su parte del volumen del top 20 se dispara), las alts, menos
+  líquidas, pierden compradores marginales y siguen cayendo unos días, porque el que quiere salir de ellas lo
+  hace de a poco. Pierde el que compra la alt «barata» durante la huida a calidad.
+
+  Regla, UNA sola configuración fijada antes de correr (la de la idea 43, no sale de datos): en el cierre
+  diario (00:00 UTC) `D` = quote_volume de BTCUSDT / suma del quote_volume de los símbolos vigentes del top 20
+  dinámico de ese mes con vela ese día (BTC incluido). `pD` = fracción de los 90 valores ANTERIORES de `D`
+  que son <= al de hoy (ventana completa). Si pD >= 0.90: CORTO a cada símbolo vigente excepto BTC (mínimo
+  4 alts con vela y ATR). Entrada en la apertura siguiente, stop 2 ATR(14) de 1d de cada uno, sin objetivo
+  ni trailing, tope 3 velas diarias, cupo 3 por dirección (con ~19 alts señaladas el mismo día, el motor aplica su orden fijo de símbolos; no es una elección sobre datos y se declara antes de correr). Sin señal si pD < 0.90. Sólo corto. No se prueban
+  otros percentiles, ventanas, topes, stops ni el sentido inverso (largo de alts con dominancia baja). Costos
+  0.1 % por lado y funding. Etapa 1 (cribado, `reglas-de-medicion.md` § Cribado): sólo desarrollo desde
+  2020-04, sin mirar nunca el holdout; si pasa todo queda NO_CONCLUYENTE por «holdout no mirado» y se
+  pre-registra la etapa 2 con la misma regla.
+
+  Riesgos declarados: (1) evidencia C, mecanismo propio sin estudio directo; (2) las posiciones de un mismo
+  día están muy correlacionadas (n efectivo mucho menor que n de operaciones): el IC de ±2 EE es optimista y
+  se leen los tramos y el control nulo con cuidado; (3) el percentil 90 de 90 días es convención; si el
+  mercado sube con BTC dominante, el corto pierde por deriva; (4) `quote_volume` de las velas 1d ya se usa en
+  las ideas 40 y 41. `n_minimo` 150 fijado antes y NO se afloja: si el n medido queda por debajo es
+  NO_CONCLUYENTE, no «sin edge».
+
+ya_probado: >
+  decisiones.md: corte transversal por retorno propio (momentum, MAX, beta, volatilidad) lleva 5 mediciones
+  sin pasar; idea 38 (corto de alts tras caída de BTC, n=9, no concluyente). Acá el disparador no es el retorno
+  de nadie ni un evento de precio de BTC, sino la participación de BTC en el volumen del top 20, que es más
+  frecuente (p90 ≈ 10 % de los días). Primera prueba de la dominancia; la familia regimen_mercado suma las
+  ideas 38 y 47 de este repo.
+
+horizonte:
+  tipo: diario
+  duracion_mediana_esperada: "2-3 días (stop 2 ATR, tope 3 días)"
+
+familia: regimen_mercado
+medicion: true
+solo_desarrollo: true
+pruebas_previas: 0
+holdout_contaminado: false
+
+estrategia:
+  modulo: dominancia_btc
+  params: {ventana: 90, pct: 0.9, referencia: BTCUSDT, atr_n: 14, stop_atr: 2.0}
+
+universo:
+  mercado: futures
+  dinamico: {top: 20}
+  intervalo: 1d
+  funding: true
+
+config:
+  fee_pct_por_lado: 0.001   # comisión 0.05% + deslizamiento 0.05%
+  deslizamiento_pct: 0.0
+  timeout_velas: 3
+  objetivo_r: null
+  cerrar_al_final: true
+  max_por_direccion: 3
+
+ventana_desarrollo:
+  desde: "2020-04-01"
+
+criterio_aprobacion:
+  n_minimo: 150
+  ic95_excluye_cero: true
+  ajuste_por_pruebas: true
+  concluyente: true
+  tramos_positivos_minimo: 3
+  supera_nulo_p95: true
+  estabilidad_minima: 0.5
+  holdout:
+    avgRNeto_positivo: true
+    aguanta_costos: true
+    sin_mejores_no_negativo: true
+    fraccion_desarrollo_minima: 0.33
