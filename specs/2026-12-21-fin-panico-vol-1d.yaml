@@ -1,0 +1,76 @@
+id: 2026-12-21-fin-panico-vol-1d
+estado: pre-registrada
+fuente: "Idea #47 de 02-DOCS/ideas.md (en cola, cribado, generador 2026-12-21). Mecanismo de acciones (Moreira & Muir 2017), sin réplica cripto verificada: evidencia C. Sólo velas 1d."
+pregunta: "¿Comprar, cuando la volatilidad corta (ATR7/ATR30) vuelve bajo la larga tras un pico en los últimos 10 días, tiene edge neto de comisión en 1d, en el top 20 dinámico (tope 7 días)?"
+
+hipotesis: >
+  Mecanismo: los fondos que dimensionan por volatilidad (vol-target) reducen exposición en el pico y la
+  vuelven a subir cuando la volatilidad cae; esa demanda llega con retraso y a la compra (Moreira & Muir,
+  Volatility-Managed Portfolios, J. Finance 2017, en acciones; en cripto sólo por citas, fuente no verificada).
+  Además, tras el pico el vendedor forzado ya salió. Pierde el que vende la calma tras el pánico.
+
+  Regla, UNA sola configuración fijada antes de correr (la de la idea 47, no sale de datos): en el cierre
+  diario de cada símbolo del top 20 dinámico, v = ATR(7) / ATR(30) de 1d. `p` = percentil 90 (cuantil 0.9 con
+  interpolación lineal) de los 180 valores ANTERIORES de v (ventana completa; la vela actual no entra). LARGO
+  si en alguna de las últimas 10 velas (la de hoy incluida) v >= p de esa vela Y hoy v <= 1.0. Entrada en la
+  apertura siguiente, stop 2 ATR(14) de 1d, sin objetivo ni trailing, tope 7 velas diarias, una posición por
+  símbolo y sin reentrada mientras está abierta, cupo 3 por dirección. Sólo largo; no usa el retorno. No se
+  prueban otras ventanas, percentiles, umbrales, topes ni stops. Costos 0.1 % por lado y funding. Etapa 1
+  (cribado): sólo desarrollo desde 2020-04, sin mirar nunca el holdout; si pasa todo queda NO_CONCLUYENTE
+  por «holdout no mirado» y se pre-registra la etapa 2 con la misma regla.
+
+  Riesgos declarados: (1) evidencia C (mecanismo de acciones, sin réplica cripto verificada); (2) 10 días,
+  p90/180 y 1.0 son convención; (3) la señal casi siempre llega con un mercado que viene de caer, así que
+  puede ser reversión disfrazada (reversión cerrada) o simple rebote beta: el control nulo del mismo mes y los
+  tramos son el contrapeso; (4) señales agrupadas en recuperaciones de todo el mercado: el IC de ±2 EE es
+  optimista. `n_minimo` 100 y NO se afloja.
+
+ya_probado: >
+  decisiones.md: reversión (varias pruebas cerradas) dispara por retorno o salto de precio; esta no usa el
+  retorno, usa el cambio de régimen de volatilidad (ATR corto vs largo tras un pico). Primera prueba del
+  mecanismo; 0 pruebas fuera del repo. La familia regimen_mercado suma las ideas 38 y 43 de este repo.
+
+horizonte:
+  tipo: diario
+  duracion_mediana_esperada: "3-7 días (stop 2 ATR, tope 7 días)"
+
+familia: regimen_mercado
+medicion: true
+solo_desarrollo: true
+pruebas_previas: 0
+holdout_contaminado: false
+
+estrategia:
+  modulo: fin_panico_vol
+  params: {corta: 7, larga: 30, ventana: 180, pct: 0.9, mirar: 10, umbral: 1.0, atr_n: 14, stop_atr: 2.0}
+
+universo:
+  mercado: futures
+  dinamico: {top: 20}
+  intervalo: 1d
+  funding: true
+
+config:
+  fee_pct_por_lado: 0.001   # comisión 0.05% + deslizamiento 0.05%
+  deslizamiento_pct: 0.0
+  timeout_velas: 7
+  objetivo_r: null
+  cerrar_al_final: true
+  max_por_direccion: 3
+
+ventana_desarrollo:
+  desde: "2020-04-01"
+
+criterio_aprobacion:
+  n_minimo: 100
+  ic95_excluye_cero: true
+  ajuste_por_pruebas: true
+  concluyente: true
+  tramos_positivos_minimo: 3
+  supera_nulo_p95: true
+  estabilidad_minima: 0.5
+  holdout:
+    avgRNeto_positivo: true
+    aguanta_costos: true
+    sin_mejores_no_negativo: true
+    fraccion_desarrollo_minima: 0.33
