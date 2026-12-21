@@ -10,9 +10,7 @@
 
 ## Espera tu decisión
 
-| # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
-|---|---|---|---|---|---|---|
-| [#160](https://github.com/fguzman01/backtesting-strategies/issues/160) | Specs de evento: declarar «tenencia fija» para no repetir el aviso de timeout alto | mejora | P3 | bajo | en-revision | fusionar o rechazar el PR |
+Nada.
 
 ## En marcha
 
@@ -36,6 +34,7 @@
 
 ## Hechas (últimas 20)
 
+- [#160](https://github.com/fguzman01/backtesting-strategies/issues/160) Specs de evento: declarar «tenencia fija» para no repetir el aviso de timeout alto (2026-12-21)
 - [#179](https://github.com/fguzman01/backtesting-strategies/issues/179) SCALP_1H en la factory: portar la señal y operar como el bot (para la idea 44) (2026-12-18)
 - [#162](https://github.com/fguzman01/backtesting-strategies/issues/162) Que el generador no encole ideas cuyos datos la estrategia aún no recibe (3 de 3 bloqueadas el 08-dic) (2026-12-18)
 - [#159](https://github.com/fguzman01/backtesting-strategies/issues/159) bt.auditoria: chequeo «nivel de la factory vs. nivel del bot» (paperOnly en el informe) (2026-12-17)
@@ -55,7 +54,6 @@
 - [#120](https://github.com/fguzman01/backtesting-strategies/issues/120) Generar results/universo/listados.json en Actions para destrabar la idea 18 (2026-11-30)
 - [#111](https://github.com/fguzman01/backtesting-strategies/issues/111) Universo de perpetuos recién listados (desbloquea la idea 18) (2026-11-29)
 - [#104](https://github.com/fguzman01/backtesting-strategies/issues/104) Decidir cómo cuentan las pruebas_previas externas en la penalización Bonferroni (2026-11-24)
-- [#103](https://github.com/fguzman01/backtesting-strategies/issues/103) Verificar si el paper del bot cobra funding en posiciones de ~3 días (T7) (2026-11-24)
 
 ## Descartadas (últimas 20)
 
