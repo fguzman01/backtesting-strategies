@@ -19,11 +19,11 @@ de cada agente. «Pruebas» cuenta las evaluaciones de la factory más las exter
 | Familia | Estado | Datos | Pruebas | Ideas en cola | Nota |
 |---|---|---|---|---|---|
 | Posicionamiento y apalancamiento (open interest, largos/cortos, tomadores) | pausada (rotación, 2026-12-17) | métricas de futuros (`bt.data`, desde 2020-09) | 4 (ideas 29: +0.078, 30: −0.013, 36: −0.073, 37: −0.030; ninguna pasa) | 0 | 4 seguidas sin pasar: sale de prioridad por la regla de rotación (2026-11-24). Vuelve sólo con un mecanismo distinto o datos nuevos; el desbalance de tomadores sigue en «flujo de tomadores» |
-| Listados de perpetuos | **abierta** | `listados.json` + universo `listados` | 1 (corto día 2: +0.086, no pasa) | 1 (idea 35; 31 como propuesta) | otros sentidos/ventanas con mecanismo distinto |
-| Régimen de mercado (volatilidad, tendencia de BTC como filtro de otra señal) | **abierta** | velas | 1 (idea 38: no concluyente, n=9) | 1 (idea 43) | filtros sobre familias abiertas, no sobre tendencia |
+| Listados de perpetuos | **abierta** | `listados.json` + universo `listados` | 1 (corto día 2: +0.086, no pasa) | 2 (ideas 45 nueva y 35; 31 como propuesta) | otros sentidos/ventanas con mecanismo distinto |
+| Régimen de mercado (volatilidad, tendencia de BTC como filtro de otra señal) | **abierta** | velas | 1 (idea 38: no concluyente, n=9) | 2 (ideas 43, 47) | filtros sobre familias abiertas, no sobre tendencia |
 | Continuación por volumen | abierta | velas (volumen total) | 1 (idea 13: −0.046) | 1 (idea 32) | sólo con mecanismo nuevo; se amplía con #142 (volumen de tomadores por vela) |
-| Base perpetuo–spot | **abierta** | `premiumIndexKlines` (`universo.datos: [premio]`, #142) | 0 | 2 (ideas 33, 42) | datos en `bt.data` desde 2026-12-10; URL por confirmar en Actions (`metricas-confirmar.yml`) antes de la primera spec |
-| Flujo de tomadores por vela | **abierta** | columnas `taker_buy_base`, `quote_volume`, `trades` de las velas (#142) | 1 (idea 39: +0.017, no pasa) | 3 (ideas 34, 40, 41) | datos en `bt.data` desde 2026-12-10; columnas por confirmar en Actions; hay que volver a bajar las velas |
+| Base perpetuo–spot | **abierta** | `premiumIndexKlines` (`universo.datos: [premio]`, #142) | 0 | 2 (ideas 42, 46) | datos en `bt.data` desde 2026-12-10; URL por confirmar en Actions (`metricas-confirmar.yml`) antes de la primera spec |
+| Flujo de tomadores por vela | **abierta** | columnas `taker_buy_base`, `quote_volume`, `trades` de las velas (#142) | 1 (idea 39: +0.017, no pasa) | 2 (ideas 34, 48) | datos en `bt.data` desde 2026-12-10; columnas por confirmar en Actions; hay que volver a bajar las velas |
 | Tendencia | saturada | velas | 15 (5 acá) | 0 | sólo T7 en paper; no más variantes |
 | Corte transversal diario | pausada (rotación) | velas, top 20 | 5 sin pasar | 0 | ideas 24, 25, 28 en pausa |
 | Reversión a la media | cerrada | velas | 6 (5 en btc) | — | |
