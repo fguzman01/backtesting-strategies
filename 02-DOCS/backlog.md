@@ -29,11 +29,11 @@ Nada.
 |---|---|---|---|---|---|
 | [#184](https://github.com/fguzman01/backtesting-strategies/issues/184) | SCALP_1H 1/3: portar la señal a la factory con oráculo y test sin look-ahead (parte de #179) | mejora | P1 | medio | requiere-sesion |
 | [#185](https://github.com/fguzman01/backtesting-strategies/issues/185) | SCALP_1H 2/3: entrada al cruce con velas de 1m en el motor, detrás de un parámetro (parte de #179) | mejora | P1 | medio | requiere-sesion |
-| [#140](https://github.com/fguzman01/backtesting-strategies/issues/140) | Confirmar create_time y cadencia de las métricas de futuros (paso 2 de #126) | mejora | P2 | bajo | requiere-sesion |
 | [#189](https://github.com/fguzman01/backtesting-strategies/issues/189) | El informe del bot debe traer paperOnly/aptaReal para que el chequeo de nivel deje de dar «sin dato» | mejora | P2 | bajo | requiere-sesion |
 
 ## Hechas (últimas 20)
 
+- [#140](https://github.com/fguzman01/backtesting-strategies/issues/140) Confirmar create_time y cadencia de las métricas de futuros (paso 2 de #126) (2026-12-21)
 - [#160](https://github.com/fguzman01/backtesting-strategies/issues/160) Specs de evento: declarar «tenencia fija» para no repetir el aviso de timeout alto (2026-12-21)
 - [#179](https://github.com/fguzman01/backtesting-strategies/issues/179) SCALP_1H en la factory: portar la señal y operar como el bot (para la idea 44) (2026-12-18)
 - [#162](https://github.com/fguzman01/backtesting-strategies/issues/162) Que el generador no encole ideas cuyos datos la estrategia aún no recibe (3 de 3 bloqueadas el 08-dic) (2026-12-18)
@@ -53,7 +53,6 @@ Nada.
 - [#118](https://github.com/fguzman01/backtesting-strategies/issues/118) bt.puente: avisar si `desde` del informe es posterior al primer trade conocido (2026-12-01)
 - [#120](https://github.com/fguzman01/backtesting-strategies/issues/120) Generar results/universo/listados.json en Actions para destrabar la idea 18 (2026-11-30)
 - [#111](https://github.com/fguzman01/backtesting-strategies/issues/111) Universo de perpetuos recién listados (desbloquea la idea 18) (2026-11-29)
-- [#104](https://github.com/fguzman01/backtesting-strategies/issues/104) Decidir cómo cuentan las pruebas_previas externas en la penalización Bonferroni (2026-11-24)
 
 ## Descartadas (últimas 20)
 
