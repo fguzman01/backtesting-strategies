@@ -279,7 +279,8 @@ DIAGNOSTICOS_TIMEOUT = Path("02-DOCS") / "timeouts-diagnosticados.yaml"
 def _timeouts_diagnosticados(raiz: Path) -> set[str]:
     """Ids de specs con el timeout ya diagnosticado: no vuelven a avisar.
 
-    Dos fuentes: el campo opcional `timeout_diagnosticado` (una frase) en la spec —para las nuevas— y
+    Tres fuentes: `salida: tenencia_fija` en la spec (el tope de velas es la salida a propósito), el campo
+    opcional `timeout_diagnosticado` (una frase) en la spec —para las nuevas— y
     `02-DOCS/timeouts-diagnosticados.yaml` (id: frase) para las ya evaluadas. Las evaluadas no se editan:
     `chequear_preregistro` marca como violación cualquier cambio de la spec después de evaluarse.
     """
@@ -294,7 +295,8 @@ def _timeouts_diagnosticados(raiz: Path) -> set[str]:
             d = yaml.safe_load(ruta.read_text(encoding="utf-8")) or {}
         except yaml.YAMLError:
             continue  # la spec rota la reporta chequear_specs
-        if isinstance(d, dict) and str(d.get("timeout_diagnosticado") or "").strip():
+        if isinstance(d, dict) and (str(d.get("timeout_diagnosticado") or "").strip()
+                                    or d.get("salida") == "tenencia_fija"):
             ids.add(ruta.stem)
     return ids
 

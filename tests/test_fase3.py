@@ -268,6 +268,13 @@ def test_antecedentes_cuentan_pruebas_y_contaminan_el_holdout(mundo, tmp_path):
     assert afuera["nPruebas"] == 6
 
 
+def test_salida_tenencia_fija_en_la_spec():
+    assert desde_dict(con()).crudo.get("salida") is None
+    assert desde_dict(con(salida="tenencia_fija")).crudo["salida"] == "tenencia_fija"
+    with pytest.raises(SpecInvalida, match="salida"):
+        desde_dict(con(salida="trailing"))
+
+
 def test_comparacion_con_la_madre(mundo, tmp_path):
     cv, cf, _ = mundo
     d = con(madre={"nombre": "sin tope", "config": {"timeout_velas": 14}})
