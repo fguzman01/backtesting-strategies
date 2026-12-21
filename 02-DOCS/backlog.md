@@ -10,7 +10,9 @@
 
 ## Espera tu decisión
 
-Nada.
+| # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
+|---|---|---|---|---|---|---|
+| [#160](https://github.com/fguzman01/backtesting-strategies/issues/160) | Specs de evento: declarar «tenencia fija» para no repetir el aviso de timeout alto | mejora | P3 | bajo | en-revision | fusionar o rechazar el PR |
 
 ## En marcha
 
@@ -20,7 +22,6 @@ Nada.
 | [#112](https://github.com/fguzman01/backtesting-strategies/issues/112) | Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision | mejora | P2 | medio | en-curso |
 | [#126](https://github.com/fguzman01/backtesting-strategies/issues/126) | Confirmar en Actions las métricas de futuros (paso 2 de #112) | mejora | P2 | bajo | en-curso |
 | [#161](https://github.com/fguzman01/backtesting-strategies/issues/161) | Medir el costo de ejecución real de T7 (entrada/stop de la demo vs. paper) antes de encender el real | investigacion | P2 | medio | en-curso |
-| [#160](https://github.com/fguzman01/backtesting-strategies/issues/160) | Specs de evento: declarar «tenencia fija» para no repetir el aviso de timeout alto | mejora | P3 | bajo | en-curso |
 | [#190](https://github.com/fguzman01/backtesting-strategies/issues/190) | bt.auditoria: aviso «familia con ≥ 5 pruebas sin positivas» (rotación de familias) | mejora | P3 | bajo | aprobada |
 | [#191](https://github.com/fguzman01/backtesting-strategies/issues/191) | bt.auditoria: leer paridad-cupo.md y avisar si el backtest queda fuera del IC del paper o el reporte tiene > 14 días | mejora | P3 | bajo | aprobada |
 
