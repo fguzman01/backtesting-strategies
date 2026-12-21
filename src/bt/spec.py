@@ -35,6 +35,11 @@ FAMILIA_POR_MODULO = {
 }
 
 
+# Regla de salida declarada a propósito. `tenencia_fija`: el tope de velas ES la salida (se mide una
+# tenencia fija, no una estrategia con salida propia), así que el aviso de «timeout alto» no aplica.
+SALIDAS = frozenset({"tenencia_fija"})
+
+
 class SpecInvalida(ValueError):
     pass
 
@@ -256,6 +261,9 @@ def desde_dict(d: dict, ruta: Path | None = None) -> Spec:
     if solo_desarrollo and not bool(d.get("medicion", False)):
         raise SpecInvalida("`solo_desarrollo: true` sólo vale junto con `medicion: true` "
                            "(una estrategia para operar tiene que pasar por el holdout)")
+    salida = d.get("salida")
+    if salida is not None and salida not in SALIDAS:
+        raise SpecInvalida(f"`salida` `{salida}` inválida; usar uno de {sorted(SALIDAS)} (o no ponerla)")
     cupo = c.get("max_por_direccion")
     if cupo is not None and (not isinstance(cupo, int) or cupo < 1):
         raise SpecInvalida("config.max_por_direccion tiene que ser un entero ≥ 1 (o no ponerlo)")

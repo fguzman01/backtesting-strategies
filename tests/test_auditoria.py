@@ -251,6 +251,17 @@ def test_timeout_diagnosticado_no_avisa(repo):
     assert por_nombre(auditoria.auditar(repo))[nombre].estado == OK
 
 
+def test_salida_tenencia_fija_no_avisa(repo):
+    e = _con_dev(ev(), ["2020-01-01", "2025-09-08"], [0.01, 0.1])
+    e["desarrollo"]["global"]["porMotivo"] = {"TIMEOUT": 30, "SL": 20}
+    escribir_ev(repo, e)
+    nombre = "La regla de salida actúa (no todo es timeout)"
+    assert por_nombre(auditoria.auditar(repo))[nombre].estado == AVISO
+    sid = next(iter(auditoria._evaluaciones(repo)))
+    escribir_spec(repo, {**SPEC, "id": sid, "salida": "tenencia_fija"})
+    assert por_nombre(auditoria.auditar(repo))[nombre].estado == OK
+
+
 def test_otro_caso_sigue_avisando_si_otra_esta_diagnosticada():
     evs = {sid: {"desarrollo": {"global": {"n": 10, "porMotivo": {"TIMEOUT": 9, "SL": 1}}}} for sid in ("a", "b")}
     c = auditoria.chequear_salidas(evs, {"a"})
