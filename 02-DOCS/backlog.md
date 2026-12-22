@@ -22,6 +22,7 @@ Nada.
 | [#112](https://github.com/fguzman01/backtesting-strategies/issues/112) | Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision | mejora | P2 | medio | en-curso |
 | [#126](https://github.com/fguzman01/backtesting-strategies/issues/126) | Confirmar en Actions las métricas de futuros (paso 2 de #112) | mejora | P2 | bajo | en-curso |
 | [#202](https://github.com/fguzman01/backtesting-strategies/issues/202) | Reabrir la familia tendencia con presupuesto de pruebas y alternancia mejorar/nuevo | mejora | P2 | bajo | aprobada |
+| [#203](https://github.com/fguzman01/backtesting-strategies/issues/203) | Criterios de aprobación para estrategias con ganancias asimétricas (tendencia) | mejora | P2 | medio | aprobada |
 | [#204](https://github.com/fguzman01/backtesting-strategies/issues/204) | Abrir intradía cuando cierre #185: SCALP_1H e idea 44 primero | mejora | P2 | bajo | aprobada |
 | [#191](https://github.com/fguzman01/backtesting-strategies/issues/191) | bt.auditoria: leer paridad-cupo.md y avisar si el backtest queda fuera del IC del paper o el reporte tiene > 14 días | mejora | P3 | bajo | en-curso |
 
@@ -32,7 +33,6 @@ Nada.
 | [#161](https://github.com/fguzman01/backtesting-strategies/issues/161) | Medir el costo de ejecución real de T7 (entrada/stop de la demo vs. paper) antes de encender el real | investigacion | P1 | medio | requiere-sesion |
 | [#186](https://github.com/fguzman01/backtesting-strategies/issues/186) | SCALP_1H 3/3: caso de paridad en bt.validacion (−0.128, n≈6250) y habilitar la idea 44 (parte de #179) | mejora | P1 | medio | requiere-sesion |
 | [#189](https://github.com/fguzman01/backtesting-strategies/issues/189) | El informe del bot debe traer paperOnly/aptaReal para que el chequeo de nivel deje de dar «sin dato» | mejora | P2 | bajo | requiere-sesion |
-| [#203](https://github.com/fguzman01/backtesting-strategies/issues/203) | Criterios de aprobación para estrategias con ganancias asimétricas (tendencia) | mejora | P2 | medio | requiere-sesion |
 
 ## Hechas (últimas 20)
 
