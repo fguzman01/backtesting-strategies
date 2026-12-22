@@ -1,0 +1,84 @@
+id: 2026-12-22-flujo-lider-1d
+estado: pre-registrada
+fuente: "Idea #48 de 02-DOCS/ideas.md (en cola, cribado, generador 2026-12-21). Mecanismo propio: evidencia D declarada en la idea; entra al cribado por la excepción de mecanismo claro y familia abierta (ver riesgos). Datos: taker_buy_base y volume de las velas 1d (#142)."
+pregunta: "¿Operar las alts del top 20 dinámico rezagadas del día según el flujo neto de tomadores de BTC en su extremo (percentil 90/10 de 90 días) tiene edge neto de comisión en 1d (tope 3 días)?"
+
+hipotesis: >
+  Mecanismo: el precio se descubre primero en BTC (el mercado más profundo) y el flujo neto agresivo de sus
+  tomadores se traslada con demora a monedas menos líquidas, donde el mismo flujo mueve más y el market maker
+  tarda en ajustar. A diferencia de la idea 39 (flujo propio de cada moneda, rechazada +0.017), la señal es el
+  flujo del líder aplicado a las rezagadas. Pierde el market maker de la alt que cotiza viejo.
+
+  Regla, UNA sola configuración fijada antes de correr (la de la idea 48): en el cierre diario (00:00 UTC)
+  `N` = (2·taker_buy_base − volume) / volume de la vela 1d de BTCUSDT; `pN` = fracción de los 90 valores
+  ANTERIORES de `N` que son <= al de hoy (ventana completa). Entre las alts vigentes del top 20 dinámico de
+  ese mes (sin BTC, con vela y ATR(14)): si pN >= 0.90, LARGO a las 5 de MENOR retorno del día
+  (cierre/apertura − 1); si pN <= 0.10, CORTO a las 5 de MAYOR retorno del día. Mínimo 10 alts vigentes (2k).
+  Desempate alfabético. Entrada en la apertura siguiente, stop 2 ATR(14) de 1d de cada alt, sin objetivo ni
+  trailing, timeout 3 velas diarias. Sólo opera los días con pN extremo. Costos 0.1 % por lado y funding.
+  `max_por_direccion: 5` (igual al k de la idea: las 5 señaladas caben; no hay elección posterior con datos).
+  No se prueban otros percentiles, ventanas, k, stops ni topes, ni el signo contrario (revertir al líder).
+  Etapa 1 (cribado, `reglas-de-medicion.md` § Cribado): sólo desarrollo desde 2020-04, sin mirar nunca el
+  holdout; si pasa todo queda NO_CONCLUYENTE por «holdout no mirado» y se pre-registra la etapa 2 con la
+  misma regla.
+
+  Riesgos declarados: (1) evidencia D según la propia idea (extrapolación; el rezago BTC→alts a 1h sigue en
+  pausa, idea 14, y a 1d se arbitra rápido): se pre-registra por mecanismo y por pedido explícito de la cola
+  de cribado, sabiendo que es lo más débil de la cola; (2) la señal puede reducirse a beta: las rezagadas
+  son las de menor beta, y largo-rezagadas tras flujo comprador de BTC captura el rebote del mercado; exigir
+  que supere el nulo y leer los tramos; (3) las 5 posiciones de un mismo día están muy correlacionadas: n
+  efectivo mucho menor que n, IC optimista; (4) percentil 90/10, 5 y 90 días son convención; (5) el flujo
+  `taker_buy_base` ya se usa en las ideas 39–41 (familia con ≈ 9 pruebas sin positivas: la corrección por
+  pruebas pesa); (6) `n_minimo` 300 fijado antes y NO se afloja: si el n medido queda por debajo es
+  NO_CONCLUYENTE, no «sin edge».
+
+ya_probado: >
+  decisiones.md: idea 39 (`flujo-sostenido`, flujo propio de cada moneda, +0.017, rechazada) y 40–41 (ticket
+  promedio, rechazadas); idea 38 (alts rezagadas tras caída de BTC, n=9, no concluyente: disparador de
+  precio, pocos eventos). Acá el disparador es el flujo de BTC en su extremo de 90 días (≈ 20 % de los días)
+  y se opera a las alts por su retorno relativo del día. Primera prueba del flujo del líder.
+
+horizonte:
+  tipo: diario
+  duracion_mediana_esperada: "2-3 días (stop 2 ATR, tope 3 días)"
+
+familia: flujo_tomadores
+medicion: true
+solo_desarrollo: true
+pruebas_previas: 0
+holdout_contaminado: false
+
+estrategia:
+  modulo: flujo_lider
+  params: {ventana: 90, pct_alto: 0.9, pct_bajo: 0.1, k: 5, referencia: BTCUSDT, atr_n: 14, stop_atr: 2.0}
+
+universo:
+  mercado: futures
+  dinamico: {top: 20}
+  intervalo: 1d
+  funding: true
+
+config:
+  fee_pct_por_lado: 0.001   # comisión 0.05% + deslizamiento 0.05%
+  deslizamiento_pct: 0.0
+  timeout_velas: 3
+  objetivo_r: null
+  cerrar_al_final: true
+  max_por_direccion: 5
+
+ventana_desarrollo:
+  desde: "2020-04-01"
+
+criterio_aprobacion:
+  n_minimo: 300
+  ic95_excluye_cero: true
+  ajuste_por_pruebas: true
+  concluyente: true
+  tramos_positivos_minimo: 3
+  supera_nulo_p95: true
+  estabilidad_minima: 0.5
+  holdout:
+    avgRNeto_positivo: true
+    aguanta_costos: true
+    sin_mejores_no_negativo: true
+    fraccion_desarrollo_minima: 0.33
