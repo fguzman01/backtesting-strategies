@@ -10,9 +10,7 @@
 
 ## Espera tu decisión
 
-| # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
-|---|---|---|---|---|---|---|
-| [#190](https://github.com/fguzman01/backtesting-strategies/issues/190) | bt.auditoria: aviso «familia con ≥ 5 pruebas sin positivas» (rotación de familias) | mejora | P3 | bajo | en-revision | fusionar o rechazar el PR |
+Nada.
 
 ## En marcha
 
@@ -34,6 +32,7 @@
 
 ## Hechas (últimas 20)
 
+- [#190](https://github.com/fguzman01/backtesting-strategies/issues/190) bt.auditoria: aviso «familia con ≥ 5 pruebas sin positivas» (rotación de familias) (2026-12-22)
 - [#140](https://github.com/fguzman01/backtesting-strategies/issues/140) Confirmar create_time y cadencia de las métricas de futuros (paso 2 de #126) (2026-12-21)
 - [#160](https://github.com/fguzman01/backtesting-strategies/issues/160) Specs de evento: declarar «tenencia fija» para no repetir el aviso de timeout alto (2026-12-21)
 - [#179](https://github.com/fguzman01/backtesting-strategies/issues/179) SCALP_1H en la factory: portar la señal y operar como el bot (para la idea 44) (2026-12-18)
@@ -53,7 +52,6 @@
 - [#119](https://github.com/fguzman01/backtesting-strategies/issues/119) bt.auditoria: silenciar el aviso de timeout en specs ya diagnosticadas (2026-12-03)
 - [#118](https://github.com/fguzman01/backtesting-strategies/issues/118) bt.puente: avisar si `desde` del informe es posterior al primer trade conocido (2026-12-01)
 - [#120](https://github.com/fguzman01/backtesting-strategies/issues/120) Generar results/universo/listados.json en Actions para destrabar la idea 18 (2026-11-30)
-- [#111](https://github.com/fguzman01/backtesting-strategies/issues/111) Universo de perpetuos recién listados (desbloquea la idea 18) (2026-11-29)
 
 ## Descartadas (últimas 20)
 
