@@ -4,9 +4,9 @@
 
 ## Recomendadas para esta semana
 
-1. **#112** Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision
-2. **#126** Confirmar en Actions las métricas de futuros (paso 2 de #112)
-3. **#161** Medir el costo de ejecución real de T7 (entrada/stop de la demo vs. paper) antes de encender el real
+1. **#184** SCALP_1H 1/3: portar la señal a la factory con oráculo y test sin look-ahead (parte de #179)
+2. **#185** SCALP_1H 2/3: entrada al cruce con velas de 1m en el motor, detrás de un parámetro (parte de #179)
+3. **#112** Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision
 
 ## Espera tu decisión
 
@@ -16,6 +16,8 @@ Nada.
 
 | # | Tarea | Tipo | Prio | Riesgo | Estado |
 |---|---|---|---|---|---|
+| [#184](https://github.com/fguzman01/backtesting-strategies/issues/184) | SCALP_1H 1/3: portar la señal a la factory con oráculo y test sin look-ahead (parte de #179) | mejora | P1 | medio | en-curso |
+| [#185](https://github.com/fguzman01/backtesting-strategies/issues/185) | SCALP_1H 2/3: entrada al cruce con velas de 1m en el motor, detrás de un parámetro (parte de #179) | mejora | P1 | medio | en-curso |
 | [#112](https://github.com/fguzman01/backtesting-strategies/issues/112) | Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision | mejora | P2 | medio | en-curso |
 | [#126](https://github.com/fguzman01/backtesting-strategies/issues/126) | Confirmar en Actions las métricas de futuros (paso 2 de #112) | mejora | P2 | bajo | en-curso |
 | [#161](https://github.com/fguzman01/backtesting-strategies/issues/161) | Medir el costo de ejecución real de T7 (entrada/stop de la demo vs. paper) antes de encender el real | investigacion | P2 | medio | en-curso |
@@ -25,8 +27,6 @@ Nada.
 
 | # | Tarea | Tipo | Prio | Riesgo | Estado |
 |---|---|---|---|---|---|
-| [#184](https://github.com/fguzman01/backtesting-strategies/issues/184) | SCALP_1H 1/3: portar la señal a la factory con oráculo y test sin look-ahead (parte de #179) | mejora | P1 | medio | requiere-sesion |
-| [#185](https://github.com/fguzman01/backtesting-strategies/issues/185) | SCALP_1H 2/3: entrada al cruce con velas de 1m en el motor, detrás de un parámetro (parte de #179) | mejora | P1 | medio | requiere-sesion |
 | [#186](https://github.com/fguzman01/backtesting-strategies/issues/186) | SCALP_1H 3/3: caso de paridad en bt.validacion (−0.128, n≈6250) y habilitar la idea 44 (parte de #179) | mejora | P1 | medio | requiere-sesion |
 | [#189](https://github.com/fguzman01/backtesting-strategies/issues/189) | El informe del bot debe traer paperOnly/aptaReal para que el chequeo de nivel deje de dar «sin dato» | mejora | P2 | bajo | requiere-sesion |
 
