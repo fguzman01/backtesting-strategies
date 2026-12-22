@@ -1,0 +1,84 @@
+id: 2026-12-22-listado-largo-sobrevivientes
+estado: pre-registrada
+fuente: "Idea #45 de 02-DOCS/ideas.md (en cola, cribado, generador 2026-12-21). Mecanismo propio, evidencia C: parte de las dos pruebas de la familia (cortos de los días 2 y 8) y del estudio de eventos de listados del catálogo."
+pregunta: "¿Operar LARGO cada perpetuo USDT de Binance desde la apertura del día 31 de su listado, sólo si el cierre del día 30 supera la apertura del día 2, con stop 2 ATR(14) y tope de 14 días, tiene edge neto de comisión?"
+
+hipotesis: >
+  Mecanismo: las dos pruebas de la familia fueron cortos tempranos (días 2 y 8) y el precio medio cae tras el
+  listado. El comprador de «lotería» ya capituló en el primer mes; el que sobrevive por encima del precio de
+  día 2 tiene demanda que no era sólo novedad (la liquidez se instaló) y es donde el corto pierde. Pierde el
+  que vende corto esperando la corrección que ya ocurrió.
+
+  Regla, UNA sola configuración fijada antes de correr (la de la idea 45): el día 1 es la primera vela diaria
+  de cada perpetuo de `results/universo/listados.json` (retirados incluidos). La señal sale en el cierre del
+  día 30 y el motor entra LARGO en la apertura del día 31 SÓLO si el cierre del día 30 es MAYOR que la
+  apertura del día 2 (`universo.listados: {desde_dia: 30, hasta_dia: 30}`). Stop = 2 × ATR(14) de las velas
+  diarias del propio perpetuo hasta el cierre del día 30. Sin objetivo ni trailing: sale el stop o el
+  timeout (14 velas diarias, decidido por el alcance: mediana ≤ 14 d). Costos 0.1 % por lado (comisión +
+  deslizamiento) y funding. No se prueban otros días, otras bases de comparación, otros stops ni topes, ni el
+  sentido inverso (corto de los que quedaron debajo).
+
+  Es una ETAPA 1 (cribado, `reglas-de-medicion.md` § Cribado): sólo desarrollo, criterio completo, sin mirar
+  nunca el holdout. Si pasa todo queda NO_CONCLUYENTE por «holdout no mirado» y se pre-registra la etapa 2
+  con la misma regla y los mismos parámetros.
+
+  Riesgos declarados: (1) evidencia C, mecanismo propio; (2) comparte universo y fechas con las 2 pruebas de
+  la familia (cuenta como 3.ª) y es una condición sobre el precio de día 2 que se vio en la madre: el
+  condicionamiento es una decisión de mecanismo, no se afinó con datos; (3) los listados se agrupan en el
+  tiempo y en regímenes (un mercado alcista los levanta a todos): las entradas se correlacionan y el IC de
+  ±2 EE es optimista; los tramos y el nulo son el contrapeso; (4) un largo en tokens chicos: liquidez,
+  huecos sobre el stop y deslizamiento probablemente subestimado; (5) outliers al alza dominan la media;
+  (6) tokens retirados: entran con su historia hasta el retiro (el filtro de «sobrevivir 30 días» usa sólo
+  datos hasta el día 30, sin sesgo de supervivencia hacia adelante); (7) `n_minimo` 120 fijado antes (~450
+  listados × ~40 % sobre el día 2 ≈ 180): si n < 120 es NO_CONCLUYENTE, no se afloja.
+
+ya_probado: >
+  decisiones.md: `2026-12-07-listado-corto-dia2` (+0.086, no pasa) y `2026-12-14-listado-corto-dia8` (+0.060, no
+  pasa): ambas CORTO temprano. Ésta es del otro lado, otro día y con una condición (sobrevivir sobre el
+  precio de día 2); no es una variante afinada de ninguna. 3.ª prueba de la familia `listados` (la corrección
+  por pruebas pesa). Sin mediciones de listados fuera de este repo.
+
+horizonte:
+  tipo: diario
+  duracion_mediana_esperada: "7-14 días (stop 2 ATR(14), tope 14 días)"
+
+familia: listados
+medicion: true
+solo_desarrollo: true
+pruebas_previas: 0
+holdout_contaminado: false  # las pruebas de la familia son solo_desarrollo: nunca miraron el holdout
+
+estrategia:
+  modulo: listado_largo_sobreviviente
+  params: {dia_senal: 30, dia_base: 2, atr_n: 14, stop_atr: 2.0}
+
+universo:
+  mercado: futures
+  listados: {desde_dia: 30, hasta_dia: 30}   # sólo la señal del día 30 (entrada en la apertura del día 31)
+  intervalo: 1d
+  funding: true
+
+config:
+  fee_pct_por_lado: 0.001   # comisión 0.05% + deslizamiento 0.05%
+  deslizamiento_pct: 0.0
+  timeout_velas: 14
+  objetivo_r: null
+  cerrar_al_final: true
+  max_por_direccion: 3
+
+ventana_desarrollo:
+  desde: "2020-02-01"
+
+criterio_aprobacion:
+  n_minimo: 120
+  ic95_excluye_cero: true
+  ajuste_por_pruebas: true
+  concluyente: true
+  tramos_positivos_minimo: 3
+  supera_nulo_p95: true
+  estabilidad_minima: 0.5
+  holdout:
+    avgRNeto_positivo: true
+    aguanta_costos: true
+    sin_mejores_no_negativo: true
+    fraccion_desarrollo_minima: 0.33
