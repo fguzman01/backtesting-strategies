@@ -384,3 +384,47 @@ def test_madre_avisa_si_el_intervalo_contiene_el_cero(tmp_path):
     assert chequear_madre(tmp_path).estado == OK
     ruta.write_text(json.dumps({"estrategias": [{"id": "t7"}]}))
     assert chequear_madre(tmp_path).estado == OK
+
+
+def test_pruebas_por_familia_avisa_con_5_sin_positivas(repo):
+    for i in range(5):
+        escribir_ev(repo, ev(sid=f"2026-11-1{i}-n{i}", modulo="flujo"))
+    c = por_nombre(auditoria.auditar(repo))["Pruebas por familia"]
+    assert c.estado == AVISO
+    linea = next(d for d in c.detalle if d.startswith("flujo:"))
+    for esperado in ("5 prueba(s)", "+0.100R", "z corregido 2.58", "sin ninguna positiva"):
+        assert esperado in linea
+
+
+def test_pruebas_por_familia_con_4_es_ok(repo):
+    for i in range(4):
+        escribir_ev(repo, ev(sid=f"2026-11-1{i}-n{i}", modulo="flujo"))
+    c = por_nombre(auditoria.auditar(repo))["Pruebas por familia"]
+    assert c.estado == OK and any("flujo: 4 prueba(s)" in d for d in c.detalle)
+
+
+def test_pruebas_por_familia_con_una_positiva_es_ok(repo):
+    for i in range(5):
+        escribir_ev(repo, ev(sid=f"2026-11-1{i}-n{i}", modulo="flujo"))
+    e = ev(sid="2026-11-20-p", modulo="flujo", veredicto="APROBADA", holdout={"global": {}}, dev_ok=True)
+    escribir_ev(repo, e)
+    assert por_nombre(auditoria.auditar(repo))["Pruebas por familia"].estado == OK
+
+
+def test_pruebas_por_familia_ic_positivo_cuenta(repo):
+    for i in range(5):
+        e = ev(sid=f"2026-11-1{i}-n{i}", modulo="flujo")
+        if i == 0:
+            e["desarrollo"]["global"]["ic95"] = [0.05, 0.3]
+        escribir_ev(repo, e)
+    assert por_nombre(auditoria.auditar(repo))["Pruebas por familia"].estado == OK
+
+
+def test_pruebas_por_familia_agrupa_modulos_distintos_de_la_misma_familia(repo):
+    for i in range(5):
+        e = ev(sid=f"2026-11-1{i}-n{i}", modulo=f"mod_{i}")
+        e["spec"]["familia"] = "posicionamiento"
+        escribir_ev(repo, e)
+    c = por_nombre(auditoria.auditar(repo))["Pruebas por familia"]
+    assert c.estado == AVISO
+    assert any(d.startswith("posicionamiento: 5 prueba(s)") and "sin ninguna positiva" in d for d in c.detalle)
