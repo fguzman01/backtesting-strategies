@@ -40,6 +40,7 @@ EVALUACIONES_CON_HOLDOUT_MAX = 10
 MIRADAS_HOLDOUT_FAMILIA_MAX = 3
 MARGEN_AL_BORDE_R = 0.03
 MAX_TIMEOUT_PCT = 0.5
+PRUEBAS_FAMILIA_SIN_POSITIVAS = 5  # familia con tantas pruebas y ninguna positiva: aviso de rotación
 
 
 @dataclass
@@ -508,6 +509,42 @@ def chequear_desgaste_holdout(evs: dict[str, dict]) -> Chequeo:
     return Chequeo("Desgaste del holdout", "Regla 2", estado, detalle)
 
 
+def _positiva(ev: dict) -> bool:
+    """Prueba positiva (el plan no la define; criterio laxo a propósito para no dar falsas alarmas):
+    aprobada/observación, o desarrollo con avgR neto > 0 y ±2 EE fuera del cero."""
+    if _es_aprobada(ev):
+        return True
+    g = (ev.get("desarrollo") or {}).get("global") or {}
+    ic = g.get("ic95")
+    return bool(ic and ic[0] > 0)
+
+
+def chequear_pruebas_familia(evs: dict[str, dict]) -> Chequeo:
+    """Por familia: nº de pruebas, mejor avgR neto de desarrollo y z corregido por pruebas (Bonferroni).
+    Avisa si una familia tiene >= PRUEBAS_FAMILIA_SIN_POSITIVAS pruebas y ninguna positiva. Sólo avisa."""
+    from bt.evaluar import FAMILIA_POR_MODULO, z_por_pruebas
+
+    # Misma familia que usa evaluar.antecedentes (spec.familia o FAMILIA_POR_MODULO), no la del módulo madre.
+    familias: dict[str, list[dict]] = defaultdict(list)
+    for ev in evs.values():
+        s = ev.get("spec") or {}
+        modulo = (s.get("estrategia") or {}).get("modulo")
+        familias[s.get("familia") or FAMILIA_POR_MODULO.get(modulo, modulo) or "?"].append(ev)
+    detalle, estado = [], OK
+    for f, lista in sorted(familias.items()):
+        mejores = [ev["desarrollo"]["global"]["avgRNeto"] for ev in lista
+                   if ((ev.get("desarrollo") or {}).get("global") or {}).get("avgRNeto") is not None]
+        mejor = f"{max(mejores):+.3f}R" if mejores else "—"
+        n = len(lista)
+        linea = f"{f}: {n} prueba(s), mejor avgR neto de desarrollo {mejor}, z corregido {z_por_pruebas(n):.2f}"
+        if n >= PRUEBAS_FAMILIA_SIN_POSITIVAS and not any(_positiva(ev) for ev in lista):
+            estado = AVISO
+            linea += (f" ⚠️ {n} pruebas sin ninguna positiva: la familia no rinde; "
+                      "rotar a otra antes de sumar variantes")
+        detalle.append(linea)
+    return Chequeo("Pruebas por familia", "reglas-de-medicion.md", estado, detalle or ["sin evaluaciones"])
+
+
 def auditar(raiz: Path = Path(".")) -> list[Chequeo]:
     evs = _evaluaciones(raiz)
     ruta_b = raiz / "results" / "mediciones.jsonl"
@@ -527,6 +564,7 @@ def auditar(raiz: Path = Path(".")) -> list[Chequeo]:
         chequear_salidas(evs, _timeouts_diagnosticados(raiz)),
         chequear_robustez(evs),
         chequear_desgaste_holdout(evs),
+        chequear_pruebas_familia(evs),
         chequear_ficha(raiz),
         chequear_madre(raiz),
         chequear_paper(raiz),
