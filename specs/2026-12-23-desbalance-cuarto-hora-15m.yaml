@@ -1,0 +1,84 @@
+id: 2026-12-23-desbalance-cuarto-hora-15m
+estado: pre-registrada
+fuente: "Idea #34 de 02-DOCS/ideas.md (en cola, cribado, explorador 2026-12-12). Catálogo: Desbalance de apertura de cuarto de hora. arXiv 2607.09426, The Quarter-Hour Effect (sólo el abstract se pudo leer: 6 perpetuos de Binance, el desbalance de apertura predice retornos de 4–12 h fuera de muestra; no define el desbalance ni el signo ni los costos). Evidencia C. Datos: `taker_buy_base` y `volume` de velas de 15m (#142)."
+pregunta: "¿Operar a favor del desbalance de compra/venta agresiva de la vela de 15m que abre cada hora (percentil 90/10 de 30 días), con tenencia de hasta 12 h, tiene edge neto de comisión en el top 20 dinámico de futuros?"
+
+hipotesis: >
+  Mecanismo (de la fila de la idea 34): los algoritmos periódicos operan en los límites de cada cuarto de
+  hora; su desbalance de compra/venta se incorpora al precio a lo largo de horas, y pierde el que ejecuta al
+  mercado en esos instantes. Signo deducido del mecanismo, la fuente no se pudo leer (2+ corridas con
+  arxiv.org/pdf/2607.09426 inaccesible; regla de fuentes ilegibles de `investigador.md`): LARGO si el
+  desbalance de compra es extremo alto, CORTO si extremo bajo (continuación: «se incorpora a lo largo de
+  horas»). Un solo signo: el contrario NO se prueba aparte, hacerlo sería snooping.
+
+  Regla, UNA sola configuración fijada antes de correr: en cada vela de 15m que abre en el minuto 00 de la
+  hora, D = (2·taker_buy_base − volume) / volume y pD = fracción de los 720 (30 × 24) valores ANTERIORES de D
+  de las velas de minuto 00 que son <= al de hoy (la actual no entra en su referencia; ventana completa).
+  pD >= 0.90: LARGO; pD <= 0.10: CORTO. Entrada en la apertura de la vela siguiente, stop 1.5 ATR(14) de 1h
+  (velas de 1h completas armadas con las de 15m; la hora en curso no entra), sin objetivo ni trailing, tope 48
+  velas de 15m (12 h), una posición por símbolo, cupo 3 por dirección. Costos 0.1 % por lado (comisión +
+  deslizamiento) y funding. No se prueban otros percentiles, ventanas, stops ni topes, ni minutos distintos del
+  00.
+
+  Es una ETAPA 1 (cribado, `reglas-de-medicion.md` § Cribado): sólo desarrollo, criterio completo, sin mirar
+  nunca el holdout. Si pasa todo queda NO_CONCLUYENTE por «holdout no mirado» y se pre-registra la etapa 2 con
+  la misma regla. Ventana desde 2023-01 (15m de 20 símbolos desde 2020 es mucho dato para un cribado; el corte
+  se fija acá, sin mirar resultados).
+
+  Riesgos declarados: (1) evidencia C (preprint, R² ≈ 3 %, AUC ≈ 0.6, sin costos visibles) y signo deducido, no
+  leído; (2) la comisión (0.2 % ida y vuelta) contra un stop de 1.5 ATR de 1h es el riesgo central: puede
+  comerse todo el edge en R; (3) las señales se agrupan en horas de estrés de todo el mercado: el IC de ±2 EE
+  es optimista, mirar tramos; (4) las columnas de tomadores (#142) siguen sin confirmarse en Actions
+  (`metricas-confirmar.yml`, dueño Felipe): si el orden difiriera, el resultado no se lee; (5) el nulo del
+  mismo mes es el contrapeso del sesgo de beta.
+
+ya_probado: >
+  decisiones.md: reversión de 15m (idea 11) se descartó por costos y es otra señal (precio, no flujo); flujo
+  agregado 1h–4h (idea 16) se descartó sin medir. En la familia flujo de tomadores (diaria) 2026-12-16-flujo-
+  sostenido-1d, ticket-grande y flujo-lider-1d usan velas de 1d; ésta usa el desbalance de un instante de reloj
+  a 15m con tenencia de horas. 1.ª prueba a 15m de la señal; 0 pruebas fuera del repo.
+
+horizonte:
+  tipo: scalp
+  duracion_mediana_esperada: "2-12 h (stop 1.5 ATR de 1h, tope 12 h)"
+
+familia: flujo_tomadores
+medicion: true
+solo_desarrollo: true
+pruebas_previas: 0
+holdout_contaminado: false
+
+estrategia:
+  modulo: desbalance_cuarto_hora
+  params: {ventana: 720, pct_alto: 0.9, pct_bajo: 0.1, atr_n: 14, stop_atr: 1.5}
+
+universo:
+  mercado: futures
+  dinamico: {top: 20}
+  intervalo: 15m
+  funding: true
+
+config:
+  fee_pct_por_lado: 0.001   # comisión 0.05% + deslizamiento 0.05%
+  deslizamiento_pct: 0.0
+  timeout_velas: 48
+  objetivo_r: null
+  cerrar_al_final: true
+  max_por_direccion: 3
+
+ventana_desarrollo:
+  desde: "2023-01-01"
+
+criterio_aprobacion:
+  n_minimo: 300
+  ic95_excluye_cero: true
+  ajuste_por_pruebas: true
+  concluyente: true
+  tramos_positivos_minimo: 3
+  supera_nulo_p95: true
+  estabilidad_minima: 0.5
+  holdout:
+    avgRNeto_positivo: true
+    aguanta_costos: true
+    sin_mejores_no_negativo: true
+    fraccion_desarrollo_minima: 0.33
