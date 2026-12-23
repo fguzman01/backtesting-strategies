@@ -36,6 +36,20 @@ misma vela de la estrategia, el orden lo deciden las velas de 1m de esa ventana 
 de llenado (que sólo rige dentro de una vela de 1m). Sin 1m en la ventana cae al supuesto por vela.
 Sin el parámetro, los resultados son idénticos a antes.
 
+Entrada al cruce (opcional, `Config.entrada_cruce=True`; como el bot de btc-signal-web, #185): la
+señal trae `nivel_entrada` (el nivel del plan) y la entrada ocurre DENTRO de la vela siguiente, en la
+primera vela de 1m que toca el nivel, al PEOR entre el nivel y la apertura de esa vela de 1m (si ya
+estaba más allá, lo mejor que había era la apertura). Necesita `intrabar=velas_1m`; sin 1m en la
+ventana, o sin `nivel_entrada`, cae al supuesto de siempre (apertura de `t+1`). Si el nivel no se toca
+en esa vela, no hay trade (`NO_ENTRA`, no cuenta). `puertas`: 1 = todo espera el cruce; 2 = la señal
+que nace disparada (su cierre en `t` ya está más allá del nivel) entra al mercado en la apertura de
+`t+1` (puerta 1 del bot) y el resto espera el cruce (puerta 2). `max_desliz_r`: no abre si el llenado
+queda a más de eso del nivel, en R del plan (0.6 en el bot; en R del plan = distancia nivel–stop).
+Simplificaciones respecto del bot: la espera dura una sola vela de la estrategia y no hay
+confirmación de ruptura ni deslizamiento extra medido. Tras entrar sólo cuenta lo que pasa DESPUÉS de
+la vela de 1m de entrada (la resolución arranca después de la vela del disparo, como en el bot).
+Con `entrada_cruce=False` (por defecto) nada de esto corre y los resultados son idénticos a antes.
+
 Funding (futuros perpetuos): se le cobra al trade la suma de las tasas con instante en
 (apertura, cierre], con signo según la dirección. El instante del cierre sigue esta convención,
 la misma de btc-signal-web: salida a la apertura de una vela → esa apertura; stop/objetivo dentro
@@ -70,9 +84,19 @@ class Config:
     breakeven_r: float | None = None
     tp1_r: float | None = None
     tp1_cierre: float = 1.0
+    # Entrada al cruce con velas de 1m (ver el docstring del módulo). Apagado por defecto.
+    entrada_cruce: bool = False
+    puertas: int = 1
+    max_desliz_r: float | None = None
 
     def como_dict(self) -> dict:
-        return asdict(self)
+        """Lo que se registra en la bitácora. Los campos de la entrada al cruce sólo aparecen si se
+        usan: la config de las corridas de siempre queda idéntica."""
+        d = asdict(self)
+        if not self.entrada_cruce:
+            for k in ("entrada_cruce", "puertas", "max_desliz_r"):
+                d.pop(k)
+        return d
 
 
 @dataclass
@@ -85,7 +109,7 @@ class Trade:
     stop: float
     objetivo: float | None
     salida: float | None
-    motivo: str  # SL | TP | TIMEOUT | SALIDA | FIN | TP1+<final> | SIN_RESOLVER | STOP_INVALIDO
+    motivo: str  # SL | TP | TIMEOUT | SALIDA | FIN | TP1+<final> | SIN_RESOLVER | STOP_INVALIDO | NO_ENTRA
     r_bruto: float
     fee_r: float
     r_neto: float
@@ -133,8 +157,32 @@ class _Intrabar:
             raise ValueError(f"intrabar: faltan columnas {sorted(faltan)}")
         m1 = m1.sort_index()
         self.ts = pd.DatetimeIndex(m1.index).as_unit("ms").asi8
+        self.o = m1["open"].to_numpy(dtype=float)
         self.h = m1["high"].to_numpy(dtype=float)
         self.lo = m1["low"].to_numpy(dtype=float)
+
+    def cruce(self, a_ms, b_ms, d, nivel):
+        """Primera vela de 1m en [a, b) que toca `nivel` (un largo lo toca si high >= nivel; un corto,
+        si low <= nivel). Devuelve (índice, precio de llenado, ms de su fin) o None.
+        Llenado = el PEOR entre el nivel y la apertura de esa vela de 1m."""
+        i0, i1 = np.searchsorted(self.ts, [a_ms, b_ms], "left")
+        for m in range(i0, i1):
+            if (self.h[m] >= nivel) if d > 0 else (self.lo[m] <= nivel):
+                llenado = max(nivel, self.o[m]) if d > 0 else min(nivel, self.o[m])
+                fin = self.ts[m + 1] if m + 1 < len(self.ts) else self.ts[m] + 60_000
+                return m, float(llenado), int(min(fin, self.ts[m] + 60_000))
+        return None
+
+    def ventana_vacia(self, a_ms, b_ms):
+        i0, i1 = np.searchsorted(self.ts, [a_ms, b_ms], "left")
+        return i0 == i1
+
+    def extremos_desde(self, m, b_ms):
+        """(máximo, mínimo) de las velas de 1m desde el índice m+1 hasta b (exclusivo); None si no hay."""
+        i1 = np.searchsorted(self.ts, b_ms, "left")
+        if m + 1 >= i1:
+            return None
+        return float(self.h[m + 1 : i1].max()), float(self.lo[m + 1 : i1].min())
 
     def resolver(self, a_ms, b_ms, d, stop, obj, tp1, adverso_primero):
         """Recorre las velas de 1m en [a, b). Devuelve (tp1_tocado, final) con final en SL | TP | None.
@@ -171,8 +219,10 @@ def simular(
         raise ValueError("las señales deben tener el mismo índice que las velas")
     if not 0 < cfg.tp1_cierre <= 1:
         raise ValueError("tp1_cierre tiene que estar en (0, 1]")
+    if cfg.puertas not in (1, 2):
+        raise ValueError("puertas tiene que ser 1 o 2")
 
-    o, h, lo, c = (df[k].to_numpy(dtype=float) for k in ("open", "high", "low", "close"))
+    o, h, lo, c = (df[k].to_numpy(dtype=float).copy() for k in ("open", "high", "low", "close"))
     t = df.index
     t_ms = pd.DatetimeIndex(t).as_unit("ms").asi8
     paso = int(np.median(np.diff(t_ms))) if len(t) > 1 else 0
@@ -181,6 +231,7 @@ def simular(
     riesgos = _col(sen, "riesgo", np.nan).astype(float)
     objs = _col(sen, "objetivo", np.nan).astype(float)
     trailings = _col(sen, "trailing", np.nan).astype(float)
+    niveles = _col(sen, "nivel_entrada", np.nan).astype(float)
     salida_comun = _col(sen, "salida", False).astype(bool)
     salida_por_lado = {
         1: _col(sen, "salida_largo", False).astype(bool) if "salida_largo" in sen else salida_comun,
@@ -200,6 +251,35 @@ def simular(
             continue
         j = i + 1
         entrada = o[j] * (1 + d * cfg.deslizamiento_pct)
+        recorte = None
+        abre_ms = t_ms[j]  # instante de la entrada, para el funding
+        desde_ms = t_ms[j]  # desde cuándo cuenta la vela j para el orden stop/objetivo en 1m
+        if cfg.entrada_cruce and intra is not None and math.isfinite(niveles[i]):
+            nivel = niveles[i]
+            r_plan = riesgos[i] if math.isfinite(riesgos[i]) else abs(nivel - stops[i])
+            nacio_disparada = (c[i] - nivel) * d >= 0  # sólo datos hasta el cierre de la vela t
+            if cfg.puertas == 2 and nacio_disparada:
+                pass  # puerta 1: al mercado, en la apertura de t+1 (entrada ya calculada)
+            else:
+                hallado = intra.cruce(t_ms[j], t_ms[j] + paso, d, nivel)
+                if hallado is not None:
+                    m, entrada, abre_ms = hallado
+                    desde_ms = abre_ms
+                    # La vela j sólo cuenta desde después de la vela de 1m de entrada.
+                    ext = intra.extremos_desde(m, t_ms[j] + paso)
+                    recorte = ext if ext is not None else (entrada, entrada)
+                elif intra.ventana_vacia(t_ms[j], t_ms[j] + paso):
+                    pass  # sin 1m en la ventana: cae al supuesto de siempre
+                else:
+                    trades.append(_trade(d, t[i], t[j], None, nivel, nivel, None, None, "NO_ENTRA", 0, 0, 0, 0))
+                    i += 1
+                    continue
+            if r_plan > 0 and cfg.max_desliz_r and (entrada - nivel) * d / r_plan > cfg.max_desliz_r:
+                trades.append(_trade(d, t[i], t[j], None, entrada, nivel, None, None, "NO_ENTRA", 0, 0, 0, 0))
+                i += 1
+                continue
+            if recorte is not None:
+                h[j], lo[j] = recorte
         stop = entrada - d * riesgos[i] if math.isfinite(riesgos[i]) else stops[i]
         riesgo = (entrada - stop) * d
         if riesgo <= 0:
@@ -250,7 +330,10 @@ def simular(
             toca_tp1 = tp1 is not None and not tp1_hecho and favorable * d >= tp1 * d
             momento = t_ms[k] + paso // 2
             if intra is not None and toca_stop and (toca_obj or toca_tp1):
-                t1_hit, final = intra.resolver(t_ms[k], t_ms[k] + paso, d, stop_act, obj, tp1, adverso_primero)
+                desde = desde_ms if k == j else t_ms[k]
+                t1_hit, final = intra.resolver(
+                    desde, t_ms[k] + paso, d, stop_act, obj, tp1, adverso_primero
+                )
                 if final is not None:
                     if t1_hit and toca_tp1:
                         r_parcial, abierta, tp1_hecho = cfg.tp1_cierre * r_de(tp1), 1 - cfg.tp1_cierre, True
@@ -295,7 +378,7 @@ def simular(
         r_bruto = r_parcial + abierta * r_de(salida)
         if tp1_hecho:
             motivo = f"TP1+{motivo}"
-        f_r = d * fund.entre(t_ms[j], momento) * entrada / riesgo
+        f_r = d * fund.entre(abre_ms, momento) * entrada / riesgo
         mae_r = max(0.0, (entrada - peor) * d / riesgo)
         velas = k - j + 1
         trades.append(
