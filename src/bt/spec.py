@@ -66,6 +66,14 @@ class Criterio:
     ajuste_por_pruebas: bool = False
 
 
+REGLA_NUEVA_DESDE = "2026-12-23"  # specs con id desde esta fecha: corte del 1 % y 3 de 4 tramos (#203)
+
+
+def regla_nueva(sid: str) -> bool:
+    """¿Rige la regla de robustez del 2026-12-23? Sólo por la fecha del id; las anteriores no cambian."""
+    return sid[:10] >= REGLA_NUEVA_DESDE
+
+
 @dataclass(frozen=True)
 class Spec:
     id: str
@@ -233,7 +241,7 @@ def desde_dict(d: dict, ruta: Path | None = None) -> Spec:
         n_minimo=int(_exigir(cr, "n_minimo", "criterio_aprobacion.")),
         ic95_excluye_cero=bool(cr.get("ic95_excluye_cero", True)),
         concluyente=bool(cr.get("concluyente", True)),
-        tramos_positivos_minimo=int(cr.get("tramos_positivos_minimo", 0)),
+        tramos_positivos_minimo=int(cr.get("tramos_positivos_minimo", 3 if regla_nueva(sid) else 0)),
         supera_nulo_p95=bool(cr.get("supera_nulo_p95", True)),
         holdout_avg_positivo=bool(ho.get("avgRNeto_positivo", True)),
         holdout_aguanta_costos=bool(ho.get("aguanta_costos", True)),

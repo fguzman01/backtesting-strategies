@@ -47,6 +47,12 @@ Un resultado **no** es concluyente si pasa cualquiera de estas:
 - Los tramos temporales (2 a 4; cuentan los que tienen ≥ 3 trades) no coinciden en signo.
 - La dispersión entre tramos supera el doble del avgR global.
 
+**Specs con id desde 2026-12-23 (regla nueva, #203):** las dos últimas condiciones (signo y dispersión
+entre tramos) dejan de marcar «no concluyente»; en su lugar el criterio pide **al menos 3 de 4 tramos
+positivos** (`tramos_positivos_minimo`, 3 por defecto; con menos de 4 tramos se exigen todos los que haya).
+Muestra corta y brecha entre modelos de llenado siguen igual. Las specs anteriores se evalúan con la regla
+vieja (mismo número, regla 6).
+
 Y aun siendo concluyente, sólo se aprueba si el **intervalo ±2 EE excluye el cero** y se cumple
 el criterio pre-registrado.
 
@@ -58,6 +64,10 @@ sólo el 15% del avgR de desarrollo. Desde ahora, por defecto, el holdout ademá
 - **no depender de pocas operaciones** (sin las 10 mejores, avgR ≥ 0);
 - **conservar al menos 1/3 del avgR de desarrollo** (si se degrada más, era sobreajuste o un
   régimen que ya pasó).
+
+**Desde las specs con id 2026-12-23 (#203):** «sin las 10 mejores» pasa a **sin el 1 % mejor de las
+operaciones del holdout (mínimo 1)**: n=1000 saca 10, n=300 saca 3. Conservar ≥ 1/3 del avgR de desarrollo
+no cambia (Felipe, 2026-12-22).
 
 Las specs pueden aflojar alguno sólo justificándolo en la hipótesis. Las evaluaciones ya hechas no
 se re-evalúan.

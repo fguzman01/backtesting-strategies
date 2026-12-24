@@ -58,13 +58,20 @@ def calcular(trades: list[Trade]) -> dict:
     }
 
 
-def robustez(trades: list[Trade], factor_costos: float = 1.5, sacar_mejores: int = 10) -> dict:
+def cortar_mejores(n: int) -> int:
+    """Regla nueva (specs desde 2026-12-23): se sacan el 1 % mejor de las operaciones, mínimo 1."""
+    return max(1, n // 100)
+
+
+def robustez(trades: list[Trade], factor_costos: float = 1.5, sacar_mejores: int | None = 10) -> dict:
     """Dos pruebas de fragilidad que no deciden, informan (las pidió la auditoría del 2026-11-01).
 
     - costos × `factor_costos`: ¿el resultado sobrevive a una comisión/deslizamiento peor que lo asumido?
     - sin las `sacar_mejores` mejores operaciones: ¿el edge depende de unas pocas colas grandes?
     """
     res = [t for t in trades if t.resuelto]
+    if sacar_mejores is None:
+        sacar_mejores = cortar_mejores(len(res))
     caros = [t.r_bruto - factor_costos * t.fee_r - t.funding_r for t in res]
     netos = sorted((t.r_neto for t in res), reverse=True)
     sin_top = netos[sacar_mejores:]
@@ -95,7 +102,9 @@ def tramos(trades: list[Trade]) -> list[dict]:
     return out
 
 
-def informe(modelos: dict[str, list[Trade]]) -> dict:
+def informe(modelos: dict[str, list[Trade]], regla_tramos: bool = True) -> dict:
+    """`regla_tramos=False` (specs desde 2026-12-23): no marca «signo» ni «dispersión» entre tramos;
+    eso lo cubre el criterio «al menos 3 de 4 tramos positivos» de la spec."""
     cons, opt = modelos["conservador"], modelos["optimista"]
     g = calcular(cons)
     brecha = calcular(opt)["avgRNeto"] - g["avgRNeto"]
@@ -110,7 +119,7 @@ def informe(modelos: dict[str, list[Trade]]) -> dict:
             f"{g['avgRNeto']:.3f}R: el signo depende del orden intra-vela"
         )
     con_signo = [t for t in por_tramo if t["n"] >= MIN_PARA_SIGNO]
-    if len(con_signo) >= 2:
+    if regla_tramos and len(con_signo) >= 2:
         signos = {math.copysign(1, t["avgRNeto"]) for t in con_signo}
         if len(signos) > 1:
             det = " ".join(f"{t['desde']}:{t['avgRNeto']:+.2f}R" for t in con_signo)

@@ -29,7 +29,7 @@ import pandas as pd
 from bt import bitacora, data, metrics, run, strategies
 from bt.engine import Trade
 from bt.nulo import control_nulo
-from bt.spec import DURACION_MEDIANA_MAX_DIAS, FAMILIA_POR_MODULO, Spec, SpecInvalida, cargar, listar
+from bt.spec import DURACION_MEDIANA_MAX_DIAS, FAMILIA_POR_MODULO, Spec, SpecInvalida, cargar, listar, regla_nueva
 from bt.splits import HOLDOUT_DESDE
 
 RESULTADOS = Path("results")
@@ -168,7 +168,7 @@ def _tramo(spec: Spec, cargar_velas: CargarVelas, cargar_funding: CargarFunding,
     opt_por_simbolo = aplicar_cupo(opt_por_simbolo, spec.max_por_direccion)
     todos = [t for ts in por_simbolo.values() for t in ts]
     optimistas = [t for ts in opt_por_simbolo.values() for t in ts]
-    inf = metrics.informe({"conservador": todos, "optimista": optimistas})
+    inf = metrics.informe({"conservador": todos, "optimista": optimistas}, regla_tramos=not regla_nueva(spec.id))
     v_desde, v_hasta = min(ventana), max(ventana)
     nulo = control_nulo(por_simbolo, datos, v_desde, v_hasta + pd.Timedelta(1, "ns"), spec.cfg)
     resueltos = sorted((t for t in todos if t.resuelto), key=lambda t: t.abierto_en)
@@ -184,7 +184,7 @@ def _tramo(spec: Spec, cargar_velas: CargarVelas, cargar_funding: CargarFunding,
         "duracionMedianaDias": median(duraciones) if duraciones else None,
         "porSimbolo": {s: metrics.calcular(ts) | {"porMotivo": None} for s, ts in por_simbolo.items()},
         "calidadDatos": calidad,
-        "robustez": metrics.robustez(todos),
+        "robustez": metrics.robustez(todos, sacar_mejores=None if regla_nueva(spec.id) else 10),
         "maxDrawdownR": peor_caida(todos),
         "maxPorDireccion": spec.max_por_direccion,
         "simbolosSinDatos": sin_datos,
@@ -357,8 +357,12 @@ def _criterios_desarrollo(spec: Spec, d: dict, n_pruebas: int = 1) -> list[dict]
                     "ok": d["concluyente"]})
     if c.tramos_positivos_minimo:
         pos = sum(1 for t in d["porTramo"] if t["avgRNeto"] > 0)
-        out.append({"criterio": f"tramos positivos ≥ {c.tramos_positivos_minimo}",
-                    "valor": f"{pos}/{len(d['porTramo'])}", "ok": pos >= c.tramos_positivos_minimo})
+        # Regla nueva: «3 de 4»; con menos tramos (muestra corta) se exigen todos los que haya.
+        minimo = c.tramos_positivos_minimo
+        if regla_nueva(spec.id):
+            minimo = min(minimo, len(d["porTramo"]))
+        out.append({"criterio": f"tramos positivos ≥ {minimo}",
+                    "valor": f"{pos}/{len(d['porTramo'])}", "ok": pos >= minimo})
     if c.supera_nulo_p95:
         p95 = d["nulo"]["p95"]
         out.append({"criterio": "supera el percentil 95 del control nulo",
