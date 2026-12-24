@@ -1,0 +1,86 @@
+id: 2026-12-24-dislocacion-base-1h
+estado: pre-registrada
+fuente: "Idea #46 de 02-DOCS/ideas.md (en cola, cribado, generador 2026-12-21). Mecanismo propio sobre la base perpetuo–spot (`premiumIndexKlines` 1h, la misma fuente que 2026-12-18-base-transversal-1d y 2026-12-23-alza-sin-apalancamiento-1d, ambas con `universo.datos: [premio]`): evidencia C/D."
+pregunta: "¿Operar la reversión de la brecha perpetuo–spot cuando la base de 1h está en un extremo de su propia historia de 30 días (largo si el percentil es ≤ 2; corto si es ≥ 98) tiene edge neto de comisión en 1h, en el top 20 dinámico?"
+
+hipotesis: >
+  Mecanismo: las liquidaciones forzadas empujan al perpetuo lejos del índice spot por horas; los arbitrajistas
+  cierran la brecha pero necesitan capital y tiempo. Quien liquida paga el descuento (o la prima) y quien provee
+  liquidez en ese momento lo cobra. El evento es la dislocación de la base, no el movimiento del precio.
+
+  Regla, UNA sola configuración fijada antes de correr (la de la idea 46, no sale de datos): en el cierre de
+  cada vela de 1h de cada símbolo vigente del top 20 dinámico, P = `premio_close` de esa vela y pP = fracción
+  de las 720 (30 × 24) observaciones ANTERIORES de P que son <= a la de hoy (la vela actual no entra en su
+  propia referencia; ventana completa). LARGO si pP <= 0.02 (el perpetuo cotiza muy por debajo del spot);
+  CORTO si pP >= 0.98. Entrada en la apertura siguiente, stop 2 ATR(14) de 1h, sin objetivo ni trailing, tope
+  24 velas de 1h (24 h), una posición por símbolo (sin reentrada mientras está abierta), cupo 3 por dirección.
+  Costos 0.1 % por lado (comisión + deslizamiento) y funding: con un stop de ~1.5–2 % en 1h el costo ronda
+  0.1 R. No se prueban otros percentiles, ventanas, stops ni topes, ni el sentido inverso (hacerlo sería
+  snooping).
+
+  Es una ETAPA 1 (cribado, `reglas-de-medicion.md` § Cribado): sólo desarrollo, criterio completo, sin mirar
+  nunca el holdout. Si pasa todo queda NO_CONCLUYENTE por «holdout no mirado» y se pre-registra la etapa 2 con
+  la misma regla y los mismos parámetros. Ventana desde 2020-04; un hueco de `premio_close` en la ventana apaga
+  la señal (no se rellena).
+
+  Riesgos declarados: (1) la familia base_perpetuo_spot lleva 2 pruebas en el repo; la 1.ª (corte transversal
+  diario) dio signo contrario y la 2.ª (alza sin apalancamiento) ≈ 0 (idea 42): ésta usa el nivel instantáneo
+  de 1h, no el promedio diario; (2) los extremos se agrupan en pocas caídas de mercado (n alto pero tramos
+  dependientes): el IC de ±2 EE es optimista, mirar tramos y nulo; (3) el comprador de caídas fue rechazado
+  varias veces (reversión cerrada 6): el mecanismo es la brecha con el spot, no el precio; (4) la URL de
+  `premiumIndexKlines` 1h debe resolver en Actions: si no, la evaluación falla visible y no se lee; (5)
+  evidencia C/D, sin estudio publicado de esta señal; (6) velas de 1h con costo ~0.1 R: puede comerse un edge
+  chico.
+
+ya_probado: >
+  decisiones.md: la base en corte transversal diario (idea 33, `2026-12-18-base-transversal-1d`) y el alza sin
+  apalancamiento (idea 42, `2026-12-23-alza-sin-apalancamiento-1d`) no pasaron el cribado: usan la base diaria.
+  Acá es el extremo instantáneo de 1h contra la propia historia del símbolo. Funding contrarian (idea 7, cerrada)
+  y spot vs perpetuo por volumen (idea 32) usan otras variables. Pruebas de la familia base_perpetuo_spot en este
+  repo: 2 (se cuentan solas); 0 fuera del repo.
+
+horizonte:
+  tipo: scalp
+  duracion_mediana_esperada: "6-24 horas (stop 2 ATR de 1h, tope 24 h)"
+
+familia: base_perpetuo_spot
+medicion: true
+solo_desarrollo: true
+pruebas_previas: 0
+holdout_contaminado: false
+
+estrategia:
+  modulo: dislocacion_base_1h
+  params: {ventana: 720, pct_bajo: 0.02, pct_alto: 0.98, atr_n: 14, stop_atr: 2.0}
+
+universo:
+  mercado: futures
+  dinamico: {top: 20}
+  intervalo: 1h
+  funding: true
+  datos: [premio]
+
+config:
+  fee_pct_por_lado: 0.001   # comisión 0.05% + deslizamiento 0.05%
+  deslizamiento_pct: 0.0
+  timeout_velas: 24
+  objetivo_r: null
+  cerrar_al_final: true
+  max_por_direccion: 3
+
+ventana_desarrollo:
+  desde: "2020-04-01"
+
+criterio_aprobacion:
+  n_minimo: 300
+  ic95_excluye_cero: true
+  ajuste_por_pruebas: true
+  concluyente: true
+  tramos_positivos_minimo: 3
+  supera_nulo_p95: true
+  estabilidad_minima: 0.5
+  holdout:
+    avgRNeto_positivo: true
+    aguanta_costos: true
+    sin_mejores_no_negativo: true
+    fraccion_desarrollo_minima: 0.33
