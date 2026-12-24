@@ -11,7 +11,7 @@ on:
 jobs:
   validar:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -24,7 +24,7 @@ jobs:
         with:
           path: data
           # Los casos sólo usan datos hasta 2026-10-19: no hace falta renovarla salvo que cambien.
-          key: datos-validacion-${{ hashFiles('src/bt/validacion.py') }}-v1
+          key: datos-validacion-${{ hashFiles('src/bt/validacion.py') }}-v2
       - name: Bajar velas y funding (en paralelo)
         run: |
           set -e
@@ -37,6 +37,19 @@ jobs:
           if [ ! -f data/klines/spot-PAXGUSDT-1d.csv ]; then
             python -m bt.data PAXGUSDT 1d 2020-01 --mercado spot & pids+=($!)
           fi
+          for p in "${pids[@]}"; do wait "$p"; done
+      - name: Bajar velas de 1h y 1m para SCALP_1H (#186, 2023-06 en adelante)
+        # Sólo para el caso SCALP_1H: 1h para la señal y 1m para la entrada al cruce, de los 14 tokens.
+        run: |
+          set -e
+          pids=()
+          for s in ADA AVAX BNB BTC DOGE DOT ETH LINK LTC NEAR SOL TRX UNI XRP; do
+            for i in 1h 1m; do
+              if [ ! -f "data/klines/futures-${s}USDT-${i}.csv" ]; then
+                python -m bt.data "${s}USDT" "$i" 2023-06 & pids+=($!)
+              fi
+            done
+          done
           for p in "${pids[@]}"; do wait "$p"; done
       - name: Validar
         run: |

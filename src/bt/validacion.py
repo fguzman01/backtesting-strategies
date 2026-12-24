@@ -24,6 +24,13 @@ TOKENS_14 = "ADA AVAX BNB BTC DOGE DOT ETH LINK LTC NEAR SOL TRX UNI XRP".split(
 # al final del tramo.
 CFG_TENDENCIA = Config(fee_pct_por_lado=0.001, cerrar_al_final=True)
 FIN_HOLDOUT_TENDENCIA = "2026-10-19"
+# SCALP_1H (#186, parte 3 de #179): gestión del bot (TP1 a 1.5 R cerrando todo, timeout de 480 min = 8
+# velas de 1h), entrada al cruce con velas de 1m (2 puertas, tope de deslizamiento 0.6 R) y comisión
+# 0.05 % por lado (la convención del repo). Fijada ANTES de correr (2026-12-24).
+CFG_SCALP_1H = Config(
+    fee_pct_por_lado=0.0005, tp1_r=1.5, tp1_cierre=1.0, timeout_velas=8,
+    entrada_cruce=True, puertas=2, max_desliz_r=0.6,
+)
 
 
 @dataclass(frozen=True)
@@ -46,6 +53,10 @@ class Caso:
     # que usó btc-signal-web; una diferencia mayor que esto es un problema del motor o de los datos.
     tol_n: float = 0.02
     tol_avg: float = 0.02
+    # Velas de 1m (entrada al cruce): intervalo de las velas intrabar, o None si el caso no las usa.
+    intrabar: str | None = None
+    # Desde qué mes se baja (AAAA-MM). Los casos de 1m sólo bajan lo que necesitan (~1 GB por todo).
+    desde_descarga: str = "2020-01"
 
 
 CASOS = [
@@ -61,6 +72,18 @@ CASOS = [
     Caso(
         "TREND_1D oro (PAXG spot) · desarrollo", "tendencia_donchian", ["PAXGUSDT"],
         "1d", "spot", False, 37, 0.022, "DECISIONES.md, rechazada el 2026-10-24",
+    ),
+    # Tolerancias escritas el 2026-12-24 ANTES de la primera corrida y que NO se aflojan después:
+    # n ±5 % (el registro dice «n≈6250», aproximado, y la entrada al cruce con 1m depende de datos de
+    # minuto que pueden diferir en alguna vela, así que no se exige el ±2 % de los casos diarios) y
+    # avgR ±0.03 R (el EE de 6250 trades es ≈0.011, o sea ≈ ±2.7 EE: más ancho que 0.02 pero lejos
+    # de cualquier edge: el caso vale justamente porque da negativo, −0.128).
+    Caso(
+        "SCALP_1H 14 tokens · desarrollo 2023-09-10 → 2025-09-08", "scalp_1h",
+        [f"{s}USDT" for s in TOKENS_14], "1h", "futures", False, 6250, -0.128,
+        "DECISIONES.md de btc-signal-web (backtest fiel del bot, 2 años), idea 44 de ideas.md",
+        cfg=CFG_SCALP_1H, desde="2023-09-10", hasta="2025-09-09", tol_n=0.05, tol_avg=0.03,
+        intrabar="1m", desde_descarga="2023-06",
     ),
 ]
 
@@ -90,6 +113,13 @@ def correr_caso(c: Caso) -> Resultado:
         except FileNotFoundError:
             faltan.append(s)
             continue
+        m1 = None
+        if c.intrabar:
+            try:
+                m1 = data.cargar(s, c.intrabar, c.mercado)
+            except FileNotFoundError:
+                faltan.append(f"{s} ({c.intrabar})")
+                continue
         fund = data.cargar_funding(s) if c.funding else None
         if c.funding and (fund is None or len(fund) == 0):
             faltan.append(f"{s} (funding)")
@@ -97,7 +127,7 @@ def correr_caso(c: Caso) -> Resultado:
         r = run.correr(
             c.estrategia, df, simbolo=s, intervalo=c.intervalo, mercado=c.mercado, desde=c.desde,
             hasta=c.hasta, holdout=c.holdout, cfg=c.cfg, params=c.params, funding=fund,
-            nota=f"validacion: {c.nombre}",
+            intrabar=m1, nota=f"validacion: {c.nombre}",
         )
         bitacora.registrar(r.fila)
         trades += r.trades["conservador"]
@@ -111,8 +141,12 @@ def bajar(casos: list[Caso]) -> None:
         for s in c.simbolos:
             if (s, c.intervalo, c.mercado) not in hechos:
                 print(f"bajando {c.mercado} {s} {c.intervalo}", flush=True)
-                data.descargar(s, c.intervalo, "2020-01", c.mercado)
+                data.descargar(s, c.intervalo, c.desde_descarga, c.mercado)
                 hechos.add((s, c.intervalo, c.mercado))
+            if c.intrabar and (s, c.intrabar, c.mercado) not in hechos:
+                print(f"bajando {c.mercado} {s} {c.intrabar}", flush=True)
+                data.descargar(s, c.intrabar, c.desde_descarga, c.mercado)
+                hechos.add((s, c.intrabar, c.mercado))
             if c.funding and (s, "funding") not in hechos:
                 data.descargar_funding(s, "2020-01")
                 hechos.add((s, "funding"))

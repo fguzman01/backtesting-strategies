@@ -30,7 +30,7 @@ class Resultado:
 def correr(
     estrategia: str, df: pd.DataFrame, *, simbolo: str, intervalo: str, mercado: str = "futures",
     desde=None, hasta=None, holdout: bool = False, cfg: Config | None = None, params: dict | None = None,
-    nota: str | None = None, funding: pd.Series | None = None,
+    nota: str | None = None, funding: pd.Series | None = None, intrabar: pd.DataFrame | None = None,
 ) -> Resultado:
     cfg = cfg or Config()
     params = params or {}
@@ -47,13 +47,14 @@ def correr(
     sen = strategies.cargar(estrategia)(df_v, **params)
     return _simular_senales(
         estrategia, df_v, sen, v, avisos, simbolo=simbolo, intervalo=intervalo, mercado=mercado,
-        cfg=cfg, params=params, nota=nota, funding=funding,
+        cfg=cfg, params=params, nota=nota, funding=funding, intrabar=intrabar,
     )
 
 
 def _simular_senales(
     estrategia: str, df_v: pd.DataFrame, sen: pd.DataFrame, v, avisos: list[str], *, simbolo: str,
     intervalo: str, mercado: str, cfg: Config, params: dict, nota: str | None, funding: pd.Series | None,
+    intrabar: pd.DataFrame | None = None,
 ) -> Resultado:
     """Del DataFrame de señales al resultado: lo comparten `correr` y `correr_corte`."""
     entra_en = pd.Series(df_v.index, index=df_v.index).shift(-1)
@@ -67,7 +68,7 @@ def _simular_senales(
 
     if funding is not None and len(funding):
         funding = funding[funding.index <= v.hasta]  # el cierre forzado ocurre justo en v.hasta
-    modelos = simular_ambos(df_v, sen, cfg, funding)
+    modelos = simular_ambos(df_v, sen, cfg, funding, intrabar)
     inf = metrics.informe(modelos)
     f = bitacora.fila(
         strategy=estrategia, symbol=simbolo, interval=intervalo, mercado=mercado,
