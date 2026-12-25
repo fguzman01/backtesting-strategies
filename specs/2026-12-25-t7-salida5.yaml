@@ -1,0 +1,90 @@
+id: 2026-12-25-t7-salida5
+estado: pre-registrada
+fuente: "Idea 49 de 02-DOCS/ideas.md (Felipe, 2026-12-22, idea 19 de btc-signal-web): salidas alternativas de TREND_4H_T7; variante (b) de 4"
+pregunta: "¿Cambiar la salida de TREND_4H_T7 (canal de salida de 5 velas de 4h (20 h) en vez de 10 (40 h)) mejora el avgR neto por trade frente a T7 tal cual?"
+
+hipotesis: >
+  Mecanismo: la salida por canal de 10 velas de 4h (40 h) puede devolver gran parte de la ganancia
+  antes de cortar (NEAR #70: llegó a +2.0R y salió por el tope en +1.43R). Una salida más corta o un
+  break-even podría conservar esa ganancia sin cortar las ganadoras largas. Variante (b) de
+  cuatro pre-registradas el mismo día, sin barrido: (a) salida 7, (b) salida 5, (c) break-even a +1R,
+  (d) salida 7 + break-even. Esta spec: canal de salida de 5 velas de 4h (20 h) en vez de 10 (40 h). La ENTRADA no cambia (Donchian 20 de 4h a favor
+  de EMA200, stop 2 ATR, tope 42 velas), mismos 14 tokens, comisión 0.1 % por lado y funding que T7.
+  Costo: igual que la base; una salida más corta abre más pronto la siguiente entrada y no cambia la
+  comisión por trade, pero sí puede cortar ganadoras: por eso se mide la diferencia por trade.
+  CRITERIO fijado antes de correr (decide la DIFERENCIA hija − madre, madre = T7 tal cual, mismo
+  período, tokens y costos; la ventana de desarrollo es la de T7): la variante «pasa» sólo si
+  diferencia − 2.5 EE > 0, donde EE = (ancho del IC95 de la diferencia que da el reporte) / 4 y 2.5 es
+  el z de 4 variantes (Bonferroni, alfa 0.05 a dos colas) — las muestras se solapan, así que el IC del
+  reporte es conservador. Además, para (a) y (d) las vecinas de 6 y 8 velas no se dan vuelta
+  (se miden en una spec aparte sólo si (a) o (d) pasa, y cuentan como pruebas de la familia).
+  Si ninguna de las cuatro pasa, T7 queda como está y se anota en decisiones.md. Es una medición
+  (medicion + solo_desarrollo): el holdout de tendencia ya se miró 3 veces y NO se vuelve a mirar, ni
+  de la hija ni de la madre; lo que pase se confirma con la prueba hacia adelante (≥ 6 meses, decisión
+  #202), y lo que apruebe esto es una PROPUESTA para el bot, que Felipe decide aparte. El veredicto
+  de la spec importa menos que la diferencia; no va a approved.json. Se corrige el sesgo de «pruebas
+  de la familia tendencia»: cada una de las cuatro suma al ajuste, y son 4 de las 6 pruebas nuevas
+  del presupuesto de #202. Sin cupo de cartera, igual que la spec base, para que la comparación
+  emparejada por entrada compare los mismos trades.
+
+ya_probado: >
+  decisiones.md: T7 (`2026-11-02-trend4h-tope-7d`) aprobada/observación con desarrollo +0.245
+  [+0.178, +0.312], n=4631. «¿El tope de 7 días le agrega algo a TREND_4H?» (`2026-11-13-trend4h-t7-vs-madre`)
+  midió el TOPE, no la salida por canal ni el break-even. Las salidas de 4h con canal más corto no se
+  midieron; en TREND_1D el canal de 5 rindió la mitad que el de 10 (btc-signal-web, solidez ante
+  parámetros vecinos: 20/5 +0.277 contra 20/10 +0.545), lo que sugiere que acortar RESTA; la
+  hipótesis es que en 4h pasa otra cosa y se mide. Tendencia se reabrió con presupuesto (#202,
+  2026-12-22).
+  Aclaraciones tras la revisión de sesgos: (1) se usa z=2.5 (4 variantes) porque la pregunta es la
+  DIFERENCIA contra una madre fija, no el avgR absoluto; el avgR absoluto de la hija sí lleva el ajuste
+  de la familia completa en el reporte. (2) Sin `estabilidad_minima`: (b) y (c) no tienen control de
+  vecinas. (3) Decide la diferencia; los criterios de la hija sola (nulo, tramos, holdout) son contexto.
+  (4) (d) mezcla dos cambios: si pasa, (a) y (c) dicen cuál lo causa.
+
+horizonte:
+  tipo: swing
+  duracion_mediana_esperada: "1-3 días (la de T7: 3.0 d; una salida más corta no la alarga)"
+
+familia: tendencia
+medicion: true
+solo_desarrollo: true
+pruebas_previas: 4
+holdout_contaminado: true
+
+madre:
+  nombre: "TREND_4H_T7 tal cual (salida 10, tope 42, sin break-even)"
+  modulo: tendencia_donchian
+  params: {entrada: 20, salida: 10, atr_n: 20, ema_n: 200, stop_atr: 2.0}
+  config: {timeout_velas: 42}
+
+estrategia:
+  modulo: tendencia_donchian
+  params: {entrada: 20, salida: 5, atr_n: 20, ema_n: 200, stop_atr: 2.0}
+
+universo:
+  mercado: futures
+  simbolos: [ADAUSDT, AVAXUSDT, BNBUSDT, BTCUSDT, DOGEUSDT, DOTUSDT, ETHUSDT, LINKUSDT, LTCUSDT,
+             NEARUSDT, SOLUSDT, TRXUSDT, UNIUSDT, XRPUSDT]   # los 14 de T7: la pregunta es sobre esa estrategia
+  intervalo: 4h
+  funding: true
+  historia_spot: true       # igual que T7
+
+config:
+  fee_pct_por_lado: 0.001   # 0.05 % + 0.05 % de deslizamiento, igual que T7
+  deslizamiento_pct: 0.0
+  timeout_velas: 42         # 7 días, igual que T7
+  objetivo_r: null
+  cerrar_al_final: true
+
+ventana_desarrollo:
+  desde: "2017-01-01"       # la de T7
+
+criterio_aprobacion:
+  n_minimo: 300
+  ic95_excluye_cero: true
+  ajuste_por_pruebas: true
+  concluyente: true
+  tramos_positivos_minimo: 3
+  supera_nulo_p95: true
+  holdout:
+    avgRNeto_positivo: true
