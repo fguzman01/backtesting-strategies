@@ -38,19 +38,18 @@ jobs:
             python -m bt.data PAXGUSDT 1d 2020-01 --mercado spot & pids+=($!)
           fi
           for p in "${pids[@]}"; do wait "$p"; done
-      - name: Bajar velas de 1h y 1m para SCALP_1H (#186, 2023-06 en adelante)
-        # Sólo para el caso SCALP_1H: 1h para la señal y 1m para la entrada al cruce, de los 14 tokens.
+      - name: Bajar velas de 1h y 1m para SCALP_1H (#186)
+        # Sólo para el caso SCALP_1H: 1h para la señal (desde 2023-06, calentamiento) y 1m para la entrada
+        # al cruce (desde 2023-09, la ventana empieza el 10). El 1m pesa ~1.5 M de filas por token: de a 3
+        # a la vez (14 a la vez agotó la memoria del runner: «shutdown signal», 25-dic).
         run: |
           set -e
-          pids=()
           for s in ADA AVAX BNB BTC DOGE DOT ETH LINK LTC NEAR SOL TRX UNI XRP; do
-            for i in 1h 1m; do
-              if [ ! -f "data/klines/futures-${s}USDT-${i}.csv" ]; then
-                python -m bt.data "${s}USDT" "$i" 2023-06 & pids+=($!)
-              fi
-            done
+            [ -f "data/klines/futures-${s}USDT-1h.csv" ] || python -m bt.data "${s}USDT" 1h 2023-06
           done
-          for p in "${pids[@]}"; do wait "$p"; done
+          for s in ADA AVAX BNB BTC DOGE DOT ETH LINK LTC NEAR SOL TRX UNI XRP; do
+            [ -f "data/klines/futures-${s}USDT-1m.csv" ] || echo "${s}USDT"
+          done | xargs -P 3 -I{} python -m bt.data {} 1m 2023-09
       - name: Validar
         run: |
           set -o pipefail
