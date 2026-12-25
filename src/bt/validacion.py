@@ -26,10 +26,11 @@ CFG_TENDENCIA = Config(fee_pct_por_lado=0.001, cerrar_al_final=True)
 FIN_HOLDOUT_TENDENCIA = "2026-10-19"
 # SCALP_1H (#186, parte 3 de #179): gestión del bot (TP1 a 1.5 R cerrando todo, timeout de 480 min = 8
 # velas de 1h), entrada al cruce con velas de 1m (2 puertas, tope de deslizamiento 0.6 R) y comisión
-# 0.05 % por lado (la convención del repo). Fijada ANTES de correr (2026-12-24).
+# 0.05 % por lado (la convención del repo). Fijada ANTES de correr (2026-12-24). El 2026-12-25 se suma la
+# espera del cruce hasta 9 velas, como el bot (paso 3 de #186); las tolerancias del caso no cambian.
 CFG_SCALP_1H = Config(
     fee_pct_por_lado=0.0005, tp1_r=1.5, tp1_cierre=1.0, timeout_velas=8,
-    entrada_cruce=True, puertas=2, max_desliz_r=0.6,
+    entrada_cruce=True, puertas=2, max_desliz_r=0.6, espera_velas=9,
 )
 
 

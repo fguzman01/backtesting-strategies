@@ -45,8 +45,20 @@ en esa vela, no hay trade (`NO_ENTRA`, no cuenta). `puertas`: 1 = todo espera el
 que nace disparada (su cierre en `t` ya está más allá del nivel) entra al mercado en la apertura de
 `t+1` (puerta 1 del bot) y el resto espera el cruce (puerta 2). `max_desliz_r`: no abre si el llenado
 queda a más de eso del nivel, en R del plan (0.6 en el bot; en R del plan = distancia nivel–stop).
-Simplificaciones respecto del bot: la espera dura una sola vela de la estrategia y no hay
-confirmación de ruptura ni deslizamiento extra medido. Tras entrar sólo cuenta lo que pasa DESPUÉS de
+Simplificaciones respecto del bot: no hay confirmación de ruptura ni deslizamiento extra medido, y la
+señal se evalúa al CIERRE de cada vela de la estrategia (el bot la evalúa cada 2 minutos sobre la vela en
+formación). Por defecto la espera dura una sola vela de la estrategia.
+
+Espera del cruce como el bot (opcional, `Config.espera_velas = N > 0`, #186 paso 3; sólo con
+`entrada_cruce`, `intrabar` y `nivel_entrada`): la señal que espera el cruce vive N velas (9 en el bot,
+`VELAS_HASTA_VENCER`) desde el cierre de la vela que la emitió y entra en la primera vela de 1m que toca
+el nivel, aunque sea varias velas después (modelo de `replayConEspera` de btc-signal-web). Si el mismo
+setup (entrada a menos de 0.5 %, misma dirección) vuelve a salir, se extiende el vencimiento y no se
+crea otra espera; otro nivel reemplaza a la anterior; hay una espera por dirección (largo y corto
+conviven). La posición abierta se valida AL DISPARAR: si el disparo cae con una posición abierta, la
+señal se abandona. Las señales que nacen disparadas con `puertas=2` no esperan. El motor no modela el
+cooldown tras el cierre (ni el de por vela ni el por motivo del bot). Apagado (0) por defecto: nada de
+esto corre y los resultados son idénticos a antes. Tras entrar sólo cuenta lo que pasa DESPUÉS de
 la vela de 1m de entrada (la resolución arranca después de la vela del disparo, como en el bot).
 Con `entrada_cruce=False` (por defecto) nada de esto corre y los resultados son idénticos a antes.
 
@@ -88,6 +100,8 @@ class Config:
     entrada_cruce: bool = False
     puertas: int = 1
     max_desliz_r: float | None = None
+    # Espera del cruce hasta N velas de la estrategia, como el bot (ver el docstring). 0 = una sola vela.
+    espera_velas: int = 0
 
     def como_dict(self) -> dict:
         """Lo que se registra en la bitácora. Los campos de la entrada al cruce sólo aparecen si se
@@ -96,6 +110,8 @@ class Config:
         if not self.entrada_cruce:
             for k in ("entrada_cruce", "puertas", "max_desliz_r"):
                 d.pop(k)
+        if not (self.entrada_cruce and self.espera_velas):
+            d.pop("espera_velas")
         return d
 
 
@@ -173,6 +189,16 @@ class _Intrabar:
                 return m, float(llenado), int(min(fin, self.ts[m] + 60_000))
         return None
 
+    def primer_toque(self, a_ms, b_ms, d, nivel):
+        """Instante (ms) de inicio de la primera vela de 1m en [a, b) que toca `nivel`, o None."""
+        i0, i1 = np.searchsorted(self.ts, [a_ms, b_ms], "left")
+        if i0 == i1:
+            return None
+        toca = (self.h[i0:i1] >= nivel) if d > 0 else (self.lo[i0:i1] <= nivel)
+        if not toca.any():
+            return None
+        return int(self.ts[i0 + int(np.argmax(toca))])
+
     def ventana_vacia(self, a_ms, b_ms):
         i0, i1 = np.searchsorted(self.ts, [a_ms, b_ms], "left")
         return i0 == i1
@@ -209,6 +235,68 @@ class _Intrabar:
         return tp1_tocado, None
 
 
+MISMO_SETUP_PCT = 0.005  # el bot: misma dirección y entrada a menos de 0.5 % = el mismo setup
+
+
+def _con_espera(direc, stops, riesgos, objs, niveles, c, t_ms, paso, intra, cfg):
+    """Espera del cruce como el bot (`replayConEspera` de btc-signal-web, #186 paso 3).
+
+    Devuelve copias de `direc/stops/riesgos/objs/niveles` y `forzado` (bool): las señales que esperan el
+    cruce se reemplazan por una señal «efectiva» ubicada una vela antes de la vela en que el 1m toca el
+    nivel, así el bucle de `simular` entra en esa vela como siempre (con la posición abierta validada
+    allí, al disparar). Las señales que nacen disparadas con `puertas=2` se dejan como están."""
+    n = len(direc)
+    d2, s2, r2, o2, n2 = direc.copy(), stops.copy(), riesgos.copy(), objs.copy(), niveles.copy()
+    forzado = np.zeros(n, dtype=bool)
+    esperan = []
+    for i in range(n - 1):
+        if direc[i] == 0 or not (math.isfinite(riesgos[i]) or math.isfinite(stops[i])):
+            continue
+        if not math.isfinite(niveles[i]):
+            continue
+        if cfg.puertas == 2 and (c[i] - niveles[i]) * direc[i] >= 0:
+            continue  # nace disparada: puerta 1, no espera
+        esperan.append(i)
+    for i in esperan:
+        d2[i] = 0  # la original deja de existir; vuelve (o no) como efectiva en la vela del disparo
+        s2[i] = r2[i] = o2[i] = n2[i] = np.nan
+    ventana = cfg.espera_velas * paso
+    vivas: dict[int, dict] = {}  # dirección -> {nivel, cursor, expira, src}
+    disparos: dict[int, tuple[int, int]] = {}  # índice efectivo -> (ms del toque, índice de origen)
+
+    def resolver(hasta_ms):
+        for d in list(vivas):
+            w = vivas[d]
+            toque = intra.primer_toque(w["cursor"], min(w["expira"], hasta_ms), d, w["nivel"])
+            if toque is not None:
+                j = int(np.searchsorted(t_ms, toque, "right")) - 1
+                ie = j - 1
+                if ie >= w["src"] and (ie not in disparos or toque < disparos[ie][0]):
+                    disparos[ie] = (toque, w["src"])
+                del vivas[d]
+            elif w["expira"] <= hasta_ms:
+                del vivas[d]
+            else:
+                w["cursor"] = hasta_ms
+
+    for i in esperan:
+        cierre_ms = int(t_ms[i]) + paso
+        resolver(cierre_ms)
+        d, nivel = int(direc[i]), float(niveles[i])
+        previa = vivas.get(d)
+        if previa is not None and abs(nivel - previa["nivel"]) / previa["nivel"] < MISMO_SETUP_PCT:
+            previa["expira"] = max(previa["expira"], cierre_ms + ventana)
+            continue
+        vivas[d] = {"nivel": nivel, "cursor": cierre_ms, "expira": cierre_ms + ventana, "src": i}
+    resolver(int(t_ms[-1]) + paso + ventana)
+    for ie, (_, src) in disparos.items():
+        if direc[ie] != 0 and (cfg.puertas == 2 and (c[ie] - niveles[ie]) * direc[ie] >= 0):
+            continue  # en esa vela nace una señal disparada que entra al mercado: manda ella
+        d2[ie], s2[ie], r2[ie], o2[ie], n2[ie] = direc[src], stops[src], riesgos[src], objs[src], niveles[src]
+        forzado[ie] = True
+    return d2, s2, r2, o2, n2, forzado
+
+
 def simular(
     df: pd.DataFrame, sen: pd.DataFrame, cfg: Config, modelo: str = "conservador",
     funding: pd.Series | None = None, intrabar: pd.DataFrame | None = None,
@@ -241,6 +329,13 @@ def simular(
     intra = _Intrabar(intrabar) if intrabar is not None else None
     adverso_primero = modelo == "conservador"
     n = len(df)
+    forzado = np.zeros(n, dtype=bool)
+    if cfg.espera_velas < 0:
+        raise ValueError("espera_velas no puede ser negativa")
+    if cfg.espera_velas and cfg.entrada_cruce and intra is not None:
+        direc, stops, riesgos, objs, niveles, forzado = _con_espera(
+            direc, stops, riesgos, objs, niveles, c, t_ms, paso, intra, cfg
+        )
     trades: list[Trade] = []
 
     i = 0
@@ -257,7 +352,7 @@ def simular(
         if cfg.entrada_cruce and intra is not None and math.isfinite(niveles[i]):
             nivel = niveles[i]
             r_plan = riesgos[i] if math.isfinite(riesgos[i]) else abs(nivel - stops[i])
-            nacio_disparada = (c[i] - nivel) * d >= 0  # sólo datos hasta el cierre de la vela t
+            nacio_disparada = (c[i] - nivel) * d >= 0 and not forzado[i]  # sólo datos hasta el cierre de la vela t
             if cfg.puertas == 2 and nacio_disparada:
                 pass  # puerta 1: al mercado, en la apertura de t+1 (entrada ya calculada)
             else:
