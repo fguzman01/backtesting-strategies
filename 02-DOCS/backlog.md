@@ -10,7 +10,11 @@
 
 ## Espera tu decisión
 
-Nada.
+| # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
+|---|---|---|---|---|---|---|
+| [#217](https://github.com/fguzman01/backtesting-strategies/issues/217) | bt.evaluar: no escribir «pasa el cribado» en specs de medición cuando la diferencia contra la madre es ≤ 0 (+ chequeo en bt.auditoria) | mejora | P1 | medio | propuesta | aprobar o descartar |
+| [#218](https://github.com/fguzman01/backtesting-strategies/issues/218) | Anotar que ninguna salida alternativa mejora a T7 (idea 49) y corregir el texto engañoso de ideas.md | investigacion | P2 | bajo | propuesta | aprobar o descartar |
+| [#219](https://github.com/fguzman01/backtesting-strategies/issues/219) | Specs de evento: usar salida tenencia_fija en la plantilla y en las próximas specs | mejora | P3 | bajo | propuesta | aprobar o descartar |
 
 ## En marcha
 
