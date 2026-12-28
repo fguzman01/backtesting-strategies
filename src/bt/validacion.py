@@ -61,7 +61,17 @@ class Caso:
     intrabar: str | None = None
     # Desde qué mes se baja (AAAA-MM). Los casos de 1m sólo bajan lo que necesitan (~1 GB por todo).
     desde_descarga: str = "2020-01"
+    # Decisión de Felipe de aceptar un caso que NO reproduce, con su nota. El caso se sigue corriendo
+    # y se informa tal cual (❌ con la nota); sólo deja de hacer fallar la salida. Las tolerancias no
+    # se tocan: aceptar no es aflojar el margen.
+    aceptado: str | None = None
 
+
+NOTA_SCALP_1H = (
+    "Felipe, 2026-12-28 (#186): paridad aceptada con nota. Con espera de 9 velas, cooldown y "
+    "confirmación la factory da avgR ≈ el del bot (−0.129 vs −0.128) pero con ~38 % menos "
+    "operaciones (3844 vs ≈6250): el bot evalúa la vela en formación cada 2 min y la factory al cierre."
+)
 
 CASOS = [
     Caso(
@@ -88,6 +98,7 @@ CASOS = [
         "DECISIONES.md de btc-signal-web (backtest fiel del bot, 2 años), idea 44 de ideas.md",
         cfg=CFG_SCALP_1H, desde="2023-09-10", hasta="2025-09-09", tol_n=0.05, tol_avg=0.03,
         intrabar="1m", desde_descarga="2023-06",
+        aceptado=NOTA_SCALP_1H,
     ),
     # Caso intermedio (paso 4 de #186, 2026-12-28): el backtest fiel del bot POR CIERRES de la misma ventana,
     # con confirmación de ruptura y deslizamiento extra, corrido en btc-signal-web (dev) el 2026-12-27:
@@ -100,6 +111,7 @@ CASOS = [
         "btc-signal-web (dev), backtest fiel por cierres con confirmación y deslizamiento extra, 2026-12-27",
         cfg=CFG_SCALP_1H, desde="2023-09-10", hasta="2025-09-09", tol_n=0.05, tol_avg=0.03,
         intrabar="1m", desde_descarga="2023-06",
+        aceptado=NOTA_SCALP_1H,
     ),
 ]
 
@@ -176,10 +188,15 @@ def informe(resultados: list[Resultado]) -> str:
     for r in resultados:
         ic = f"[{r.ic95[0]:+.3f}, {r.ic95[1]:+.3f}]" if r.ic95 else "—"
         estado = "✅" if r.reproduce else ("⚠️ faltan datos: " + ", ".join(r.faltan) if r.faltan else "❌")
+        if not r.reproduce and not r.faltan and r.caso.aceptado:
+            estado += " (aceptado: ver nota abajo)"
         filas.append(
             f"| {r.caso.nombre} | {r.caso.esperado_n} | {r.n} | {r.caso.esperado_avg:+.3f} | "
             f"{r.avg:+.3f} | {ic} | {estado} |"
         )
+    notas = {r.caso.aceptado for r in resultados if r.caso.aceptado and not r.reproduce and not r.faltan}
+    if notas:
+        filas += [""] + [f"Aceptado: {n}" for n in sorted(notas)]
     return "\n".join(filas)
 
 
@@ -193,7 +210,7 @@ def main(argv: list[str] | None = None) -> int:
         bajar(casos)
     resultados = [correr_caso(c) for c in casos]
     print(informe(resultados))
-    return 0 if all(r.reproduce for r in resultados) else 1
+    return 0 if all(r.reproduce or (r.caso.aceptado and not r.faltan) for r in resultados) else 1
 
 
 if __name__ == "__main__":
