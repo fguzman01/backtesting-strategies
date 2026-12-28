@@ -2,7 +2,7 @@ import pandas as pd
 import pytest
 
 from bt.engine import Trade
-from bt.metrics import calcular, cuantos_tramos, informe, intervalo
+from bt.metrics import calcular, clave_semana, cuantos_tramos, ee_agrupado, ee_por_apertura, informe, intervalo
 from bt.splits import HOLDOUT_DESDE, clasificar, resolver_ventana
 
 
@@ -66,3 +66,44 @@ def test_holdout_pedido_a_proposito():
     assert v.tramo == "holdout" and "UNA vez" in v.aviso
     with pytest.raises(ValueError):
         resolver_ventana("2025-10-01", "2026-06-01")
+
+
+def test_ee_agrupado_igual_al_ingenuo_con_un_trade_por_grupo():
+    rs = [1.0, -1.0, 0.5, -0.2, 0.3]
+    ing = (intervalo(rs)[1] - intervalo(rs)[0]) / 4
+    assert ee_agrupado(rs, list("abcde")) == pytest.approx(ing)
+
+
+def test_ee_agrupado_mayor_con_trades_simultaneos():
+    # 5 días, cada uno con 4 operaciones que ganan o pierden juntas: el ingenuo las cuenta como 20 independientes
+    rs, dias = [], []
+    for i, r in enumerate([1.0, -1.0, 1.0, -1.0, 1.0]):
+        rs += [r] * 4
+        dias += [f"2024-01-{i + 1:02d}"] * 4
+    ing = (intervalo(rs)[1] - intervalo(rs)[0]) / 4
+    assert ee_agrupado(rs, dias) > 1.5 * ing
+    assert ee_agrupado(rs, ["x"] * len(rs)) is None  # un solo grupo: no hay con qué estimar
+
+
+def test_clave_semana_iso():
+    assert clave_semana("2024-01-01T00:00:00+00:00") == clave_semana("2024-01-07T12:00:00+00:00")
+    assert clave_semana("2024-01-07") != clave_semana("2024-01-08")
+
+
+def test_ee_por_apertura_decide_el_mayor_y_es_determinista():
+    trades = [tr(r, f"2024-01-{d:02d}T00:00:00+00:00") for d, r in
+              [(1, 1.0), (1, 1.0), (2, -1.0), (2, -1.0), (8, 1.0), (8, 1.0), (9, -1.0), (9, -1.0)]]
+    a, b = ee_por_apertura(trades), ee_por_apertura(trades)
+    assert a == b
+    assert a["eeAgrupado"] == max(a["eeIngenuo"], a["eeDia"], a["eeSemana"])
+    assert a["eeAgrupado"] > a["eeIngenuo"]
+    lo, hi = a["ic95Agrupado"]
+    assert hi - lo == pytest.approx(4 * a["eeAgrupado"])
+    # calcular() lo reporta y NO cambia el ic95 de siempre
+    g = calcular(trades)
+    assert g["eeAgrupado"] == a["eeAgrupado"]
+    assert g["ic95"] == intervalo([t.r_neto for t in trades])
+
+
+def test_ee_por_apertura_sin_muestra():
+    assert ee_por_apertura([tr(1, "2024-01-01")])["eeAgrupado"] is None

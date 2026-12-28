@@ -7,7 +7,9 @@ signo, o la dispersión entre tramos supera el doble del avgR.
 
 from __future__ import annotations
 
+import datetime as dt
 import math
+from collections import defaultdict
 from statistics import median
 
 import numpy as np
@@ -26,6 +28,50 @@ def intervalo(rs: list[float]) -> tuple[float, float] | None:
     var = sum((x - m) ** 2 for x in rs) / (len(rs) - 1)
     ee = math.sqrt(var) / math.sqrt(len(rs))
     return (m - 2 * ee, m + 2 * ee)
+
+
+def ee_agrupado(rs: list[float], claves: list[str]) -> float | None:
+    """Error estándar de la media con las operaciones agrupadas (errores robustos por grupo).
+
+    Las operaciones que abren juntas (las rupturas de 14–20 monedas llegan a la vez) no son independientes:
+    el EE ingenuo es optimista. Acá cada grupo (`claves[i]`, p. ej. el día o la semana de apertura) aporta
+    la suma de sus desvíos; con un solo trade por grupo da exactamente el EE ingenuo. None con menos de
+    2 grupos."""
+    n = len(rs)
+    por_grupo: dict[str, float] = defaultdict(float)
+    m = sum(rs) / n if n else 0.0
+    for x, k in zip(rs, claves, strict=True):
+        por_grupo[k] += x - m
+    g = len(por_grupo)
+    if g < 2:
+        return None
+    return math.sqrt(sum(v * v for v in por_grupo.values()) * g / (g - 1)) / n
+
+
+def clave_dia(abierto_en: str) -> str:
+    return abierto_en[:10]
+
+
+def clave_semana(abierto_en: str) -> str:
+    y, w, _ = dt.date.fromisoformat(abierto_en[:10]).isocalendar()
+    return f"{y}-W{w:02d}"
+
+
+def ee_por_apertura(trades: list[Trade]) -> dict:
+    """EE ingenuo, agrupado por día y por semana de apertura, y el que decide (regla desde las specs
+    nuevas, #201): el mayor de día y semana, nunca menos que el ingenuo."""
+    res = [t for t in trades if t.resuelto]
+    rs = [t.r_neto for t in res]
+    if len(rs) < 2:
+        return {"eeIngenuo": None, "eeDia": None, "eeSemana": None, "eeAgrupado": None, "ic95Agrupado": None}
+    ing = intervalo(rs)
+    ee_ing = (ing[1] - ing[0]) / 4
+    dia = ee_agrupado(rs, [clave_dia(t.abierto_en) for t in res])
+    sem = ee_agrupado(rs, [clave_semana(t.abierto_en) for t in res])
+    ee = max(x for x in (ee_ing, dia, sem) if x is not None)
+    m = sum(rs) / len(rs)
+    return {"eeIngenuo": ee_ing, "eeDia": dia, "eeSemana": sem, "eeAgrupado": ee,
+            "ic95Agrupado": (m - 2 * ee, m + 2 * ee)}
 
 
 def calcular(trades: list[Trade]) -> dict:
@@ -49,6 +95,7 @@ def calcular(trades: list[Trade]) -> dict:
         "avgR": sum(t.r_bruto for t in res) / n,
         "avgRNeto": sum(netos) / n,
         "ic95": intervalo(netos),
+        **ee_por_apertura(res),
         "winRatePct": 100 * sum(1 for x in netos if x > 0) / n,
         "profitFactor": ganancias / perdidas if perdidas > 0 else None,
         "totalRNeto": sum(netos),
