@@ -56,6 +56,18 @@ vieja (mismo número, regla 6).
 Y aun siendo concluyente, sólo se aprueba si el **intervalo ±2 EE excluye el cero** y se cumple
 el criterio pre-registrado.
 
+## Error estándar agrupado por apertura (#201, aprobado por Felipe el 2026-12-22)
+El ±2 EE de `intervalo` supone que cada operación es independiente. En estrategias direccionales sobre
+muchos símbolos las operaciones abren juntas, así que el error real es mayor (×1.5–1.8 medido sobre las
+curvas guardadas de T7; en largo+corto a la vez, ×0.9–1.0). `bt.metrics` entrega ahora, junto al `ic95` de
+siempre (que no cambia), `eeDia`, `eeSemana` (EE de la media con las operaciones agrupadas por fecha de
+apertura), `eeAgrupado` = **el mayor entre el ingenuo, el de día y el de semana**, e `ic95Agrupado`.
+- **Regla para specs nuevas:** el criterio «±2 EE fuera del cero», el ajuste por pruebas, la robustez, el
+  holdout y la prueba hacia adelante se leen con `eeAgrupado`. Las evaluaciones ya hechas no se re-evalúan
+  (regla 6: mismo número). Desde qué id rige y su conexión con `bt.evaluar` es el paso siguiente de #201:
+  hasta entonces los campos se reportan y no deciden.
+- Con una operación por grupo el agrupado es idéntico al ingenuo (test).
+
 ## Criterio de holdout (endurecido el 2026-11-02)
 Pasar el holdout con «avgR > 0» resultó demasiado fácil: `2026-11-02-trend4h-tope-7d` se aprobó con
 +0.036 en holdout, el intervalo en el cero, negativo sin sus 10 mejores operaciones y conservando
