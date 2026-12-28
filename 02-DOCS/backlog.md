@@ -10,9 +10,7 @@
 
 ## Espera tu decisión
 
-| # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
-|---|---|---|---|---|---|---|
-| [#219](https://github.com/fguzman01/backtesting-strategies/issues/219) | Specs de evento: usar salida tenencia_fija en la plantilla y en las próximas specs | mejora | P3 | bajo | diseñada | aprobar el plan |
+Nada.
 
 ## En marcha
 
@@ -27,6 +25,7 @@
 | [#204](https://github.com/fguzman01/backtesting-strategies/issues/204) | Abrir intradía cuando cierre #185: SCALP_1H e idea 44 primero | mejora | P2 | medio | en-curso |
 | [#218](https://github.com/fguzman01/backtesting-strategies/issues/218) | Anotar que ninguna salida alternativa mejora a T7 (idea 49) y corregir el texto engañoso de ideas.md | investigacion | P2 | bajo | en-curso |
 | [#191](https://github.com/fguzman01/backtesting-strategies/issues/191) | bt.auditoria: leer paridad-cupo.md y avisar si el backtest queda fuera del IC del paper o el reporte tiene > 14 días | mejora | P3 | bajo | en-curso |
+| [#219](https://github.com/fguzman01/backtesting-strategies/issues/219) | Specs de evento: usar salida tenencia_fija en la plantilla y en las próximas specs | mejora | P3 | bajo | en-curso |
 
 ## Requiere sesión con Felipe
 
