@@ -45,9 +45,9 @@ en esa vela, no hay trade (`NO_ENTRA`, no cuenta). `puertas`: 1 = todo espera el
 que nace disparada (su cierre en `t` ya está más allá del nivel) entra al mercado en la apertura de
 `t+1` (puerta 1 del bot) y el resto espera el cruce (puerta 2). `max_desliz_r`: no abre si el llenado
 queda a más de eso del nivel, en R del plan (0.6 en el bot; en R del plan = distancia nivel–stop).
-Simplificaciones respecto del bot: no hay confirmación de ruptura ni deslizamiento extra medido, y la
-señal se evalúa al CIERRE de cada vela de la estrategia (el bot la evalúa cada 2 minutos sobre la vela en
-formación). Por defecto la espera dura una sola vela de la estrategia.
+Simplificaciones respecto del bot: sin los parámetros de abajo no hay confirmación de ruptura ni
+deslizamiento extra medido, y la señal se evalúa al CIERRE de cada vela de la estrategia (el bot la
+evalúa cada 2 minutos sobre la vela en formación). Por defecto la espera dura una sola vela de la estrategia.
 
 Espera del cruce como el bot (opcional, `Config.espera_velas = N > 0`, #186 paso 3; sólo con
 `entrada_cruce`, `intrabar` y `nivel_entrada`): la señal que espera el cruce vive N velas (9 en el bot,
@@ -57,10 +57,26 @@ setup (entrada a menos de 0.5 %, misma dirección) vuelve a salir, se extiende e
 crea otra espera; otro nivel reemplaza a la anterior; hay una espera por dirección (largo y corto
 conviven). La posición abierta se valida AL DISPARAR: si el disparo cae con una posición abierta, la
 señal se abandona. Las señales que nacen disparadas con `puertas=2` no esperan. El motor no modela el
-cooldown tras el cierre (ni el de por vela ni el por motivo del bot). Apagado (0) por defecto: nada de
+cooldown tras el cierre salvo con `cooldown_por_motivo`. Apagado (0) por defecto: nada de
 esto corre y los resultados son idénticos a antes. Tras entrar sólo cuenta lo que pasa DESPUÉS de
 la vela de 1m de entrada (la resolución arranca después de la vela del disparo, como en el bot).
 Con `entrada_cruce=False` (por defecto) nada de esto corre y los resultados son idénticos a antes.
+
+Cooldown por motivo (opcional, `Config.cooldown_por_motivo`, #186 paso 4; `COOLDOWN_POR_MOTIVO_MIN` y la
+tolerancia de zona de `replay.ts`): tras cerrar por SL el bot no abre otra en la MISMA dirección con el
+nivel de entrada a ±0.5 % del anterior durante 30 min; tras SL después de TP1, 20 min; tras TIMEOUT, 30
+min. Se valida AL DISPARAR (el instante de entrada, o la apertura de `t+1` si no hay cruce) y la señal
+bloqueada se abandona (no deja trade). Una dirección contraria u otra zona de precio entra igual.
+
+Confirmación de ruptura y deslizamiento extra (opcional, `Config.confirmacion_ruptura_r` y
+`deslizamiento_extra_r`, #186 paso 4; sólo con `entrada_cruce` e `intrabar`; `outcome.ts`): tras el
+cruce del nivel del plan, la operación sólo existe si el precio supera el nivel por `confirmacion_ruptura_r`
+× el riesgo del plan ANTES del stop (en la misma vela de 1m manda el stop con el llenado conservador) y
+antes del timeout (`timeout_velas` desde el cruce); si no, `NO_CONFIRMADA` (no cuenta; el token queda
+ocupado hasta que falla). Se llena en nivel + confirmación + `deslizamiento_extra_r` × el riesgo
+resultante (al peor entre eso y la apertura de la vela de 1m de la confirmación). El stop y el TP1
+quedan en los niveles del PLAN (el objetivo queda más cerca, el stop más lejos), no se recalculan
+desde la entrada real. Las señales que nacen disparadas con `puertas=2` no pasan por esto (puerta 1).
 
 Funding (futuros perpetuos): se le cobra al trade la suma de las tasas con instante en
 (apertura, cierre], con signo según la dirección. El instante del cierre sigue esta convención,
@@ -102,6 +118,11 @@ class Config:
     max_desliz_r: float | None = None
     # Espera del cruce hasta N velas de la estrategia, como el bot (ver el docstring). 0 = una sola vela.
     espera_velas: int = 0
+    # Cooldown por motivo de cierre, confirmación de ruptura y deslizamiento extra, como el bot
+    # (ver el docstring). Apagados por defecto.
+    cooldown_por_motivo: bool = False
+    confirmacion_ruptura_r: float = 0.0
+    deslizamiento_extra_r: float = 0.0
 
     def como_dict(self) -> dict:
         """Lo que se registra en la bitácora. Los campos de la entrada al cruce sólo aparecen si se
@@ -112,6 +133,9 @@ class Config:
                 d.pop(k)
         if not (self.entrada_cruce and self.espera_velas):
             d.pop("espera_velas")
+        for k in ("cooldown_por_motivo", "confirmacion_ruptura_r", "deslizamiento_extra_r"):
+            if not d[k]:
+                d.pop(k)
         return d
 
 
@@ -198,6 +222,22 @@ class _Intrabar:
         if not toca.any():
             return None
         return int(self.ts[i0 + int(np.argmax(toca))])
+
+    def confirmar(self, m, d, nivel_conf, stop, limite_ms, adverso_primero):
+        """Confirmación de ruptura (outcome.ts): desde la vela de 1m siguiente a `m` (la del cruce).
+        Devuelve (índice de la vela que confirma, None) o (None, ms de la vela donde falló).
+        Falla si el stop llega antes (en la misma vela manda el stop con el llenado conservador), o al
+        llegar a `limite_ms`, o si se acaban las velas."""
+        t0, fallo = self.ts[m], self.ts[m]
+        for k in range(m + 1, len(self.ts)):
+            fallo = int(self.ts[k])
+            toca_stop = (self.lo[k] <= stop) if d > 0 else (self.h[k] >= stop)
+            toca_conf = (self.h[k] >= nivel_conf) if d > 0 else (self.lo[k] <= nivel_conf)
+            if toca_conf and not (toca_stop and adverso_primero):
+                return k, None
+            if toca_stop or self.ts[k] - t0 >= limite_ms:
+                break
+        return None, fallo
 
     def ventana_vacia(self, a_ms, b_ms):
         i0, i1 = np.searchsorted(self.ts, [a_ms, b_ms], "left")
@@ -297,6 +337,21 @@ def _con_espera(direc, stops, riesgos, objs, niveles, c, t_ms, paso, intra, cfg)
     return d2, s2, r2, o2, n2, forzado
 
 
+COOLDOWN_POR_MOTIVO_MIN = {"SL": 30, "TP1+SL": 20, "TIMEOUT": 30}  # replay.ts; SL tras TP1 = «SL_AFTER_TP1»
+COOLDOWN_ZONA_PCT = 0.005  # ±0.5 % del nivel de entrada anterior
+
+
+def _cooldown_min(motivo: str) -> int:
+    return COOLDOWN_POR_MOTIVO_MIN.get(motivo, 0)
+
+
+def _en_cooldown(ultimo, ahora_ms, d, nivel) -> bool:
+    """El bot sólo bloquea la MISMA dirección con el nivel a ±0.5 % del cierre anterior."""
+    if ultimo is None or ahora_ms >= ultimo[0] or d != ultimo[1]:
+        return False
+    return ultimo[2] > 0 and nivel > 0 and abs(nivel - ultimo[2]) / ultimo[2] <= COOLDOWN_ZONA_PCT
+
+
 def simular(
     df: pd.DataFrame, sen: pd.DataFrame, cfg: Config, modelo: str = "conservador",
     funding: pd.Series | None = None, intrabar: pd.DataFrame | None = None,
@@ -309,6 +364,8 @@ def simular(
         raise ValueError("tp1_cierre tiene que estar en (0, 1]")
     if cfg.puertas not in (1, 2):
         raise ValueError("puertas tiene que ser 1 o 2")
+    if cfg.confirmacion_ruptura_r < 0 or cfg.deslizamiento_extra_r < 0:
+        raise ValueError("confirmacion_ruptura_r y deslizamiento_extra_r no pueden ser negativos")
 
     o, h, lo, c = (df[k].to_numpy(dtype=float).copy() for k in ("open", "high", "low", "close"))
     t = df.index
@@ -337,6 +394,8 @@ def simular(
             direc, stops, riesgos, objs, niveles, c, t_ms, paso, intra, cfg
         )
     trades: list[Trade] = []
+    ultimo_cierre = None  # (hasta_ms, dirección, nivel del plan, motivo) para el cooldown por motivo
+    conf_r = cfg.confirmacion_ruptura_r if (cfg.entrada_cruce and intra is not None) else 0.0
 
     i = 0
     while i < n - 1:
@@ -349,6 +408,10 @@ def simular(
         recorte = None
         abre_ms = t_ms[j]  # instante de la entrada, para el funding
         desde_ms = t_ms[j]  # desde cuándo cuenta la vela j para el orden stop/objetivo en 1m
+        ref_nivel = niveles[i] if math.isfinite(niveles[i]) else entrada  # el «entry del plan» del cooldown
+        stop_plan = None  # con confirmación el stop queda en el del plan, no se mide desde la entrada real
+        plan_tp = None  # (nivel, riesgo) del plan para el TP1 con confirmación
+        cd_chequeado = False
         if cfg.entrada_cruce and intra is not None and math.isfinite(niveles[i]):
             nivel = niveles[i]
             r_plan = riesgos[i] if math.isfinite(riesgos[i]) else abs(nivel - stops[i])
@@ -359,6 +422,29 @@ def simular(
                 hallado = intra.cruce(t_ms[j], t_ms[j] + paso, d, nivel)
                 if hallado is not None:
                     m, entrada, abre_ms = hallado
+                    cd_chequeado = True
+                    if _en_cooldown(ultimo_cierre, abre_ms - 60_000, d, ref_nivel):
+                        i += 1  # señal abandonada al disparar (cooldown por motivo)
+                        continue
+                    if conf_r > 0:
+                        stop_plan = stops[i] if math.isfinite(stops[i]) else nivel - d * r_plan
+                        conf_nivel = nivel + d * conf_r * r_plan
+                        limite = cfg.timeout_velas * paso if cfg.timeout_velas else float("inf")
+                        mc, fallo_ms = intra.confirmar(m, d, conf_nivel, stop_plan, limite, adverso_primero)
+                        jc = int(np.searchsorted(t_ms, intra.ts[mc], "right")) - 1 if mc is not None else n
+                        if mc is None or jc >= n:
+                            ms_fallo = fallo_ms if mc is None else int(t_ms[-1])
+                            trades.append(_trade(d, t[i], t[j], None, nivel, stop_plan, None, None,
+                                                 "NO_CONFIRMADA", 0, 0, 0, 0))
+                            ultimo_cierre = None  # como la referencia: un motivo fuera de la tabla limpia el cooldown
+                            # El token sigue ocupado hasta que la confirmación falla (como el bot).
+                            i = max(i + 1, int(np.searchsorted(t_ms, ms_fallo, "right")) - 1)
+                            continue
+                        r_c = abs(conf_nivel - stop_plan)
+                        entrada = conf_nivel + d * cfg.deslizamiento_extra_r * r_c
+                        entrada = max(entrada, intra.o[mc]) if d > 0 else min(entrada, intra.o[mc])
+                        m, j, abre_ms = mc, jc, int(intra.ts[mc]) + 60_000
+                        plan_tp = (nivel, r_plan)
                     desde_ms = abre_ms
                     # La vela j sólo cuenta desde después de la vela de 1m de entrada.
                     ext = intra.extremos_desde(m, t_ms[j] + paso)
@@ -367,15 +453,23 @@ def simular(
                     pass  # sin 1m en la ventana: cae al supuesto de siempre
                 else:
                     trades.append(_trade(d, t[i], t[j], None, nivel, nivel, None, None, "NO_ENTRA", 0, 0, 0, 0))
+                    ultimo_cierre = None
                     i += 1
                     continue
             if r_plan > 0 and cfg.max_desliz_r and (entrada - nivel) * d / r_plan > cfg.max_desliz_r:
                 trades.append(_trade(d, t[i], t[j], None, entrada, nivel, None, None, "NO_ENTRA", 0, 0, 0, 0))
+                ultimo_cierre = None
                 i += 1
                 continue
             if recorte is not None:
                 h[j], lo[j] = recorte
-        stop = entrada - d * riesgos[i] if math.isfinite(riesgos[i]) else stops[i]
+        if not cd_chequeado and _en_cooldown(ultimo_cierre, abre_ms, d, ref_nivel):
+            i += 1  # señal abandonada al disparar (cooldown por motivo)
+            continue
+        if stop_plan is not None:
+            stop = stop_plan
+        else:
+            stop = entrada - d * riesgos[i] if math.isfinite(riesgos[i]) else stops[i]
         riesgo = (entrada - stop) * d
         if riesgo <= 0:
             trades.append(_trade(d, t[i], t[j], None, entrada, stop, None, None, "STOP_INVALIDO", 0, 0, 0, 0))
@@ -386,11 +480,13 @@ def simular(
             obj = entrada + d * cfg.objetivo_r * riesgo
         tp1 = None
         if cfg.tp1_r:
-            nivel = entrada + d * cfg.tp1_r * riesgo
+            # Con confirmación el TP1 es el del plan (entry y riesgo del plan), como en outcome.ts.
+            base, r_tp = plan_tp if plan_tp is not None else (entrada, riesgo)
+            nivel_tp1 = base + d * cfg.tp1_r * r_tp
             if cfg.tp1_cierre >= 1:
-                obj = nivel if obj is None else (min(obj, nivel) if d > 0 else max(obj, nivel))
+                obj = nivel_tp1 if obj is None else (min(obj, nivel_tp1) if d > 0 else max(obj, nivel_tp1))
             else:
-                tp1 = nivel
+                tp1 = nivel_tp1
         fee_r = cfg.fee_pct_por_lado * 2 * entrada / riesgo
 
         def r_de(precio: float, entrada=entrada, d=d, riesgo=riesgo) -> float:
@@ -481,6 +577,9 @@ def simular(
         )
         if motivo.endswith("FIN"):
             break
+        if cfg.cooldown_por_motivo:
+            minutos = _cooldown_min(motivo)
+            ultimo_cierre = (momento + minutos * 60_000, d, ref_nivel, motivo) if minutos else None
         # La vela de salida puede generar una señal nueva (se ejecutaría en la siguiente).
         i = k
     return trades

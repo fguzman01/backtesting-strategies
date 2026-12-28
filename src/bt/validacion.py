@@ -28,9 +28,12 @@ FIN_HOLDOUT_TENDENCIA = "2026-10-19"
 # velas de 1h), entrada al cruce con velas de 1m (2 puertas, tope de deslizamiento 0.6 R) y comisión
 # 0.05 % por lado (la convención del repo). Fijada ANTES de correr (2026-12-24). El 2026-12-25 se suma la
 # espera del cruce hasta 9 velas, como el bot (paso 3 de #186); las tolerancias del caso no cambian.
+# El 2026-12-28 (paso 4) se suman cooldown por motivo, confirmación de ruptura (0.25 R, la regla del bot) y
+# deslizamiento extra (0.12 R: lo medido, 0.36-0.40 R, menos la regla; strategies.ts de btc-signal-web).
 CFG_SCALP_1H = Config(
     fee_pct_por_lado=0.0005, tp1_r=1.5, tp1_cierre=1.0, timeout_velas=8,
     entrada_cruce=True, puertas=2, max_desliz_r=0.6, espera_velas=9,
+    cooldown_por_motivo=True, confirmacion_ruptura_r=0.25, deslizamiento_extra_r=0.12,
 )
 
 
@@ -83,6 +86,18 @@ CASOS = [
         "SCALP_1H 14 tokens · desarrollo 2023-09-10 → 2025-09-08", "scalp_1h",
         [f"{s}USDT" for s in TOKENS_14], "1h", "futures", False, 6250, -0.128,
         "DECISIONES.md de btc-signal-web (backtest fiel del bot, 2 años), idea 44 de ideas.md",
+        cfg=CFG_SCALP_1H, desde="2023-09-10", hasta="2025-09-09", tol_n=0.05, tol_avg=0.03,
+        intrabar="1m", desde_descarga="2023-06",
+    ),
+    # Caso intermedio (paso 4 de #186, 2026-12-28): el backtest fiel del bot POR CIERRES de la misma ventana,
+    # con confirmación de ruptura y deslizamiento extra, corrido en btc-signal-web (dev) el 2026-12-27:
+    # n=2595, −0.048 [−0.083, −0.013]. Evalúa al cierre de cada vela, igual que la factory, así que es
+    # comparable sin el efecto de evaluar cada 2 min. Tolerancias escritas ANTES de correr y que no se
+    # aflojan: n ±5 % (datos de 1m) y avgR ±0.03 R (EE ≈ 0.018 con n=2595).
+    Caso(
+        "SCALP_1H 14 tokens · por cierres con confirmación, 2023-09-10 → 2025-09-08", "scalp_1h",
+        [f"{s}USDT" for s in TOKENS_14], "1h", "futures", False, 2595, -0.048,
+        "btc-signal-web (dev), backtest fiel por cierres con confirmación y deslizamiento extra, 2026-12-27",
         cfg=CFG_SCALP_1H, desde="2023-09-10", hasta="2025-09-09", tol_n=0.05, tol_avg=0.03,
         intrabar="1m", desde_descarga="2023-06",
     ),
