@@ -94,3 +94,28 @@ def test_caso_por_cierres_con_confirmacion_tolerancia_fijada_antes_de_correr():
     # el caso de −0.128 no se toca
     a = scalps[0]
     assert (a.esperado_n, a.esperado_avg, a.tol_n, a.tol_avg) == (6250, -0.128, 0.05, 0.03)
+
+
+def test_caso_aceptado_no_hace_fallar_pero_se_informa_tal_cual():
+    """#186: Felipe aceptó la paridad de SCALP_1H con nota (2026-12-28). El caso sigue sin reproducir
+    (las tolerancias no se tocan) y el informe lo muestra con la nota; sólo deja de hacer fallar."""
+    from bt.validacion import informe
+
+    scalps = [c for c in CASOS if c.estrategia == "scalp_1h"]
+    assert scalps and all(c.aceptado for c in scalps)
+    assert all((c.tol_n, c.tol_avg) == (0.05, 0.03) for c in scalps)
+    r = Resultado(scalps[0], 3844, -0.129, (-0.158, -0.100), [])
+    assert not r.reproduce
+    texto = informe([r])
+    assert "❌ (aceptado" in texto and "Aceptado: " in texto
+    # Los casos de tendencia no están aceptados: si dejan de reproducir, fallan.
+    assert not any(c.aceptado for c in CASOS if c.estrategia != "scalp_1h")
+
+
+def test_main_falla_si_un_caso_aceptado_no_tiene_datos(tmp_path, monkeypatch):
+    import bt.validacion as v
+
+    monkeypatch.setattr(v, "correr_caso", lambda c: Resultado(c, 0, 0.0, None, ["BTCUSDT (1m)"]))
+    assert v.main(["--caso", "SCALP_1H"]) == 1
+    monkeypatch.setattr(v, "correr_caso", lambda c: Resultado(c, 3844, -0.129, None, []))
+    assert v.main(["--caso", "SCALP_1H"]) == 0
