@@ -77,3 +77,20 @@ def test_correr_caso_pasa_las_velas_de_1m_al_motor(tmp_path, monkeypatch):
     r = validacion.correr_caso(c)
     assert llamadas == {"1h": 1, "1m": 1} and not r.faltan
     assert recibido["intrabar"] is not None and len(recibido["intrabar"]) == 50
+
+
+def test_caso_por_cierres_con_confirmacion_tolerancia_fijada_antes_de_correr():
+    """#186 paso 4: caso intermedio contra el bot por cierres (btc-signal-web dev, 2026-12-27)."""
+    scalps = [c for c in CASOS if c.estrategia == "scalp_1h"]
+    assert len(scalps) == 2
+    c = scalps[1]
+    assert (c.esperado_n, c.esperado_avg) == (2595, -0.048)
+    assert (c.desde, c.hasta, c.holdout) == ("2023-09-10", "2025-09-09", False)
+    assert (c.tol_n, c.tol_avg) == (0.05, 0.03)  # no se aflojan si no reproduce
+    cfg = c.cfg
+    assert (cfg.cooldown_por_motivo, cfg.confirmacion_ruptura_r, cfg.deslizamiento_extra_r) == (True, 0.25, 0.12)
+    assert Resultado(c, 2595, -0.048, None, []).reproduce
+    assert not Resultado(c, 4045, 0.030, None, []).reproduce  # el backtest sin confirmación no cuenta
+    # el caso de −0.128 no se toca
+    a = scalps[0]
+    assert (a.esperado_n, a.esperado_avg, a.tol_n, a.tol_avg) == (6250, -0.128, 0.05, 0.03)
