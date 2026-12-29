@@ -4,20 +4,20 @@
 
 ## Recomendadas para esta semana
 
-1. **#201** Error estándar agrupado por día o semana en bt.metrics y nueva lectura de T7
-2. **#217** bt.evaluar: no escribir «pasa el cribado» en specs de medición cuando la diferencia contra la madre es ≤ 0 (+ chequeo en bt.auditoria)
-3. **#112** Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision
+1. **#217** bt.evaluar: no escribir «pasa el cribado» en specs de medición cuando la diferencia contra la madre es ≤ 0 (+ chequeo en bt.auditoria)
+2. **#112** Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision
+3. **#126** Confirmar en Actions las métricas de futuros (paso 2 de #112)
 
 ## Espera tu decisión
 
-Nada.
+| # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
+|---|---|---|---|---|---|---|
+| [#217](https://github.com/fguzman01/backtesting-strategies/issues/217) | bt.evaluar: no escribir «pasa el cribado» en specs de medición cuando la diferencia contra la madre es ≤ 0 (+ chequeo en bt.auditoria) | mejora | P1 | medio | en-revision | fusionar o rechazar el PR |
 
 ## En marcha
 
 | # | Tarea | Tipo | Prio | Riesgo | Estado |
 |---|---|---|---|---|---|
-| [#201](https://github.com/fguzman01/backtesting-strategies/issues/201) | Error estándar agrupado por día o semana en bt.metrics y nueva lectura de T7 | mejora | P1 | medio | en-curso |
-| [#217](https://github.com/fguzman01/backtesting-strategies/issues/217) | bt.evaluar: no escribir «pasa el cribado» en specs de medición cuando la diferencia contra la madre es ≤ 0 (+ chequeo en bt.auditoria) | mejora | P1 | medio | en-curso |
 | [#112](https://github.com/fguzman01/backtesting-strategies/issues/112) | Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision | mejora | P2 | medio | en-curso |
 | [#126](https://github.com/fguzman01/backtesting-strategies/issues/126) | Confirmar en Actions las métricas de futuros (paso 2 de #112) | mejora | P2 | bajo | en-curso |
 | [#202](https://github.com/fguzman01/backtesting-strategies/issues/202) | Reabrir la familia tendencia con presupuesto de pruebas y alternancia mejorar/nuevo | mejora | P2 | bajo | en-curso |
@@ -31,6 +31,7 @@ Nada.
 | # | Tarea | Tipo | Prio | Riesgo | Estado |
 |---|---|---|---|---|---|
 | [#161](https://github.com/fguzman01/backtesting-strategies/issues/161) | Medir el costo de ejecución real de T7 (entrada/stop de la demo vs. paper) antes de encender el real | investigacion | P1 | medio | requiere-sesion |
+| [#201](https://github.com/fguzman01/backtesting-strategies/issues/201) | Error estándar agrupado por día o semana en bt.metrics y nueva lectura de T7 | mejora | P1 | medio | requiere-sesion |
 | [#189](https://github.com/fguzman01/backtesting-strategies/issues/189) | El informe del bot debe traer paperOnly/aptaReal para que el chequeo de nivel deje de dar «sin dato» | mejora | P2 | bajo | requiere-sesion |
 
 ## Hechas (últimas 20)
