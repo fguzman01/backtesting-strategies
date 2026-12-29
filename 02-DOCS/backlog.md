@@ -4,15 +4,13 @@
 
 ## Recomendadas para esta semana
 
-1. **#217** bt.evaluar: no escribir «pasa el cribado» en specs de medición cuando la diferencia contra la madre es ≤ 0 (+ chequeo en bt.auditoria)
-2. **#112** Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision
-3. **#126** Confirmar en Actions las métricas de futuros (paso 2 de #112)
+1. **#112** Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision
+2. **#126** Confirmar en Actions las métricas de futuros (paso 2 de #112)
+3. **#202** Reabrir la familia tendencia con presupuesto de pruebas y alternancia mejorar/nuevo
 
 ## Espera tu decisión
 
-| # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
-|---|---|---|---|---|---|---|
-| [#217](https://github.com/fguzman01/backtesting-strategies/issues/217) | bt.evaluar: no escribir «pasa el cribado» en specs de medición cuando la diferencia contra la madre es ≤ 0 (+ chequeo en bt.auditoria) | mejora | P1 | medio | en-revision | fusionar o rechazar el PR |
+Nada.
 
 ## En marcha
 
@@ -36,6 +34,7 @@
 
 ## Hechas (últimas 20)
 
+- [#217](https://github.com/fguzman01/backtesting-strategies/issues/217) bt.evaluar: no escribir «pasa el cribado» en specs de medición cuando la diferencia contra la madre es ≤ 0 (+ chequeo en bt.auditoria) (2026-12-29)
 - [#186](https://github.com/fguzman01/backtesting-strategies/issues/186) SCALP_1H 3/3: caso de paridad en bt.validacion (−0.128, n≈6250) y habilitar la idea 44 (parte de #179) (2026-12-28)
 - [#203](https://github.com/fguzman01/backtesting-strategies/issues/203) Criterios de aprobación para estrategias con ganancias asimétricas (tendencia) (2026-12-24)
 - [#185](https://github.com/fguzman01/backtesting-strategies/issues/185) SCALP_1H 2/3: entrada al cruce con velas de 1m en el motor, detrás de un parámetro (parte de #179) (2026-12-23)
@@ -55,7 +54,6 @@
 - [#135](https://github.com/fguzman01/backtesting-strategies/issues/135) Correr `bt.puente --cupo 3` semanal en Actions (única fila «No» de la paridad con el bot) (2026-12-11)
 - [#142](https://github.com/fguzman01/backtesting-strategies/issues/142) Datos nuevos: volumen de tomadores por vela y base perpetuo–spot (premiumIndexKlines) (2026-12-10)
 - [#145](https://github.com/fguzman01/backtesting-strategies/issues/145) Pasar métricas de futuros y velas de spot a las estrategias (destraba ideas 29, 30 y 32) (2026-12-09)
-- [#134](https://github.com/fguzman01/backtesting-strategies/issues/134) bt.puente: leer `desde` del nivel de la estrategia (hoy el aviso de ventana es código muerto con el informe real) (2026-12-08)
 
 ## Descartadas (últimas 20)
 
