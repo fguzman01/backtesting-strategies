@@ -716,6 +716,19 @@ def anotar_en_decisiones(ev: dict, ruta: Path = DECISIONES) -> None:
     ruta.write_text(texto.rstrip("\n") + "\n" + linea_decisiones(ev) + "\n", encoding="utf-8")
 
 
+Z_CRIBADO_MADRE = 2.5  # 4 variantes de T7 (specs 2026-12-25-t7-*): diferencia − 2.5 EE > 0
+
+
+def supera_a_la_madre(ev: dict, z: float = Z_CRIBADO_MADRE) -> bool:
+    """Cribado contra la madre: diferencia − z·EE > 0 en desarrollo, con EE = ancho del IC95 de la diferencia / 4.
+    Sin madre (o sin comparación) no hay nada que objetar y devuelve True."""
+    c = ((ev.get("comparacionMadre") or {}).get("desarrollo"))
+    if not c:
+        return True
+    lo, hi = c["ic95"]
+    return c["diferencia"] - z * (hi - lo) / 4 > 0
+
+
 def anotar_en_ideas(ev: dict, ruta: Path = IDEAS) -> bool:
     """Cierra en la cola la idea que originó esta spec: a la fila cuyo estado dice «pre-registrada (<id>)»
     le agrega «→ <veredicto>» con el número de desarrollo. Sin esa fila, o si ya está anotada, no hace nada."""
@@ -734,6 +747,8 @@ def anotar_en_ideas(ev: dict, ruta: Path = IDEAS) -> bool:
         veredicto = ev["veredicto"].lower().replace("_", " ")
         if (ev.get("spec") or {}).get("solo_desarrollo"):  # cribado (reglas-de-medicion.md)
             pasa = ev["veredicto"] == "NO_CONCLUYENTE" and all("holdout no mirado" in m for m in ev["motivos"])
+            if pasa and not supera_a_la_madre(ev):
+                pasa = False  # con madre decide la diferencia hija − madre, no el avgR absoluto de la hija
             veredicto = "pasa el cribado: va a pre-registro completo" if pasa else "no pasa el cribado"
         nota = (f" → **{veredicto}**{nivel} ({ev['fecha'][:10]}): desarrollo n={g['n']} "
                 f"{g['avgRNeto']:+.3f} {_fmt_ic(g)}")

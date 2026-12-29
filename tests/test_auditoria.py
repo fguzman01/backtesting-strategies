@@ -428,3 +428,34 @@ def test_pruebas_por_familia_agrupa_modulos_distintos_de_la_misma_familia(repo):
     c = por_nombre(auditoria.auditar(repo))["Pruebas por familia"]
     assert c.estado == AVISO
     assert any(d.startswith("posicionamiento: 5 prueba(s)") and "sin ninguna positiva" in d for d in c.detalle)
+
+
+def test_cribado_madre_avisa_si_dice_pasa_y_no_supera(tmp_path):
+    from bt.auditoria import chequear_cribado_madre
+
+    sid = "2026-12-25-t7-salida7"
+    e = {"id": sid, "spec": {"madre": {"modulo": "m"}},
+         "comparacionMadre": {"desarrollo": {"diferencia": -0.042, "ic95": [-0.132, 0.048]}}}
+    ok = {"id": "2026-12-26-b", "spec": {"madre": {"modulo": "m"}},
+          "comparacionMadre": {"desarrollo": {"diferencia": 0.2, "ic95": [0.1, 0.3]}}}
+    evs = {sid: e, ok["id"]: ok}
+    docs = tmp_path / "02-DOCS"
+    docs.mkdir()
+    pasa = "→ **pasa el cribado: va a pre-registro completo**"
+    (docs / "ideas.md").write_text(f"| 49 | x | {pasa} ({sid}) |\n| 50 | y | {pasa} ({ok['id']}) |\n",
+                                   encoding="utf-8")
+    (docs / "decisiones.md").write_text("", encoding="utf-8")
+    c = chequear_cribado_madre(tmp_path, evs)
+    assert c.estado == AVISO and len(c.detalle) == 1 and sid in c.detalle[0]
+    (docs / "ideas.md").write_text(f"| 49 | x | → **no pasa el cribado** ({sid}) |\n", encoding="utf-8")
+    assert chequear_cribado_madre(tmp_path, evs).estado == OK
+
+
+def test_cribado_madre_control_negativo_con_las_4_variantes_de_t7():
+    raiz = Path(__file__).resolve().parents[1]
+    evs = auditoria._evaluaciones(raiz)
+    ids = ["2026-12-25-t7-salida5", "2026-12-25-t7-salida7", "2026-12-25-t7-be1r", "2026-12-25-t7-salida7-be1r"]
+    from bt.evaluar import supera_a_la_madre
+
+    assert all(i in evs and not supera_a_la_madre(evs[i]) for i in ids)
+    assert auditoria.chequear_cribado_madre(raiz, evs).estado == OK  # el texto vigente ya dice «no pasa»

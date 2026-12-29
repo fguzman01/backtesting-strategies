@@ -375,6 +375,24 @@ def chequear_madre(raiz: Path) -> Chequeo:
                    avisos or ["ninguna variante con el cero dentro del intervalo"])
 
 
+def chequear_cribado_madre(raiz: Path, evs: dict[str, dict]) -> Chequeo:
+    """Una spec con madre se cribó por la diferencia contra la madre (diferencia − 2.5 EE > 0). Si no la supera,
+    ideas.md y decisiones.md no pueden decir «pasa el cribado» sobre ella (#217: las 4 variantes de T7)."""
+    from bt.evaluar import supera_a_la_madre
+
+    textos = {n: (raiz / "02-DOCS" / n).read_text(encoding="utf-8").split("\n") for n in ("ideas.md", "decisiones.md")
+              if (raiz / "02-DOCS" / n).exists()}
+    avisos = []
+    for sid, e in sorted(evs.items()):
+        if not (e.get("spec") or {}).get("madre") or supera_a_la_madre(e):
+            continue
+        for n, lineas in textos.items():
+            if any(sid in x and re.search(r"(?<!no )pasa el cribado", x) for x in lineas):
+                avisos.append(f"{sid}: {n} dice «pasa el cribado» pero no supera a su madre (diferencia − 2.5 EE ≤ 0)")
+    return Chequeo("Cribado contra la madre", "reglas-de-medicion.md (#217)", AVISO if avisos else OK,
+                   avisos or ["ningún texto dice «pasa» para una variante que no supera a su madre"])
+
+
 def chequear_paper(raiz: Path) -> Chequeo:
     """Lo que vuelve del bot: ¿alguna aprobada rinde en paper peor de lo que predijo el backtest?"""
     from bt.puente import alertas_vigentes
@@ -567,6 +585,7 @@ def auditar(raiz: Path = Path(".")) -> list[Chequeo]:
         chequear_pruebas_familia(evs),
         chequear_ficha(raiz),
         chequear_madre(raiz),
+        chequear_cribado_madre(raiz, evs),
         chequear_paper(raiz),
         chequear_nivel_bot(raiz),
         chequear_adelante(raiz),
