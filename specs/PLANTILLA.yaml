@@ -71,7 +71,7 @@ ventana_desarrollo:
 
 criterio_aprobacion:        # todo en desarrollo; si pasa, se mira el holdout UNA vez
   n_minimo: 100             # menos que esto → NO_CONCLUYENTE
-  ic95_excluye_cero: true   # avgR > 0 con ±2 EE fuera del cero (regla nueva, #201: EE agrupado por día/semana de apertura, `eeAgrupado` de bt.metrics, el mayor; ver reglas-de-medicion.md)
+  ic95_excluye_cero: true   # avgR > 0 con ±2 EE fuera del cero (regla nueva, #201: EE agrupado por día/semana de apertura, `eeAgrupado` de bt.metrics, el mayor; decide en specs con id desde 2026-12-30, `bt.spec.EE_AGRUPADO_DESDE`; ver reglas-de-medicion.md)
   ajuste_por_pruebas: true  # además, el margen crece con las variantes de la familia (1 → 1.96 EE, 8 → 2.73)
   concluyente: true         # muestra, modelos de llenado y tramos coherentes (bt.metrics)
   tramos_positivos_minimo: 3  # ≥ 3 de 4 tramos positivos; desde 2026-12-23 reemplaza «mismo signo» y «dispersión < 2×avgR» (reglas-de-medicion.md)

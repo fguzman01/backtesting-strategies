@@ -74,6 +74,15 @@ def regla_nueva(sid: str) -> bool:
     return sid[:10] >= REGLA_NUEVA_DESDE
 
 
+EE_AGRUPADO_DESDE = "2026-12-30"  # specs con id desde esta fecha: el ±2 EE que decide es el agrupado (#201 paso 2)
+
+
+def ee_agrupado_decide(sid: str) -> bool:
+    """¿Decide el EE agrupado por día/semana de apertura? Sólo por la fecha del id; las anteriores se leen
+    con el EE ingenuo de siempre (no se re-evalúan)."""
+    return sid[:10] >= EE_AGRUPADO_DESDE
+
+
 @dataclass(frozen=True)
 class Spec:
     id: str

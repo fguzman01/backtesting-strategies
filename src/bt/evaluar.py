@@ -29,7 +29,16 @@ import pandas as pd
 from bt import bitacora, data, metrics, run, strategies
 from bt.engine import Trade
 from bt.nulo import control_nulo
-from bt.spec import DURACION_MEDIANA_MAX_DIAS, FAMILIA_POR_MODULO, Spec, SpecInvalida, cargar, listar, regla_nueva
+from bt.spec import (
+    DURACION_MEDIANA_MAX_DIAS,
+    FAMILIA_POR_MODULO,
+    Spec,
+    SpecInvalida,
+    cargar,
+    ee_agrupado_decide,
+    listar,
+    regla_nueva,
+)
 from bt.splits import HOLDOUT_DESDE
 
 RESULTADOS = Path("results")
@@ -335,18 +344,21 @@ def z_por_pruebas(n_pruebas: int, alfa: float = 0.05) -> float:
 
 def _criterios_desarrollo(spec: Spec, d: dict, n_pruebas: int = 1) -> list[dict]:
     c, g = spec.criterio, d["global"]
+    agrupado = ee_agrupado_decide(spec.id)
+    campo = "ic95Agrupado" if agrupado else "ic95"  # specs desde EE_AGRUPADO_DESDE deciden con el agrupado
+    etiqueta = " (EE agrupado)" if agrupado else ""
     out = [{"criterio": f"n ≥ {c.n_minimo}", "valor": g["n"], "ok": g["n"] >= c.n_minimo, "clave": "n"}]
     if c.ic95_excluye_cero:
-        ic = g["ic95"]
-        out.append({"criterio": "avgR neto > 0 y ±2 EE fuera del cero",
+        ic = g.get(campo)
+        out.append({"criterio": f"avgR neto > 0 y ±2 EE{etiqueta} fuera del cero",
                     "valor": f"{g['avgRNeto']:+.3f} [{ic[0]:+.3f}, {ic[1]:+.3f}]" if ic else f"{g['avgRNeto']:+.3f}",
                     "ok": bool(ic and ic[0] > 0)})
     if c.ajuste_por_pruebas:
-        ic = g.get("ic95")
+        ic = g.get(campo)
         z = z_por_pruebas(n_pruebas)
         ee = (ic[1] - ic[0]) / 4 if ic else None
         piso = g["avgRNeto"] - z * ee if ee is not None else None
-        out.append({"criterio": f"ajustado por {n_pruebas} prueba(s) de la familia: avgR − {z:.2f} EE > 0",
+        out.append({"criterio": f"ajustado por {n_pruebas} prueba(s) de la familia: avgR − {z:.2f} EE{etiqueta} > 0",
                     "valor": f"{g['avgRNeto']:+.3f} − {z:.2f}×{ee:.3f} = {piso:+.3f}" if piso is not None else "sin EE",
                     "ok": piso is not None and piso > 0})
     else:
@@ -513,6 +525,18 @@ def _fmt_ic(g: dict) -> str:
     return f"[{g['ic95'][0]:+.3f}, {g['ic95'][1]:+.3f}]" if g.get("ic95") else "—"
 
 
+def _fmt_ee(g: dict) -> str:
+    """Los dos EE lado a lado (ingenuo y agrupado por apertura) cuando la evaluación los trae."""
+    if g.get("eeAgrupado") is None:
+        return ""
+    return f" · EE ingenuo {g['eeIngenuo']:.3f} / agrupado {g['eeAgrupado']:.3f} {_fmt_ic_agr(g)}"
+
+
+def _fmt_ic_agr(g: dict) -> str:
+    ic = g["ic95Agrupado"]
+    return f"[{ic[0]:+.3f}, {ic[1]:+.3f}]"
+
+
 def _fmt_dias(x: float | None) -> str:
     return f"{x:.1f} días" if x is not None else "—"
 
@@ -575,7 +599,7 @@ def reporte_md(ev: dict) -> str:
         lineas += [
             "", f"## {nombre}", "",
             f"Ventana {t['ventana'][0][:10]} → {t['ventana'][1][:10]} · n={g['n']} · "
-            f"avgR neto {g['avgRNeto']:+.3f} {_fmt_ic(g)} · bruto {g['avgR']:+.3f} · "
+            f"avgR neto {g['avgRNeto']:+.3f} {_fmt_ic(g)}{_fmt_ee(g)} · bruto {g['avgR']:+.3f} · "
             f"acierto {g['winRatePct']:.0f}% · duración mediana " + _fmt_dias(t["duracionMedianaDias"]),
             "",
             f"Control nulo: media {nulo['media']:+.3f}, p95 {nulo['p95']:+.3f}"

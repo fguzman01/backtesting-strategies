@@ -62,10 +62,12 @@ muchos símbolos las operaciones abren juntas, así que el error real es mayor (
 curvas guardadas de T7; en largo+corto a la vez, ×0.9–1.0). `bt.metrics` entrega ahora, junto al `ic95` de
 siempre (que no cambia), `eeDia`, `eeSemana` (EE de la media con las operaciones agrupadas por fecha de
 apertura), `eeAgrupado` = **el mayor entre el ingenuo, el de día y el de semana**, e `ic95Agrupado`.
-- **Regla para specs nuevas:** el criterio «±2 EE fuera del cero», el ajuste por pruebas, la robustez, el
-  holdout y la prueba hacia adelante se leen con `eeAgrupado`. Las evaluaciones ya hechas no se re-evalúan
-  (regla 6: mismo número). Desde qué id rige y su conexión con `bt.evaluar` es el paso siguiente de #201:
-  hasta entonces los campos se reportan y no deciden.
+- **Regla para specs nuevas:** desde el id `2026-12-30` (`bt.spec.EE_AGRUPADO_DESDE`, paso 2 de #201,
+  decidido por Felipe el 2026-12-29), `bt.evaluar` decide con `eeAgrupado`/`ic95Agrupado`: el criterio
+  «±2 EE fuera del cero» y el ajuste por pruebas de la familia. El reporte muestra los dos EE. Las
+  evaluaciones ya hechas y las specs con id anterior se leen con el EE ingenuo de siempre (regla 6: mismo
+  número, no se re-evalúan). La robustez y el holdout (que deciden por avgR, no por EE) no cambian; la prueba hacia adelante
+  (`bt.adelante`) sigue con el EE ingenuo y queda fuera de este paso.
 - Con una operación por grupo el agrupado es idéntico al ingenuo (test).
 
 ## Criterio de holdout (endurecido el 2026-11-02)
