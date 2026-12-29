@@ -21,7 +21,7 @@ from pathlib import Path
 
 import yaml
 
-from bt.spec import SpecInvalida, cargar, listar
+from bt.spec import SpecInvalida, cargar, ee_agrupado_decide, listar
 
 OK, AVISO, FALLA = "ok", "aviso", "falla"
 ICONO = {OK: "✅", AVISO: "⚠️", FALLA: "❌"}
@@ -264,8 +264,9 @@ def chequear_rechazos_al_borde(evs: dict[str, dict]) -> Chequeo:
         nulo = ((ev.get("desarrollo") or {}).get("nulo") or {}).get("p95")
         criterio = fallidos[0]["criterio"]
         margen = None
-        if "fuera del cero" in criterio and g.get("ic95"):
-            margen = -g["ic95"][0]
+        ic = g.get("ic95Agrupado") if ee_agrupado_decide(sid) else g.get("ic95")  # el que decidió el criterio
+        if "fuera del cero" in criterio and ic:
+            margen = -ic[0]
         elif "nulo" in criterio and nulo is not None:
             margen = nulo - g.get("avgRNeto", 0)
         if margen is not None and margen <= MARGEN_AL_BORDE_R:
