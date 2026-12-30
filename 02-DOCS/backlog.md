@@ -6,13 +6,11 @@
 
 1. **#112** Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision
 2. **#126** Confirmar en Actions las métricas de futuros (paso 2 de #112)
-3. **#202** Reabrir la familia tendencia con presupuesto de pruebas y alternancia mejorar/nuevo
+3. **#204** Abrir intradía cuando cierre #185: SCALP_1H e idea 44 primero
 
 ## Espera tu decisión
 
-| # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
-|---|---|---|---|---|---|---|
-| [#202](https://github.com/fguzman01/backtesting-strategies/issues/202) | Reabrir la familia tendencia con presupuesto de pruebas y alternancia mejorar/nuevo | mejora | P2 | bajo | en-revision | fusionar o rechazar el PR |
+Nada.
 
 ## En marcha
 
@@ -34,6 +32,7 @@
 
 ## Hechas (últimas 20)
 
+- [#202](https://github.com/fguzman01/backtesting-strategies/issues/202) Reabrir la familia tendencia con presupuesto de pruebas y alternancia mejorar/nuevo (2026-12-30)
 - [#201](https://github.com/fguzman01/backtesting-strategies/issues/201) Error estándar agrupado por día o semana en bt.metrics y nueva lectura de T7 (2026-12-29)
 - [#217](https://github.com/fguzman01/backtesting-strategies/issues/217) bt.evaluar: no escribir «pasa el cribado» en specs de medición cuando la diferencia contra la madre es ≤ 0 (+ chequeo en bt.auditoria) (2026-12-29)
 - [#186](https://github.com/fguzman01/backtesting-strategies/issues/186) SCALP_1H 3/3: caso de paridad en bt.validacion (−0.128, n≈6250) y habilitar la idea 44 (parte de #179) (2026-12-28)
@@ -53,7 +52,6 @@
 - [#117](https://github.com/fguzman01/backtesting-strategies/issues/117) Aclarar `paper.desde` en el informe del bot (btc-signal-web) para la revisión de T7 (2026-12-13)
 - [#136](https://github.com/fguzman01/backtesting-strategies/issues/136) Destrabar la idea 18: actualizar su fila en ideas.md ahora que #129 y listados.json existen (2026-12-13)
 - [#135](https://github.com/fguzman01/backtesting-strategies/issues/135) Correr `bt.puente --cupo 3` semanal en Actions (única fila «No» de la paridad con el bot) (2026-12-11)
-- [#142](https://github.com/fguzman01/backtesting-strategies/issues/142) Datos nuevos: volumen de tomadores por vela y base perpetuo–spot (premiumIndexKlines) (2026-12-10)
 
 ## Descartadas (últimas 20)
 
