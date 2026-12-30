@@ -35,7 +35,7 @@ mayor parte de la corrida, sea cual sea la fuente que toque. Para la idea 18 (li
 evidencia **A o B** (estudio de eventos con costos o efecto en varias fuentes), pasala vos a `en cola` y
 completá su fuente: Felipe ya la aprobó con esa condición. Para la 17 la evidencia de partida ya es A:
 sumá réplicas y el horizonte que mejor documenten (1, 2 o 3 días), sin elegirlo mirando datos.
-No propongas variantes de tendencia.
+Tendencia (desde 2026-12-22, #202): sólo variantes que **mejoren o extiendan** lo que funciona (TREND_4H_T7: otras temporalidades dentro del alcance, universo, filtro de régimen, salidas) y **sólo mientras quede presupuesto** en su fila del mapa de familias (cuentan las ideas ya en cola); sin presupuesto, no propongas variantes de tendencia.
 **Mapa de familias** (`catalogo.md`, desde 2026-12-07): repartí entre las familias `abierta`, como mucho 2 ideas
 por familia por corrida, y actualizá su columna «Ideas en cola». Si quedan menos de 3 familias abiertas, proponé en
 el PR cuál abrir (con qué datos). El **generador** (lunes y jueves) también llena la cola desde los datos: no repitas

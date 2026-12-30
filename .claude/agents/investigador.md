@@ -61,6 +61,8 @@ Un solo signo: probar los dos y quedarse con el que da es snooping. Si el mecani
 Las ideas `en cola` vienen de Felipe, del auditor o del **explorador** semanal (con su evidencia en
 `02-DOCS/catalogo.md`: leé la fila de la estrategia antes de escribir la hipótesis).
 
+**Alternancia mejorar / nuevo (Felipe, 2026-12-22, #202):** si la última idea que tomaste fue de una familia con presupuesto (hoy `tendencia`, ver su fila en `catalogo.md`), la siguiente es una idea de **otra** familia; y al revés, la mitad de las corridas puede mejorar o extender lo que funciona. Cada spec de tendencia descuenta una prueba del presupuesto: anotalo en la idea y en la fila del mapa («usadas N»). Sin presupuesto, la familia no se toma. Lo que pase desarrollo se confirma con la prueba hacia adelante (≥ 6 meses), no con el holdout de tendencia.
+
 **Si no hay ninguna → modo propuesta** (respaldo: lo normal es que el explorador mantenga la cola):
 - Buscá en la web (papers, blogs serios, repos) UNA idea que entre en el alcance (señal 5m–1d,
   trades de horas a pocos días, activos operables en Binance) y que NO esté en `decisiones.md`.
@@ -70,7 +72,7 @@ Las ideas `en cola` vienen de Felipe, del auditor o del **explorador** semanal (
 - PR con título `[rutina] Propuesta: <idea>` que sólo toca `02-DOCS/ideas.md`. Terminá.
 - **Listón mínimo (Felipe, 2026-11-12):** proponé sólo si la idea tiene evidencia **A o B** (un estudio
   fuera de muestra, idealmente en cripto y con costos) y no es una variante de una familia que ya
-  suma 10 pruebas o más (hoy `tendencia`: el ajuste por pruebas la vuelve casi inalcanzable). Si lo
+  suma 10 pruebas o más (`tendencia` es la excepción mientras quede presupuesto, ver «Alternancia»). Si lo
   mejor que encontraste es C/D o contradice lo medido, **no abras PR**: terminá con una línea que lo
   diga. Un día sin propuesta es un resultado válido; el explorador llena la cola miércoles y sábado.
   **Excepción (2026-11-17):** una idea **C** con mecanismo claro, dentro del alcance y de familia abierta
