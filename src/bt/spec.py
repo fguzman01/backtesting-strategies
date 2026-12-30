@@ -39,6 +39,11 @@ FAMILIA_POR_MODULO = {
 # tenencia fija, no una estrategia con salida propia), así que el aviso de «timeout alto» no aplica.
 SALIDAS = frozenset({"tenencia_fija"})
 
+# Modo `intrabar` (#204): velas de 1m para resolver el orden stop/objetivo y la entrada al cruce en señales
+# de 5m a 30m, donde el motor por velas no sirve (decisiones.md, 2026-10-13). Sólo se acepta `1m`.
+INTRABAR = frozenset({"1m"})
+INTERVALOS_INTRABAR = frozenset({"5m", "15m", "30m"})
+
 
 class SpecInvalida(ValueError):
     pass
@@ -114,6 +119,8 @@ class Spec:
     miembros: dict | None = field(default=None, repr=False)  # {símbolo: meses AAAA-MM}, lo resuelve evaluar
     max_por_direccion: int | None = None  # cupo de cartera como en el bot (posiciones abiertas por dirección)
     datos: tuple[str, ...] = ()  # datos auxiliares que la estrategia recibe como columnas extra (DATOS_AUXILIARES)
+    intrabar: str | None = None  # `1m`: el motor resuelve stop/objetivo y la entrada al cruce con velas de 1m (#204)
+    comision_en_r: dict | None = None  # {esperada, por_que_supera}: obligatoria con `intrabar` (#204)
 
     @property
     def tolerante(self) -> bool:
@@ -209,6 +216,35 @@ def desde_dict(d: dict, ruta: Path | None = None) -> Spec:
         raise SpecInvalida("universo.datos `premio` (base perpetuo–spot) sólo existe en futuros")
     if "spot" in datos_aux and mercado != "futures":
         raise SpecInvalida("universo.datos `spot` agrega las velas spot al perpetuo: sólo con mercado futures")
+    intrabar = uni.get("intrabar")
+    if intrabar is not None and intrabar not in INTRABAR:
+        raise SpecInvalida(f"universo.intrabar `{intrabar}` inválido; usar {sorted(INTRABAR)} (o no ponerlo)")
+    if intrabar is not None and intervalo not in INTERVALOS_INTRABAR:
+        raise SpecInvalida(
+            f"universo.intrabar sólo vale con señal de {sorted(INTERVALOS_INTRABAR)}; con `{intervalo}` "
+            "el motor por velas alcanza"
+        )
+    if intrabar is not None and mercado != "futures":
+        raise SpecInvalida("universo.intrabar sólo está pensado para futuros (el bot opera perpetuos)")
+    if intrabar is not None and not (d.get("ventana_desarrollo") or {}).get("desde"):
+        raise SpecInvalida("con universo.intrabar hace falta `ventana_desarrollo.desde` (acota la descarga de 1m)")
+    comision = d.get("comision_en_r")
+    if intrabar is not None:
+        # Un scalp paga 0.2 % ida y vuelta contra un stop chico: la spec dice cuánto es en R y por qué el
+        # edge bruto lo supera, ANTES de correr (alcance.md, #204).
+        esperada = comision.get("esperada") if isinstance(comision, dict) else None
+        motivo = comision.get("por_que_supera") if isinstance(comision, dict) else None
+        if not isinstance(esperada, (int, float)) or isinstance(esperada, bool) or not 0 < esperada <= 1:
+            raise SpecInvalida(
+                "con universo.intrabar hace falta `comision_en_r.esperada` (R de comisión ida y vuelta frente "
+                "al stop, número entre 0 y 1)"
+            )
+        if not isinstance(motivo, str) or not motivo.strip():
+            raise SpecInvalida("con universo.intrabar hace falta `comision_en_r.por_que_supera` (por qué el edge "
+                               "bruto supera esa comisión)")
+        comision = {"esperada": float(esperada), "por_que_supera": motivo.strip()}
+    elif comision is not None:
+        raise SpecInvalida("`comision_en_r` sólo se usa junto con universo.intrabar")
     historia_spot = bool(uni.get("historia_spot", False))
     if historia_spot and mercado != "futures":
         raise SpecInvalida("historia_spot completa con spot la historia de los FUTUROS; con mercado spot no aplica")
@@ -289,7 +325,7 @@ def desde_dict(d: dict, ruta: Path | None = None) -> Spec:
                 familia=familia, holdout_contaminado=bool(d.get("holdout_contaminado", False)),
                 madre=madre, max_por_direccion=cupo, pruebas_previas=previas, dinamico_top=top,
                 listados_ventana=ventana_lis, medicion=bool(d.get("medicion", False)), solo_desarrollo=solo_desarrollo,
-                datos=tuple(datos_aux))
+                datos=tuple(datos_aux), intrabar=intrabar, comision_en_r=comision)
 
 
 def cargar(ruta: Path | str) -> Spec:

@@ -31,6 +31,7 @@ de cada agente. «Pruebas» cuenta las evaluaciones de la factory más las exter
 | Funding (a favor y en contra) | cerrada | funding | 2 (btc) + carry fuera de alcance | — | |
 | Pares / stat-arb | cerrada | velas | 1 (btc) | — | |
 | Ruptura tras compresión | cerrada | velas | 1 + 12 en btc (breakout) | — | |
+| Intradía (señal 5m–30m con entrada al cruce y velas de 1m; `intrabar` no admite 1h todavía) | **abierta** (Felipe, 2026-12-22, #204) | velas de la señal + 1m (`universo.intrabar: 1m`, `--bajar`) | 0 en la factory (SCALP_1H de btc-signal-web: −0.128, n≈6250, paridad #186) | 1 (idea 44) | SCALP_1H sólo cortos en régimen bajista (es de 1h: `bt.spec` la rechaza con `intrabar` hasta ampliar el alcance a 1h, decisión pendiente), SWING_1H y los scalps de 15m/30m con el modelo fiel. Cada spec declara `comision_en_r` (0.2 % ida y vuelta contra su stop) y por qué su edge bruto la supera. Falta que la spec pase `entrada_cruce`/`puertas` al motor (hoy `bt.spec` sólo lee `intrabar`) |
 | Eventos de derivados y macro (Deribit, FOMC) | sin datos | — | 0 | — | evidencia C/D |
 
 ## Familias prioritarias (Felipe, 2026-11-15)

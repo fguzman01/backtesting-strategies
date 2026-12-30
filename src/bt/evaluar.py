@@ -52,6 +52,10 @@ NO_CONCLUYENTE = "NO_CONCLUYENTE"
 OBSERVACION = "OBSERVACION"
 NIVEL = {APROBADAS: "aprobada", OBSERVACION: "observacion"}
 
+class SinIntrabar(RuntimeError):
+    """La spec pide velas de 1m que no están en caché: no se saltea ni con universo tolerante (#204)."""
+
+
 CargarVelas = Callable[[str, str, str], pd.DataFrame]
 CargarFunding = Callable[[str], pd.Series]
 
@@ -119,6 +123,21 @@ def _tramo(spec: Spec, cargar_velas: CargarVelas, cargar_funding: CargarFunding,
             df = cargar_velas(s, spec.intervalo, spec.mercado)
         return data.agregar_datos(df, s, spec.intervalo, spec.datos)
 
+    def _m1(s: str) -> pd.DataFrame | None:
+        """Velas de 1m si la spec pide `intrabar`; si no están, lo dice claro y no corre (#204)."""
+        if not spec.intrabar:
+            return None
+        try:
+            return cargar_velas(s, spec.intrabar, spec.mercado)
+        except FileNotFoundError as e:
+            raise SinIntrabar(
+                f"{s}: la spec pide intrabar {spec.intrabar} y no hay velas de {spec.intrabar} en caché "
+                f"({e}). Bajalas con: python -m bt.evaluar specs/{spec.id}.yaml --bajar"
+            ) from e
+
+    if spec.intrabar and strategies.es_corte(spec.modulo):
+        raise ValueError("universo.intrabar no está disponible para estrategias de corte transversal")
+
     # Corte transversal: el ranking necesita las velas de todos los símbolos a la vez; el resto del
     # tramo (cupo, métricas, nulo) es igual. Sin el flag `CORTE_TRANSVERSAL`, nada de esto corre.
     previos: dict[str, tuple[pd.DataFrame, pd.Series | None, run.Resultado]] = {}
@@ -159,6 +178,7 @@ def _tramo(spec: Spec, cargar_velas: CargarVelas, cargar_funding: CargarFunding,
                 r = run.correr(
                     spec.modulo, df, simbolo=s, intervalo=spec.intervalo, mercado=spec.mercado, desde=desde,
                     hasta=hasta, holdout=holdout, cfg=spec.cfg, params=spec.params, funding=fund, nota=nota,
+                    intrabar=_m1(s),
                 )
         except (ValueError, FileNotFoundError) as e:
             # Con universo dinámico, un retirado puede no tener velas en este tramo: no es un error.
@@ -826,6 +846,9 @@ def bajar(spec: Spec) -> None:
 
     spec = resolver_universo(spec)
     tareas = [lambda s=s: data.descargar(s, spec.intervalo, "2020-01", spec.mercado) for s in spec.simbolos]
+    if spec.intrabar:  # sólo las specs que lo piden: 1m pesa en disco y en Actions
+        desde_1m = spec.desde[:7]  # bt.spec exige `desde` con intrabar
+        tareas += [lambda s=s: data.descargar(s, spec.intrabar, desde_1m, spec.mercado) for s in spec.simbolos]
     if spec.funding:
         tareas += [lambda s=s: data.descargar_funding(s, "2020-01") for s in spec.simbolos]
     if spec.historia_spot or "spot" in spec.datos:
