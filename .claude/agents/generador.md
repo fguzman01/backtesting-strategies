@@ -19,7 +19,7 @@ como prueba de su familia y sólo llega al holdout si pasa.
 3. **Nunca una variante de algo medido**: buscá en `02-DOCS/decisiones.md` e `ideas.md`. Un parámetro distinto de una
    rechazada no es una idea nueva. Una regla distinta sobre los mismos datos sí puede serlo, si el mecanismo es otro.
 4. **Repartí entre familias abiertas** del «Mapa de familias» de `02-DOCS/catalogo.md`: **como mucho 2 ideas por
-   familia por corrida** y al menos 2 familias distintas. Nada en familias `cerrada`, `pausada` o `saturada`.
+   familia por corrida** y al menos 2 familias distintas. Nada en familias `cerrada`, `pausada` o `saturada`. **Tendencia** está `abierta con presupuesto` (#202, 2026-12-22): se puede proponer mientras el mapa diga que quedan pruebas del presupuesto (cuentan las ideas ya en cola); agotado, vuelve a excluirse.
 5. **Cada idea fija UNA configuración** (señal, umbral, horizonte, salida, universo) antes de ver datos, y la justifica
    con el mecanismo o con una convención (percentil 90/10, ventana de 30 días, 2 ATR). Prohibido elegir números
    «que suelen funcionar».

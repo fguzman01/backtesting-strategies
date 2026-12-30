@@ -24,7 +24,7 @@ de cada agente. «Pruebas» cuenta las evaluaciones de la factory más las exter
 | Continuación por volumen | abierta | velas (volumen total) | 1 (idea 13: −0.046) | 1 (idea 32) | sólo con mecanismo nuevo; se amplía con #142 (volumen de tomadores por vela) |
 | Base perpetuo–spot | **abierta** | `premiumIndexKlines` (`universo.datos: [premio]`, #142) | 0 | 2 (ideas 42, 46) | datos en `bt.data` desde 2026-12-10; URL por confirmar en Actions (`metricas-confirmar.yml`) antes de la primera spec |
 | Flujo de tomadores por vela | **abierta** | columnas `taker_buy_base`, `quote_volume`, `trades` de las velas (#142) | 1 (idea 39: +0.017, no pasa) | 2 (ideas 34, 48) | datos en `bt.data` desde 2026-12-10; columnas por confirmar en Actions; hay que volver a bajar las velas |
-| Tendencia | saturada | velas | 15 (5 acá) | 0 | sólo T7 en paper; no más variantes |
+| Tendencia | **abierta con presupuesto** (Felipe, 2026-12-22, #202) | velas | 19 (9 acá; las 4 últimas, idea 49, no pasaron) | 2 (ideas 50, 51) | **Presupuesto: 6 pruebas nuevas, usadas 4 (idea 49), quedan 2.** Cada una suma al ajuste por pruebas de la familia (hoy 19 → z más alto que el 2.94 de 15). Alternancia con idea nueva: tras una de tendencia, la siguiente corrida del investigador toma otra familia. Se confirma con la prueba hacia adelante (≥ 6 meses posteriores a su evaluación), no con el holdout de tendencia (ya visto 3 veces). Al agotarse el presupuesto vuelve a `saturada` hasta nueva decisión de Felipe |
 | Corte transversal diario | pausada (rotación) | velas, top 20 | 5 sin pasar | 0 | ideas 24, 25, 28 en pausa |
 | Reversión a la media | cerrada | velas | 6 (5 en btc) | — | |
 | Estacionalidad / sesiones | cerrada | velas | 4 | — | |
