@@ -10,7 +10,9 @@
 
 ## Espera tu decisión
 
-Nada.
+| # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
+|---|---|---|---|---|---|---|
+| [#230](https://github.com/fguzman01/backtesting-strategies/issues/230) | Intradía 2/2: pasar entrada_cruce/puertas a la spec y admitir intrabar en 1h (paso 2 de #204) | mejora | P2 | medio | propuesta | aprobar o descartar |
 
 ## En marcha
 
