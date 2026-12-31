@@ -10,9 +10,7 @@
 
 ## Espera tu decisión
 
-| # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
-|---|---|---|---|---|---|---|
-| [#230](https://github.com/fguzman01/backtesting-strategies/issues/230) | Intradía 2/2: pasar entrada_cruce/puertas a la spec y admitir intrabar en 1h (paso 2 de #204) | mejora | P2 | medio | en-revision | fusionar o rechazar el PR |
+Nada.
 
 ## En marcha
 
@@ -34,6 +32,7 @@
 
 ## Hechas (últimas 20)
 
+- [#230](https://github.com/fguzman01/backtesting-strategies/issues/230) Intradía 2/2: pasar entrada_cruce/puertas a la spec y admitir intrabar en 1h (paso 2 de #204) (2026-12-31)
 - [#202](https://github.com/fguzman01/backtesting-strategies/issues/202) Reabrir la familia tendencia con presupuesto de pruebas y alternancia mejorar/nuevo (2026-12-30)
 - [#201](https://github.com/fguzman01/backtesting-strategies/issues/201) Error estándar agrupado por día o semana en bt.metrics y nueva lectura de T7 (2026-12-29)
 - [#217](https://github.com/fguzman01/backtesting-strategies/issues/217) bt.evaluar: no escribir «pasa el cribado» en specs de medición cuando la diferencia contra la madre es ≤ 0 (+ chequeo en bt.auditoria) (2026-12-29)
@@ -53,7 +52,6 @@
 - [#137](https://github.com/fguzman01/backtesting-strategies/issues/137) Cola de ideas vacía por 4 corridas del explorador: decidir una familia nueva o reabrir una en pausa (2026-12-13)
 - [#117](https://github.com/fguzman01/backtesting-strategies/issues/117) Aclarar `paper.desde` en el informe del bot (btc-signal-web) para la revisión de T7 (2026-12-13)
 - [#136](https://github.com/fguzman01/backtesting-strategies/issues/136) Destrabar la idea 18: actualizar su fila en ideas.md ahora que #129 y listados.json existen (2026-12-13)
-- [#135](https://github.com/fguzman01/backtesting-strategies/issues/135) Correr `bt.puente --cupo 3` semanal en Actions (única fila «No» de la paridad con el bot) (2026-12-11)
 
 ## Descartadas (últimas 20)
 
