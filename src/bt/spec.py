@@ -7,7 +7,7 @@ entre 5m y 1d y un timeout de como mucho 28 días (ampliado el 2026-11-17).
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import pandas as pd
@@ -40,9 +40,14 @@ FAMILIA_POR_MODULO = {
 SALIDAS = frozenset({"tenencia_fija"})
 
 # Modo `intrabar` (#204): velas de 1m para resolver el orden stop/objetivo y la entrada al cruce en señales
-# de 5m a 30m, donde el motor por velas no sirve (decisiones.md, 2026-10-13). Sólo se acepta `1m`.
+# de 5m a 1h, donde el motor por velas no sirve (decisiones.md, 2026-10-13). Sólo se acepta `1m`.
+# `1h` se admite desde #230 (SCALP_1H del bot es de 1h; el alcance 5m–1d ya lo incluye).
 INTRABAR = frozenset({"1m"})
-INTERVALOS_INTRABAR = frozenset({"5m", "15m", "30m"})
+INTERVALOS_INTRABAR = frozenset({"5m", "15m", "30m", "1h"})
+# Campos de `config` de la entrada al cruce (bt.engine.Config, #185/#186). Con `entrada_cruce` sólo valen
+# junto con `universo.intrabar`; los demás dependen de `entrada_cruce`.
+CAMPOS_CRUCE = ("puertas", "max_desliz_r", "espera_velas", "cooldown_por_motivo",
+                "confirmacion_ruptura_r", "deslizamiento_extra_r")
 
 
 class SpecInvalida(ValueError):
@@ -130,6 +135,51 @@ class Spec:
     @property
     def minutos_por_vela(self) -> int:
         return INTERVALOS[self.intervalo]
+
+
+def _numero(c: dict, clave: str, minimo_excluido: bool = False) -> float:
+    v = c[clave]
+    if not isinstance(v, (int, float)) or isinstance(v, bool) or v < 0 or (minimo_excluido and v == 0):
+        raise SpecInvalida(f"config.{clave} tiene que ser un número {'> 0' if minimo_excluido else '≥ 0'}")
+    return float(v)
+
+
+def _entrada_cruce(c: dict, cfg: Config, intrabar: str | None) -> Config:
+    """Lee de `config` los campos de la entrada al cruce (#230). Sin `entrada_cruce` no se admite ninguno
+    (un campo suelto sería silenciosamente ignorado por el motor) y con ella hace falta `universo.intrabar`.
+    Una spec que no los pide queda con el mismo `Config` de siempre."""
+    ec = c.get("entrada_cruce", False)
+    if not isinstance(ec, bool):
+        raise SpecInvalida("config.entrada_cruce tiene que ser true o false")
+    if not ec:
+        sueltos = [k for k in CAMPOS_CRUCE if k in c]
+        if sueltos:
+            raise SpecInvalida(f"config.{sueltos[0]} sólo se usa con `config.entrada_cruce: true`")
+        return cfg
+    if intrabar is None:
+        raise SpecInvalida(
+            "config.entrada_cruce necesita `universo.intrabar: 1m` (el cruce se resuelve con velas de 1m)"
+        )
+    cambios: dict = {"entrada_cruce": True}
+    if "puertas" in c:
+        if c["puertas"] not in (1, 2) or isinstance(c["puertas"], bool):
+            raise SpecInvalida("config.puertas tiene que ser 1 o 2")
+        cambios["puertas"] = int(c["puertas"])
+    if c.get("max_desliz_r") is not None:
+        cambios["max_desliz_r"] = _numero(c, "max_desliz_r", minimo_excluido=True)
+    if "espera_velas" in c:
+        v = c["espera_velas"]
+        if not isinstance(v, int) or isinstance(v, bool) or v < 0:
+            raise SpecInvalida("config.espera_velas tiene que ser un entero ≥ 0")
+        cambios["espera_velas"] = v
+    if "cooldown_por_motivo" in c:
+        if not isinstance(c["cooldown_por_motivo"], bool):
+            raise SpecInvalida("config.cooldown_por_motivo tiene que ser true o false")
+        cambios["cooldown_por_motivo"] = c["cooldown_por_motivo"]
+    for k in ("confirmacion_ruptura_r", "deslizamiento_extra_r"):
+        if k in c:
+            cambios[k] = _numero(c, k)
+    return replace(cfg, **cambios)
 
 
 def _exigir(d: dict, clave: str, donde: str):
@@ -221,7 +271,8 @@ def desde_dict(d: dict, ruta: Path | None = None) -> Spec:
         raise SpecInvalida(f"universo.intrabar `{intrabar}` inválido; usar {sorted(INTRABAR)} (o no ponerlo)")
     if intrabar is not None and intervalo not in INTERVALOS_INTRABAR:
         raise SpecInvalida(
-            f"universo.intrabar sólo vale con señal de {sorted(INTERVALOS_INTRABAR)}; con `{intervalo}` "
+            f"universo.intrabar sólo vale con señal de {sorted(INTERVALOS_INTRABAR, key=INTERVALOS.get)}; "
+            f"con `{intervalo}` "
             "el motor por velas alcanza"
         )
     if intrabar is not None and mercado != "futures":
@@ -271,6 +322,7 @@ def desde_dict(d: dict, ruta: Path | None = None) -> Spec:
     )
     if not 0 < cfg.tp1_cierre <= 1:
         raise SpecInvalida("config.tp1_cierre tiene que estar entre 0 (excluido) y 1")
+    cfg = _entrada_cruce(c, cfg, intrabar)
     if cfg.fee_pct_por_lado <= 0:
         raise SpecInvalida("config.fee_pct_por_lado tiene que ser positivo: sin comisión no hay resultado")
 

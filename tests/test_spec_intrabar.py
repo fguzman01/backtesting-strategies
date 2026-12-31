@@ -6,6 +6,7 @@ import pandas as pd
 import pytest
 
 from bt import data, evaluar, run
+from bt.engine import Config
 from bt.spec import SpecInvalida, desde_dict
 
 COMISION = {"esperada": 0.15, "por_que_supera": "el edge bruto esperado es el doble de la comisión"}
@@ -39,7 +40,7 @@ def test_sin_el_campo_queda_igual_que_antes():
 
 @pytest.mark.parametrize("cambio, texto", [
     ({"intrabar": "5m"}, "universo.intrabar"),
-    ({"intervalo": "1h"}, "sólo vale con señal"),
+    ({"intervalo": "4h"}, "sólo vale con señal"),
     ({"intervalo": "1d"}, "sólo vale con señal"),
     ({"mercado": "spot"}, "futuros"),
     ({"comision": None}, "comision_en_r.esperada"),
@@ -163,3 +164,84 @@ def test_sin_el_campo_el_motor_recibe_none():
     finally:
         r.correr = real
     assert vistos == [None]
+
+
+# ---- #230: 1h y los campos de la entrada al cruce ----
+
+def _con_config(**cfg):
+    d = _dict(intervalo="1h")
+    d["config"].update(cfg)
+    return d
+
+
+def test_intrabar_admite_1h_y_pasa_los_campos_al_motor():
+    sp = desde_dict(_con_config(entrada_cruce=True, puertas=2, max_desliz_r=0.6, espera_velas=9,
+                                cooldown_por_motivo=True, confirmacion_ruptura_r=0.1,
+                                deslizamiento_extra_r=0.05))
+    assert sp.intervalo == "1h" and sp.intrabar == "1m"
+    c = sp.cfg
+    assert (c.entrada_cruce, c.puertas, c.max_desliz_r, c.espera_velas) == (True, 2, 0.6, 9)
+    assert (c.cooldown_por_motivo, c.confirmacion_ruptura_r, c.deslizamiento_extra_r) == (True, 0.1, 0.05)
+
+
+def test_solo_entrada_cruce_deja_el_resto_por_defecto():
+    c = desde_dict(_con_config(entrada_cruce=True)).cfg
+    assert c.entrada_cruce and c.puertas == 1 and c.max_desliz_r is None and c.espera_velas == 0
+
+
+def test_sin_los_campos_el_config_es_el_de_siempre():
+    d = _dict(intrabar=None, comision=None, intervalo="1d")
+    sp = desde_dict(d)
+    assert sp.cfg == Config(fee_pct_por_lado=0.0005, timeout_velas=20, cerrar_al_final=True)
+    assert sp.cfg.como_dict() == Config(fee_pct_por_lado=0.0005, timeout_velas=20,
+                                        cerrar_al_final=True).como_dict()
+
+
+def test_campos_del_cruce_sin_entrada_cruce_se_rechazan():
+    with pytest.raises(SpecInvalida, match="sólo se usa con `config.entrada_cruce: true`"):
+        desde_dict(_con_config(puertas=2))
+    with pytest.raises(SpecInvalida, match="max_desliz_r"):
+        desde_dict(_con_config(entrada_cruce=False, max_desliz_r=0.6))
+
+
+def test_entrada_cruce_sin_intrabar_se_rechaza():
+    d = _dict(intervalo="1h", intrabar=None, comision=None)
+    d["config"]["entrada_cruce"] = True
+    with pytest.raises(SpecInvalida, match="necesita `universo.intrabar"):
+        desde_dict(d)
+
+
+@pytest.mark.parametrize("cfg", [
+    {"entrada_cruce": "si"}, {"puertas": 3}, {"puertas": True}, {"max_desliz_r": 0}, {"max_desliz_r": "x"},
+    {"espera_velas": -1}, {"espera_velas": 1.5}, {"cooldown_por_motivo": 1},
+    {"confirmacion_ruptura_r": -0.1}, {"deslizamiento_extra_r": "a"},
+])
+def test_valores_invalidos_del_cruce(cfg):
+    with pytest.raises(SpecInvalida):
+        desde_dict(_con_config(**({"entrada_cruce": True} | cfg)))
+
+
+def test_4h_sigue_rechazada_con_intrabar():
+    with pytest.raises(SpecInvalida, match="sólo vale con señal"):
+        desde_dict(_dict(intervalo="4h"))
+
+
+def test_spec_1h_con_cruce_corre_en_el_motor():
+    """La spec llega hasta `simular` con la entrada al cruce activa y velas de 1m."""
+    sp = dataclasses.replace(
+        desde_dict(_con_config(entrada_cruce=True, puertas=2, max_desliz_r=0.6)), funding=False)
+    m1 = _velas("1min", 3000)
+    vistos = []
+    real = run.correr
+
+    def espia(*a, **k):
+        vistos.append((a, k))
+        return real(*a, **k)
+
+    run.correr = espia
+    try:
+        _tramo(sp, lambda s, i, m="futures": m1 if i == "1m" else _velas("1h", 60))
+    finally:
+        run.correr = real
+    assert vistos and vistos[0][1]["intrabar"] is m1
+    assert any(getattr(x, "entrada_cruce", False) for x in (*vistos[0][0], *vistos[0][1].values()))
