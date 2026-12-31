@@ -1,0 +1,89 @@
+id: 2026-12-31-t7-12h
+estado: pre-registrada
+fuente: "Idea 50 de 02-DOCS/ideas.md (cribado, #202, 2026-12-30): TREND_4H_T7 llevada a velas de 12h, sin reoptimizar"
+pregunta: "¿La regla de TREND_4H_T7 llevada a velas de 12h (Donchian 20/10, EMA200, stop 2 ATR(20), tope 7 días) tiene edge neto dentro del alcance?"
+
+hipotesis: >
+  Mecanismo: la incorporación lenta de información y la persecución de los rezagados que paga la
+  ruptura de canal a favor de la tendencia en 4h (único edge bruto real de la factory: T7 sin sesgo
+  +0.180R bruto) debería verse también en otra escala. En 12h el stop de 2 ATR mide más en % del
+  precio, así que la comisión (0.1 % por lado, 0.2 % ida y vuelta) pesa menos en R por operación, a
+  cambio de menos operaciones (menos n) y de entradas más tardías dentro del movimiento.
+  UNA configuración, la misma regla de T7 sin reoptimizar nada: Donchian 20 de entrada y 10 de
+  salida, a favor de la EMA200, stop 2 ATR(20), tope 14 velas de 12h (7 días, el de T7), mismos 14
+  tokens, comisión 0.1 % por lado (0.05 % + 0.05 % de deslizamiento) y funding, igual que T7. Sin
+  barrido y sin vecinas: si no pasa, no se prueban otros parámetros de 12h. Las ventanas de los
+  canales son en velas, así que en 12h valen el triple de tiempo que en 4h (20 velas = 10 días,
+  10 velas = 5 días): es lo que significa «la misma regla en otra escala» y no se ajusta.
+  Costo: stop 2 ATR(12h) ≈ 3–5 % del precio → comisión ≈ 0.04–0.07R por operación, menos que la de
+  4h (0.07–0.10R); el edge bruto de T7 (+0.180R) la supera con holgura si la regla escala.
+  Alcance: la mediana esperada es de pocos días (salida por canal de 10 velas = 5 días como mucho,
+  tope de 7 d): se acerca al límite de 14 días pero no lo cruza; si la mediana superara 14 d, esta
+  spec se rechaza sola por alcance y se anota (no se fuerza).
+  CRITERIO fijado antes de correr (el de la idea 50): n ≥ 300; IC95 de desarrollo por encima de
+  cero con el error estándar agrupado por apertura (decide desde specs con id 2026-12-30) y con el
+  ajuste por las pruebas de la familia tendencia (19 hoy, ésta es la 20ª y 5ª del presupuesto de 6
+  de #202); concluyente; ≥ 3 tramos positivos; supera el p95 del control nulo. Es una medición
+  (`medicion` + `solo_desarrollo`): el holdout de tendencia ya se miró 3 veces y NO se vuelve a
+  mirar. Si pasa, el veredicto es «NO_CONCLUYENTE: holdout no mirado» y la confirmación es la prueba
+  hacia adelante (≥ 6 meses posteriores a la evaluación, #202), no el holdout; no va a
+  approved.json. Sin madre emparejada: la madre natural (T7 en 4h) es otra escala y no es
+  comparable trade a trade; la decisión es el avgR absoluto con el ajuste de la familia, como pide
+  la idea. Sin cupo de cartera, igual que T7 en su spec base.
+
+ya_probado: >
+  decisiones.md: T7 (`2026-11-02-trend4h-tope-7d`) aprobada/observación, desarrollo +0.245
+  [+0.178, +0.312], n=4631 (relectura con EE agrupado en #201: sigue pasando desarrollo, ajustada
+  por las 15 de la familia +0.070). La familia se reabrió con presupuesto (#202, 2026-12-22): las
+  4 pruebas de la idea 49 (salidas 7 y 5, break-even a 1R, salida 7 + break-even) cambiaron la
+  SALIDA en 4h y no pasaron. Esto cambia la ESCALA de la misma regla (12h); no se midió T7 en 12h
+  ni en btc-signal-web ni acá (TREND_1D, 1d, se rechazó con tope de 7 d por lenta; el «motor
+  diario sobre velas de 4h» es otra regla). Decisión de 2026-12-22: 21 de las 26 evaluaciones
+  posteriores a T7 quedaron entre −0.06R y +0.06R, así que el prior es modesto y se acepta.
+  Alternancia (#202): la corrida anterior (2026-12-25) fue de tendencia y hoy la cola de ideas sólo
+  trae ideas de tendencia (50 y 51; la 44 espera #204): no hay una idea `en cola` de otra familia.
+
+horizonte:
+  tipo: swing
+  duracion_mediana_esperada: "2-5 días (salida por canal de 10 velas de 12h = 5 días; tope 7 d)"
+
+familia: tendencia
+medicion: true
+solo_desarrollo: true
+# 19 pruebas de la familia hoy según catalogo.md, 9 de ellas en este repo (que se cuentan solas):
+# las otras 10 son de btc-signal-web.
+pruebas_previas: 10
+holdout_contaminado: true
+
+estrategia:
+  modulo: tendencia_donchian
+  params: {entrada: 20, salida: 10, atr_n: 20, ema_n: 200, stop_atr: 2.0}
+
+universo:
+  mercado: futures
+  simbolos: [ADAUSDT, AVAXUSDT, BNBUSDT, BTCUSDT, DOGEUSDT, DOTUSDT, ETHUSDT, LINKUSDT, LTCUSDT,
+             NEARUSDT, SOLUSDT, TRXUSDT, UNIUSDT, XRPUSDT]   # los 14 de T7: la pregunta es sobre esa estrategia
+  intervalo: 12h
+  funding: true
+  historia_spot: true       # igual que T7
+
+config:
+  fee_pct_por_lado: 0.001   # 0.05 % + 0.05 % de deslizamiento, igual que T7
+  deslizamiento_pct: 0.0
+  timeout_velas: 14         # 7 días en 12h, igual que el tope de T7
+  objetivo_r: null
+  cerrar_al_final: true
+
+ventana_desarrollo:
+  desde: "2017-01-01"       # la de T7
+
+criterio_aprobacion:
+  n_minimo: 300
+  ic95_excluye_cero: true
+  ajuste_por_pruebas: true
+  concluyente: true
+  tramos_positivos_minimo: 3
+  supera_nulo_p95: true
+  estabilidad_minima: 0.5   # la de la plantilla; chequeo sólo de desarrollo (añadido tras la revisión de sesgos, antes de correr)
+  holdout:
+    avgRNeto_positivo: true
