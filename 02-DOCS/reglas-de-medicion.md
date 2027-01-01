@@ -43,7 +43,12 @@ Los perpetuos TradFi de Binance (metales, petróleo, acciones, ETF, divisas) emp
 corte del holdout: con la regla de arriba no tienen desarrollo. Para ideas sobre esos mercados (lista fija, nunca
 el universo cripto por defecto) el desarrollo es **toda la historia hasta el 2026-12-31** (corte fijo
 `2027-01-01` UTC). No hay holdout propio: se entra por cribado y lo posterior al corte es la **prueba hacia
-adelante** (≥ 6 meses), como en tendencia (#202). El corte no se corre para sumar datos. Soporte en el motor: #240.
+adelante** (≥ 6 meses), como en tendencia (#202). El corte no se corre para sumar datos.
+En la spec: `ventana_no_cripto: true`, sólo con `medicion: true`, `solo_desarrollo: true` y una lista fija de
+símbolos de `bt.tradfi` (`SIMBOLOS_NO_CRIPTO`; las acciones y ETF de EE. UU. están en `ACCIONES_EEUU`, clasificadas
+a mano). El motor no recorta en 2025-09-09, corta en `bt.tradfi.CORTE_NO_CRIPTO` y la bitácora anota el tramo
+`desarrollo-no-cripto` (#240). La etapa 2 (confirmación hacia adelante de lo que pase el cribado) todavía no
+está en el motor: se agrega si algo pasa.
 
 ## Concluyente
 Mismas reglas que `btc-signal-web/src/lib/backtest/metrics.ts` (implementadas en `bt.metrics`).

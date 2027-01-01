@@ -117,6 +117,7 @@ class Spec:
     madre: dict | None = None  # estrategia de la que es variante: se corre al lado en el mismo período y tokens
     medicion: bool = False  # pregunta de medición, no estrategia para operar: nunca va a approved.json
     solo_desarrollo: bool = False  # medición que nunca mira el holdout (ni de la hija, ni de la madre)
+    ventana_no_cripto: bool = False  # perpetuos TradFi: desarrollo hasta `bt.tradfi.CORTE_NO_CRIPTO` (#240)
     pruebas_previas: int = 0  # variantes de la familia medidas FUERA de este repo (p. ej. btc-signal-web)
     dinamico_top: int | None = None  # universo dinámico: los `top` de cada mes (bt.universo)
     listados_ventana: tuple[int, int] | None = None  # universo «listados»: días (desde, hasta) desde el listado
@@ -366,6 +367,11 @@ def desde_dict(d: dict, ruta: Path | None = None) -> Spec:
     if solo_desarrollo and not bool(d.get("medicion", False)):
         raise SpecInvalida("`solo_desarrollo: true` sólo vale junto con `medicion: true` "
                            "(una estrategia para operar tiene que pasar por el holdout)")
+    ventana_nc = d.get("ventana_no_cripto", False)
+    if not isinstance(ventana_nc, bool):
+        raise SpecInvalida("`ventana_no_cripto` tiene que ser true o false")
+    if ventana_nc:
+        _validar_ventana_no_cripto(d, simbolos, top, ventana_lis, historia_spot_pedida=bool(uni.get("historia_spot")))
     salida = d.get("salida")
     if salida is not None and salida not in SALIDAS:
         raise SpecInvalida(f"`salida` `{salida}` inválida; usar uno de {sorted(SALIDAS)} (o no ponerla)")
@@ -377,7 +383,30 @@ def desde_dict(d: dict, ruta: Path | None = None) -> Spec:
                 familia=familia, holdout_contaminado=bool(d.get("holdout_contaminado", False)),
                 madre=madre, max_por_direccion=cupo, pruebas_previas=previas, dinamico_top=top,
                 listados_ventana=ventana_lis, medicion=bool(d.get("medicion", False)), solo_desarrollo=solo_desarrollo,
+                ventana_no_cripto=ventana_nc,
                 datos=tuple(datos_aux), intrabar=intrabar, comision_en_r=comision)
+
+
+def _validar_ventana_no_cripto(d: dict, simbolos: list[str], top, ventana_lis, historia_spot_pedida: bool) -> None:
+    """Ventana propia de los perpetuos TradFi (#240, `reglas-de-medicion.md` § Ventana no cripto).
+
+    Sólo para cribado (`medicion` + `solo_desarrollo`: no hay holdout propio que mirar) y sólo con una lista
+    fija de símbolos no cripto: un símbolo cripto con esta ventana vería el holdout de siempre."""
+    from bt import tradfi
+
+    if not (bool(d.get("medicion", False)) and bool(d.get("solo_desarrollo", False))):
+        raise SpecInvalida("`ventana_no_cripto: true` sólo vale con `medicion: true` y `solo_desarrollo: true` "
+                           "(cribado; lo posterior al corte es la prueba hacia adelante)")
+    if top is not None or ventana_lis is not None:
+        raise SpecInvalida("`ventana_no_cripto` necesita una lista fija en universo.simbolos "
+                           "(el universo dinámico y el de listados son cripto)")
+    if historia_spot_pedida:
+        raise SpecInvalida("`ventana_no_cripto` no admite universo.historia_spot")
+    cripto = [s for s in simbolos if not tradfi.es_no_cripto(s)]
+    if cripto:
+        raise SpecInvalida(f"`ventana_no_cripto` sólo admite perpetuos no cripto (`bt.tradfi`); no lo son: {cripto}")
+    if d.get("madre") is not None:
+        raise SpecInvalida("`ventana_no_cripto` no admite `madre` por ahora (#240)")
 
 
 def cargar(ruta: Path | str) -> Spec:

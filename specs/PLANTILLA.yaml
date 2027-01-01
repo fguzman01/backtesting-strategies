@@ -22,6 +22,7 @@ horizonte:                  # 02-DOCS/alcance.md: señal 5m–1d, trades de día
 familia: donchian
 medicion: false        # true + solo_desarrollo: true = cribado (etapa 1, reglas-de-medicion.md)             # true = pregunta de medición (comparar, cuantificar un sesgo): nunca va a approved.json
 solo_desarrollo: false      # true (sólo con medicion: true) = nunca mira el holdout, ni de la hija ni de la madre
+ventana_no_cripto: false    # true (con medicion + solo_desarrollo y lista fija de bt.tradfi) = perpetuos TradFi: desarrollo hasta 2026-12-31 (#240)
 # Specs de evento / tenencia fija: descomentá `salida: tenencia_fija` cuando el tope de velas es la salida.
 # salida: tenencia_fija     # opcional: el tope de velas (config.timeout_velas) ES la regla de salida; la auditoría no avisa por «timeout alto»
 pruebas_previas: 0          # variantes de esta familia ya medidas FUERA de este repo (p. ej. 5 en btc-signal-web)
