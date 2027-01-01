@@ -38,6 +38,13 @@ desarrollo. `evaluar()` no corre ningún tramo de holdout (ni hija, ni madre, ni
 veredicto queda NO_CONCLUYENTE («holdout no mirado») y la corrida no cuenta como mirada del holdout.
 Sirve para comparar variantes de una familia cuyo holdout ya está agotado.
 
+## Ventana no cripto (Felipe, 2027-01-01)
+Los perpetuos TradFi de Binance (metales, petróleo, acciones, ETF, divisas) empiezan en 2026, después del
+corte del holdout: con la regla de arriba no tienen desarrollo. Para ideas sobre esos mercados (lista fija, nunca
+el universo cripto por defecto) el desarrollo es **toda la historia hasta el 2026-12-31** (corte fijo
+`2027-01-01` UTC). No hay holdout propio: se entra por cribado y lo posterior al corte es la **prueba hacia
+adelante** (≥ 6 meses), como en tendencia (#202). El corte no se corre para sumar datos. Soporte en el motor: #240.
+
 ## Concluyente
 Mismas reglas que `btc-signal-web/src/lib/backtest/metrics.ts` (implementadas en `bt.metrics`).
 Un resultado **no** es concluyente si pasa cualquiera de estas:
