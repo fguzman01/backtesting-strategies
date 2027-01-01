@@ -607,6 +607,42 @@ def chequear_paridad_cupo(raiz: Path, hoy=None) -> Chequeo:
                    avisos or [f"reporte del {m.group(1)}; {lineas} línea(s) dentro del IC del paper"])
 
 
+def chequear_universo_tradfi(raiz: Path) -> Chequeo:
+    """¿Se coló un perpetuo sin clasificar al universo cripto? Binance lista acciones, ETF y materias primas
+    desde dic-2025 y los datos no dicen cuál es cuál: todo lo listado desde `bt.tradfi.INICIO_TRADFI` que
+    entra a la tabla tiene que estar clasificado en `bt.tradfi` (no cripto, o cripto revisado). Falla, porque
+    una acción dentro del universo cripto cambia las mediciones sin que nadie lo note (Felipe, 2027-01-01)."""
+    from bt import tradfi
+
+    nombre, regla = "Universo cripto sin acciones", "bt.tradfi: todo lo listado desde dic-2025 clasificado"
+    dir_u = raiz / "results" / "universo"
+    ruta_t, ruta_l = dir_u / "futures-usdt.json", dir_u / "listados.json"
+    if not ruta_t.exists():
+        return Chequeo(nombre, regla, OK, ["todavía no hay tabla del universo"])
+    tabla = json.loads(ruta_t.read_text(encoding="utf-8"))["meses"]
+    listados = json.loads(ruta_l.read_text(encoding="utf-8")) if ruta_l.exists() else {}
+    colados = tabla_no_cripto(tabla)
+    faltan = tradfi.sin_clasificar(tabla, listados)
+    detalle = [f"{s}: está en la tabla pero es no cripto ({', '.join(m)}); reconstruir con "
+               "`python -m bt.universo --construir`" for s, m in colados]
+    detalle += [f"{s}: listado desde {tradfi.INICIO_TRADFI} y sin clasificar (top en {', '.join(m)}); "
+                "agregarlo en `bt.tradfi` a una lista no cripto o a CRIPTO_REVISADOS" for s, m in faltan.items()]
+    if detalle:
+        return Chequeo(nombre, regla, FALLA, detalle)
+    return Chequeo(nombre, regla, OK, [f"{len(tabla)} meses; todo lo nuevo está clasificado"])
+
+
+def tabla_no_cripto(tabla: dict[str, list[str]]) -> list[tuple[str, list[str]]]:
+    from bt import tradfi
+
+    out: dict[str, list[str]] = {}
+    for mes, lista in sorted(tabla.items()):
+        for s in lista:
+            if tradfi.es_no_cripto(s):
+                out.setdefault(s, []).append(mes)
+    return sorted(out.items())
+
+
 def auditar(raiz: Path = Path(".")) -> list[Chequeo]:
     evs = _evaluaciones(raiz)
     ruta_b = raiz / "results" / "mediciones.jsonl"
@@ -636,6 +672,7 @@ def auditar(raiz: Path = Path(".")) -> list[Chequeo]:
         chequear_paridad_cupo(raiz),
         chequear_estabilidad(evs),
         chequear_revisiones(raiz, evs),
+        chequear_universo_tradfi(raiz),
     ]
 
 
