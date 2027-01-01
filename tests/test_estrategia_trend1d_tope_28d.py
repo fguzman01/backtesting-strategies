@@ -1,4 +1,4 @@
-"""TREND_1D con tope de 28 días (idea 54): la regla de TREND_1D sin tocar, con el tope máximo del alcance."""
+"""TREND_1D con tope de 28 días (idea 55): la regla de TREND_1D sin tocar, con el tope máximo del alcance."""
 from pathlib import Path
 
 from bt.checks import chequear_lookahead

@@ -1,6 +1,6 @@
 id: 2027-01-01-trend1d-tope-28d
 estado: pre-registrada
-fuente: "Idea 54 de 02-DOCS/ideas.md: TREND_1D con el tope máximo del alcance ampliado (28 días). Excepción de Felipe al presupuesto agotado de #202 (2027-01-01)"
+fuente: "Idea 55 de 02-DOCS/ideas.md: TREND_1D con el tope máximo del alcance ampliado (28 días). Excepción de Felipe al presupuesto agotado de #202 (2027-01-01)"
 pregunta: "¿TREND_1D (Donchian 20/10, EMA200, stop 2 ATR(20)) con tope de 28 días tiene edge neto dentro del alcance ampliado (mediana ≤ 14 días)?"
 
 hipotesis: >
