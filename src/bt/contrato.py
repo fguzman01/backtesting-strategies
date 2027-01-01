@@ -11,6 +11,9 @@ Campos opcionales (retrocompatibles: el bot que no los conoce los ignora):
   (`bt.universo`). Va AL LADO de `desarrollo`/`holdout`, que no cambian; **si existe, es el número que
   decide** cuánto confiar (Felipe, 2026-11-09). `{fuente, universo, desarrollo, holdout}`.
 - `comparacion_madre`: hija − madre en el mismo período (null si la spec no declaró madre).
+- `confirmacion` (desde 2027-01-01, #202): `"adelante"` marca una spec `solo_desarrollo` que pasó TODO el
+  criterio de desarrollo y se confirma con la prueba hacia adelante, no con el holdout. Sólo puede ser
+  `nivel: observacion` (paper) y su `holdout` va vacío (`n: 0`, `ic95: null`, `ventana: null`).
 """
 
 from __future__ import annotations
@@ -27,6 +30,7 @@ CAMPOS = {
     "nivel": str, "n_pruebas": int, "holdout_contaminado": bool,
 }
 NIVELES = {"aprobada", "observacion"}  # observacion = sólo paper, para observar
+CONFIRMACIONES = {"adelante"}  # sin holdout: se confirma con la prueba hacia adelante (#202)
 METRICAS = {"n": int, "avgRNeto": (int, float), "ic95": (list, type(None))}
 
 
@@ -54,6 +58,14 @@ def validar(datos: dict) -> list[str]:
                 errores.append(f"{donde}.{campo}: falta o no es {tipo.__name__}")
         if isinstance(e.get("nivel"), str) and e["nivel"] not in NIVELES:
             errores.append(f"{donde}.nivel: `{e['nivel']}` no es uno de {sorted(NIVELES)}")
+        conf = e.get("confirmacion")
+        if conf is not None:
+            if conf not in CONFIRMACIONES:
+                errores.append(f"{donde}.confirmacion: `{conf}` no es uno de {sorted(CONFIRMACIONES)}")
+            elif e.get("nivel") != "observacion":
+                errores.append(f"{donde}.confirmacion adelante: sólo puede ser nivel observacion (paper)")
+            elif isinstance(e.get("holdout"), dict) and e["holdout"].get("n") != 0:
+                errores.append(f"{donde}.confirmacion adelante: el holdout tiene que ir vacío (n: 0)")
         cupo = e.get("max_por_direccion")
         if cupo is not None and not (isinstance(cupo, int) and cupo >= 1):
             errores.append(f"{donde}.max_por_direccion: tiene que ser un entero ≥ 1 o null")

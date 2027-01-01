@@ -127,6 +127,92 @@
     "reporte": "results/reports/2026-11-13-trend4h-t7-vs-madre.md"
    },
    "notas": "Reclasificada el 2026-11-02 por la retroalimentación de btc-signal-web, antes de existir los dos niveles: el holdout es positivo pero débil (+0.036, IC [−0.094, +0.166]; sin las 10 mejores −0.095; con costos ×1.5 +0.004; conserva 15% del avgR de desarrollo, el mínimo nuevo es 33%) y está contaminado (btc-signal-web ya había mirado ese período con TREND_4H sin tope). El veredicto registrado no se cambia; cambia el nivel. Peor caída aproximada (ordenada por apertura, sin cupo, 14 tokens). La evaluación fue sin cupo de cartera; el bot usa 3 por dirección. La comparación con TREND_4H sin tope la hace btc-signal-web en vivo (paper)."
+  },
+  {
+   "id": "2026-12-31-t7-12h",
+   "estrategia": "tendencia_donchian",
+   "params": {
+    "entrada": 20,
+    "salida": 10,
+    "atr_n": 20,
+    "ema_n": 200,
+    "stop_atr": 2.0
+   },
+   "mercado": "futures",
+   "intervalo": "12h",
+   "simbolos": [
+    "ADAUSDT",
+    "AVAXUSDT",
+    "BNBUSDT",
+    "BTCUSDT",
+    "DOGEUSDT",
+    "DOTUSDT",
+    "ETHUSDT",
+    "LINKUSDT",
+    "LTCUSDT",
+    "NEARUSDT",
+    "SOLUSDT",
+    "TRXUSDT",
+    "UNIUSDT",
+    "XRPUSDT"
+   ],
+   "universo_listados": null,
+   "universo_dinamico_top": null,
+   "config": {
+    "fee_pct_por_lado": 0.001,
+    "deslizamiento_pct": 0.0,
+    "timeout_velas": 14,
+    "objetivo_r": null,
+    "cerrar_al_final": true
+   },
+   "desarrollo": {
+    "ventana": [
+     "2017-08-17T00:00:00+00:00",
+     "2025-09-08T12:00:00+00:00"
+    ],
+    "n": 1995,
+    "avgRNeto": 0.19369508063732732,
+    "ic95": [
+     0.11632338064906667,
+     0.271066780625588
+    ]
+   },
+   "holdout": {
+    "ventana": null,
+    "n": 0,
+    "avgRNeto": 0.0,
+    "ic95": null
+   },
+   "aprobada_en": "2026-12-31T06:42:57+00:00",
+   "commit": "1ce8ecf",
+   "reporte": "results/reports/2026-12-31-t7-12h.md",
+   "nivel": "observacion",
+   "n_pruebas": 22,
+   "variantes": [
+    "2026-10-31-trend1d-tope-7d",
+    "2026-11-01-trend1d-chandelier-14d",
+    "2026-11-02-trend4h-tope-7d",
+    "2026-11-04-trend1d-trailing-atr-real-14d",
+    "2026-11-04-trend4h-t7-control-14",
+    "2026-11-04-trend4h-t7-universo-dinamico",
+    "2026-11-13-trend4h-t7-vs-madre",
+    "2026-12-25-t7-be1r",
+    "2026-12-25-t7-salida5",
+    "2026-12-25-t7-salida7-be1r",
+    "2026-12-25-t7-salida7"
+   ],
+   "holdout_contaminado": true,
+   "preregistro": {
+    "commit": "1ce8ecf",
+    "fecha": "2026-12-31T06:41:35Z"
+   },
+   "max_por_direccion": null,
+   "max_drawdown_r": {
+    "desarrollo": -60.6222
+   },
+   "comparacion_madre": null,
+   "confirmacion": "adelante",
+   "notas": "Sin holdout (solo_desarrollo): el de su familia ya se miró. Se confirma con la prueba hacia adelante desde la evaluación (≥ 6 meses, #202). Sólo paper."
   }
  ],
  "actualizado": "2026-11-14T13:30:00+00:00"

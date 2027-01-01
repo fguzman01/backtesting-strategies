@@ -220,3 +220,23 @@ def test_entrada_aprobada_con_listados_lleva_simbolos_y_no_se_marca_como_vivos(m
     e = ev_mod._entrada_aprobada(ev)
     assert e["simbolos"] == ["AAAUSDT", "BBBUSDT"] and e["universo_listados"] == {"desde_dia": 1, "hasta_dia": 5}
     assert not (not e.get("universo_dinamico_top") and not e.get("universo_listados"))
+
+
+def test_prueba_hacia_adelante_sin_holdout_cuenta_desde_la_evaluacion(tmp_path):
+    """confirmacion adelante (#202): sin holdout, la prueba arranca en la fecha de la evaluación."""
+    base, specs = tmp_path / "results", tmp_path / "specs"
+    (base / "evaluaciones").mkdir(parents=True)
+    specs.mkdir()
+    d = _spec(id="2026-11-04-sinho")
+    d["universo"] = {"mercado": "futures", "simbolos": ["AAAUSDT"], "intervalo": "1d", "funding": False}
+    (specs / "2026-11-04-sinho.yaml").write_text(yaml.safe_dump(d))
+    df = _mercado(4)
+    cv = lambda s, i, m: df  # noqa: E731
+    ev = {"id": "2026-11-04-sinho", "fecha": "2026-03-01T06:42:57+00:00",
+          "desarrollo": {"global": {"avgRNeto": 0.2}}, "holdout": None}
+    (base / "evaluaciones" / "2026-11-04-sinho.json").write_text(json.dumps(ev))
+    foto = adelante.correr({"id": "2026-11-04-sinho", "nivel": "observacion", "confirmacion": "adelante"},
+                           base, specs, cv, lambda s: None)
+    assert foto["desde"].startswith("2026-03-02")
+    if foto["n"]:
+        assert foto["referencia"]["holdout"] is None

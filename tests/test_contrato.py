@@ -59,4 +59,39 @@ def test_sin_sesgo_es_opcional_pero_si_viene_se_valida():
 def test_la_aprobada_vigente_trae_el_numero_sin_sesgo():
     datos = json.loads(Path("results/approved.json").read_text())
     for e in datos["estrategias"]:
+        if e.get("confirmacion") == "adelante":
+            continue  # sin holdout ni control sin sesgo: se juzga hacia adelante (#202); el reporte lo declara
         assert e.get("universo_dinamico_top") or e.get("sin_sesgo"), e["id"]
+
+
+def test_confirmacion_adelante_solo_observacion_y_sin_holdout():
+    d = copy.deepcopy(VALIDA)
+    e = d["estrategias"][0]
+    e["confirmacion"] = "adelante"
+    e["holdout"] = {"ventana": None, "n": 0, "avgRNeto": 0.0, "ic95": None}
+    assert validar(d) == []
+    e["nivel"] = "aprobada"
+    assert "sólo puede ser nivel observacion" in " ".join(validar(d))
+    e["nivel"] = "observacion"
+    e["holdout"]["n"] = 5
+    assert "holdout tiene que ir vacío" in " ".join(validar(d))
+    e["holdout"]["n"] = 0
+    e["confirmacion"] = "holdout"
+    assert "confirmacion" in " ".join(validar(d))
+
+
+def test_agregar_observacion_adelante(tmp_path):
+    from bt.evaluar import agregar_observacion_adelante
+    ev = json.loads(Path("results/evaluaciones/2026-12-31-t7-12h.json").read_text())
+    (tmp_path / "evaluaciones").mkdir()
+    (tmp_path / "evaluaciones" / "2026-12-31-t7-12h.json").write_text(json.dumps(ev))
+    (tmp_path / "approved.json").write_text(Path("results/approved.json").read_text())
+    e = agregar_observacion_adelante("2026-12-31-t7-12h", tmp_path)
+    assert e["nivel"] == "observacion" and e["confirmacion"] == "adelante" and e["holdout"]["n"] == 0
+    datos = json.loads((tmp_path / "approved.json").read_text())
+    assert validar(datos) == [] and len(datos["estrategias"]) == 2
+    rechazada = ev | {"id": "x-mala", "veredicto": "RECHAZADA"}
+    (tmp_path / "evaluaciones" / "x-mala.json").write_text(json.dumps(rechazada))
+    import pytest
+    with pytest.raises(ValueError):
+        agregar_observacion_adelante("x-mala", tmp_path)

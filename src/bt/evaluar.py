@@ -700,7 +700,7 @@ def _entrada_aprobada(ev: dict) -> dict:
         "universo_dinamico_top": (ev.get("universoDinamico") or {}).get("top"),
         "config": s.get("config") or {},
         "desarrollo": resumen(ev["desarrollo"]),
-        "holdout": resumen(ev["holdout"]),
+        "holdout": resumen(ev["holdout"]) if ev.get("holdout") else None,
         "aprobada_en": ev["fecha"],
         "commit": ev["commit"],
         "reporte": f"results/reports/{ev['id']}.md",
@@ -713,6 +713,29 @@ def _entrada_aprobada(ev: dict) -> dict:
         "max_drawdown_r": {k: ev[k].get("maxDrawdownR") for k in ("desarrollo", "holdout") if ev.get(k)},
         "comparacion_madre": {k: v for k, v in (ev.get("comparacionMadre") or {}).items() if k != "filas"} or None,
     }
+
+
+def agregar_observacion_adelante(sid: str, base: Path = RESULTADOS) -> dict:
+    """Pone en approved.json una spec `solo_desarrollo` que pasó todo el desarrollo (#202, Felipe 2027-01-01).
+
+    Va como `observacion` (sólo paper) con `confirmacion: adelante` y el holdout vacío: el holdout de su
+    familia ya se miró, así que la evidencia nueva es la prueba hacia adelante (`bt.adelante`). Lo llama
+    una persona (no el workflow): es una decisión de Felipe, que la fusiona por PR."""
+    from bt.auditoria import es_observacion_adelante  # evita import circular
+
+    ev = json.loads((base / "evaluaciones" / f"{sid}.json").read_text(encoding="utf-8"))
+    if not es_observacion_adelante(ev):
+        raise ValueError(f"{sid}: no es una spec solo_desarrollo sin madre que pase todo el criterio de desarrollo")
+    entrada = _entrada_aprobada(ev | {"holdout": None, "nivel": "observacion"})
+    entrada["holdout"] = {"ventana": None, "n": 0, "avgRNeto": 0.0, "ic95": None}
+    entrada["confirmacion"] = "adelante"
+    entrada["notas"] = ("Sin holdout (solo_desarrollo): el de su familia ya se miró. Se confirma con la prueba "
+                        "hacia adelante desde la evaluación (≥ 6 meses, #202). Sólo paper.")
+    ruta = base / "approved.json"
+    actual = json.loads(ruta.read_text()) if ruta.exists() else {"estrategias": []}
+    actual["estrategias"] = [e for e in actual["estrategias"] if e["id"] != sid] + [entrada]
+    ruta.write_text(json.dumps(actual, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return entrada
 
 
 def guardar(ev: dict, base: Path = RESULTADOS) -> None:
@@ -874,7 +897,17 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--bajar", action="store_true", help="bajar velas (y funding) antes de evaluar")
     p.add_argument("--forzar", action="store_true", help="re-evaluar aunque ya exista (mira el holdout de nuevo)")
     p.add_argument("--salida-github", type=Path, help="archivo $GITHUB_OUTPUT para el workflow")
+    p.add_argument("--observacion-adelante", metavar="ID",
+                   help="poner en approved.json una solo_desarrollo que pasó todo (observación, #202)")
     a = p.parse_args(argv)
+    if a.observacion_adelante:
+        try:
+            e = agregar_observacion_adelante(a.observacion_adelante)
+        except ValueError as err:
+            print(err, file=sys.stderr)
+            return 2
+        print(f"{e['id']}: agregada a approved.json como observacion (confirmacion adelante)")
+        return 0
 
     try:
         specs = pendientes() if a.pendientes else [cargar(r) for r in a.specs]
