@@ -1,0 +1,85 @@
+id: 2027-01-01-fin-de-semana-tradfi
+estado: pre-registrada
+fuente: "Idea #53 de 02-DOCS/ideas.md (tarea de Felipe «activos no cripto en Binance», 2026-12-31; aprobada para cribado el 2027-01-01). Mecánica de precio: FAQ «What Is TradFi Perp» de Binance (24/7; con mercado cerrado el índice queda en el último valor). Sin paper directo: evidencia C"
+pregunta: "¿En los perpetuos TradFi de acciones y ETF de EE. UU., ir el lunes contra el movimiento del fin de semana (cierre del viernes 16:00 ET → lunes 09:00 ET) y cerrar a las 16:00 ET tiene edge neto de comisión?"
+
+hipotesis: >
+  Con NYSE cerrada el índice de estos perpetuos queda congelado en el cierre del viernes y el precio del
+  fin de semana lo pone sólo el libro de Binance, con poca liquidez y sin el mercado real. Si ese
+  movimiento es más ruido que información, la apertura del lunes re-ancla el precio y lo corrige: pierde
+  quien persiguió el movimiento del fin de semana. Es propio de Binance (en cripto no hay subyacente que
+  cierre). La idea se escribió como medición de un coeficiente con el signo abierto. Acá va traducida a R
+  con la dirección de la reversión (la que deduce el mecanismo de ideas.md) y se lee de forma BILATERAL,
+  como pide la idea (una sola prueba de dos colas, no dos pruebas): (a) si pasa el criterio, el lunes
+  revierte; (b) si el avgR BRUTO (antes de comisión) queda con su IC95 agrupado entero bajo cero (el IC
+  agrupado del neto corrido en la comisión media, avgR − avgRNeto del reporte), el lunes CONTINÚA el
+  movimiento del fin de semana, y eso habilita escribir la spec operable en ese sentido (2.ª prueba de la
+  familia, con la misma regla y el signo invertido, nada afinado, que se juzga sólo con datos desde
+  2027-01-01 para no usar dos veces esta ventana); (c) si no, no hay efecto medible con estos datos.
+  Regla fija antes de correr, sin barrido: rFS = cierre de la vela que cierra a las 09:00 ET del lunes /
+  cierre de la que cierra a las 16:00 ET del viernes − 1; entrada en la apertura de las 09:00 ET del lunes
+  con dirección −signo(rFS) (media hora antes que las 09:30 de la idea: con velas de 1h es lo más cerca
+  sin mirar el futuro); salida por regla en la apertura de las 16:00 ET. Horario America/New_York con
+  cambio de hora. No opera con feriado de NYSE el viernes o el lunes (lista fija en la estrategia) ni si
+  falta la vela del viernes. Stop 4 ATR(120) de 1h sólo como protección de cola. Costo: 0.05% por lado
+  (Binance cobra 0.04% taker en TradFi). El ATR(120) de 1h incluye ~48 velas casi planas del fin de
+  semana, así que la distancia del stop va de ~1% (SPY, QQQ, KO, JNJ) a ~5% (acciones volátiles): la
+  comisión ida y vuelta queda entre ~0.02R y ~0.1R, y el edge bruto tiene que superarla; en los ETF
+  amplios el stop puede actuar más que como cola. La prueba de estabilidad sólo mueve atr_n y stop_atr
+  (las horas son la definición de la pregunta): informa sobre el stop, no sobre el mecanismo. Universo: lista fija de 157 acciones y ETF de EE. UU. de bt.tradfi.ACCIONES_EEUU
+  (clasificada a mano el 2027-01-01; sin apalancados, cripto ni pre-IPO); no es una lista de
+  supervivientes de cripto: la pregunta es sobre estos mercados. Sin cupo (max_por_direccion) a
+  propósito: es una medición y el cupo elegiría acciones al azar dentro de un mismo fin de semana; las
+  operaciones de un mismo fin de semana están muy correlacionadas y el n efectivo son las semanas
+  (~40–50), por eso decide el EE agrupado (el mayor entre ingenuo, por día y por semana). Ventana no
+  cripto (reglas-de-medicion.md § Ventana no cripto): desarrollo = toda la historia hasta 2026-12-31,
+  sin holdout propio; lo que pase el cribado se confirma hacia adelante. Riesgo central: evidencia C,
+  pocas semanas; n_minimo cuenta operaciones pero el n efectivo son las semanas, y algunos símbolos sólo
+  tienen velas desde 2026-10/11, así que las primeras semanas las pesan pocos activos.
+
+ya_probado: >
+  decisiones.md no tiene nada sobre perpetuos TradFi ni sobre el fin de semana de acciones. Pariente
+  lejano en el catálogo: relleno del hueco de CME en BTC (D, sólo catálogo). «Estacionalidad» (hora,
+  bloque, día de la semana en cripto) está cerrada, pero esto no es una hora fija: el disparador es la
+  distancia al índice congelado y el signo lo pone el movimiento del fin de semana. Familia nueva
+  «base perpetuo–índice»: 1.ª prueba, pruebas_previas 0.
+
+horizonte:
+  tipo: scalp
+  duracion_mediana_esperada: "7 horas (09:00 → 16:00 ET del lunes, salida por regla)"
+
+familia: base-perpetuo-indice
+medicion: true
+solo_desarrollo: true
+ventana_no_cripto: true
+pruebas_previas: 0
+holdout_contaminado: false
+
+estrategia:
+  modulo: fin_de_semana_tradfi
+  params: {atr_n: 120, stop_atr: 4.0}
+
+universo:
+  mercado: futures
+  simbolos: [AAOIUSDT, AAPLUSDT, ABBVUSDT, ACNUSDT, ADBEUSDT, AKAMUSDT, ALABUSDT, AMATUSDT, AMCUSDT, AMDUSDT, AMGNUSDT, AMZNUSDT, ANETUSDT, APLDUSDT, APPUSDT, ARMUSDT, ASMLUSDT, ASTSUSDT, AVGOUSDT, AXTIUSDT, BABAUSDT, BACUSDT, BEUSDT, BMNRUSDT, BRKBUSDT, BXUSDT, CATUSDT, CCJUSDT, CEGUSDT, CIENUSDT, COHRUSDT, COINUSDT, COSTUSDT, CRCLUSDT, CRDOUSDT, CRMUSDT, CRWDUSDT, CRWVUSDT, CSCOUSDT, CVNAUSDT, DDOGUSDT, DELLUSDT, DISUSDT, DJTUSDT, DKNGUSDT, EBAYUSDT, EIDOUSDT, EQTUSDT, ETNUSDT, EWJUSDT, EWTUSDT, EWYUSDT, EWZUSDT, EWZSUSDT, FLEXUSDT, FLNCUSDT, FRHCUSDT, GDXUSDT, GEVUSDT, GLWUSDT, GMEUSDT, GOOGLUSDT, GPROUSDT, GSUSDT, GTLBUSDT, HDUSDT, HIMSUSDT, HOODUSDT, HPEUSDT, HUTUSDT, IBKRUSDT, IBMUSDT, IGVUSDT, INTCUSDT, IONQUSDT, IRENUSDT, IWMUSDT, JNJUSDT, JPMUSDT, KLACUSDT, KOUSDT, LITEUSDT, LLYUSDT, LRCXUSDT, MARAUSDT, MCDUSDT, MDBUSDT, MELIUSDT, METAUSDT, MPUSDT, MRKUSDT, MRNAUSDT, MRVLUSDT, MSFTUSDT, MSTRUSDT, MUUSDT, NBISUSDT, NETUSDT, NFLXUSDT, NIOUSDT, NKEUSDT, NOKUSDT, NOWUSDT, NVDAUSDT, NVOUSDT, OKLOUSDT, ONDSUSDT, ORCLUSDT, OXYUSDT, PANWUSDT, PATHUSDT, PDDUSDT, PFEUSDT, PLTRUSDT, PYPLUSDT, QCOMUSDT, QQQUSDT, RDDTUSDT, RDWUSDT, RIVNUSDT, RKLBUSDT, RUMUSDT, SHOPUSDT, SLXUSDT, SMCIUSDT, SMHUSDT, SMRUSDT, SNDKUSDT, SNOWUSDT, SNPSUSDT, SOFIUSDT, SONYUSDT, SOXXUSDT, SPYUSDT, STMUSDT, TEAMUSDT, TEMUSDT, TERUSDT, TSLAUSDT, TSMUSDT, TTWOUSDT, TWSTUSDT, TXNUSDT, UBERUSDT, UNHUSDT, URNMUSDT, VUSDT, VKTXUSDT, VRTUSDT, VSTUSDT, WDCUSDT, WMTUSDT, XBIUSDT, XLEUSDT, XOMUSDT, ZMUSDT, ZSUSDT]
+  intervalo: 1h
+  funding: true
+
+config:
+  fee_pct_por_lado: 0.0005
+  deslizamiento_pct: 0.0
+  timeout_velas: 8          # la salida por regla llega a las 7 velas; tope de seguridad
+  objetivo_r: null
+  cerrar_al_final: true
+
+ventana_desarrollo:
+  desde: "2025-12-01"
+
+criterio_aprobacion:
+  n_minimo: 300
+  ic95_excluye_cero: true
+  ajuste_por_pruebas: true
+  concluyente: true
+  tramos_positivos_minimo: 3
+  supera_nulo_p95: true
+  estabilidad_minima: 0.5
