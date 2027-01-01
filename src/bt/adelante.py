@@ -48,8 +48,11 @@ def correr(entrada: dict, base: Path = RESULTADOS, specs: Path = Path("specs"), 
     sid = entrada["id"]
     ev = json.loads((base / "evaluaciones" / f"{sid}.json").read_text(encoding="utf-8"))
     spec = resolver_universo(cargar(specs / f"{sid}.yaml"))
-    fin = pd.Timestamp(ev["holdout"]["ventana"][1])
-    desde = (fin + pd.Timedelta(minutes=spec.minutos_por_vela)).isoformat()
+    if ev.get("holdout"):
+        fin = pd.Timestamp(ev["holdout"]["ventana"][1])
+        desde = (fin + pd.Timedelta(minutes=spec.minutos_por_vela)).isoformat()
+    else:  # confirmacion adelante (#202): sin holdout, cuenta desde la evaluación
+        desde = pd.Timestamp(ev["fecha"]).ceil(f"{spec.minutos_por_vela}min").isoformat()
     foto = {"fecha": hoy.isoformat(), "commit": bitacora.commit_actual(), "desde": desde}
     try:
         t = _tramo(spec, cargar_velas, cargar_funding, holdout=True, desde_forzado=desde, nota=f"adelante {sid}")
@@ -61,7 +64,8 @@ def correr(entrada: dict, base: Path = RESULTADOS, specs: Path = Path("specs"), 
     return foto | {
         "ventana": t["ventana"], "n": g["n"], "avgRNeto": g["avgRNeto"], "ic95": g.get("ic95"),
         "maxDrawdownR": t["maxDrawdownR"], "porSimbolo": {s: m["n"] for s, m in t["porSimbolo"].items()},
-        "referencia": {"desarrollo": dev, "holdout": ev["holdout"]["global"]["avgRNeto"]},
+        "referencia": {"desarrollo": dev,
+                       "holdout": ev["holdout"]["global"]["avgRNeto"] if ev.get("holdout") else None},
         "lectura": lec, "sugerencia": sug, "filas": t["filas"],
     }
 

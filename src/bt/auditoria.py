@@ -144,12 +144,28 @@ def _es_aprobada(ev: dict) -> bool:
     return ev.get("veredicto") in ("APROBADA", "OBSERVACION") and not ev.get("soloMedicion")
 
 
+def es_observacion_adelante(ev: dict) -> bool:
+    """Spec `solo_desarrollo` sin madre que pasó TODO el criterio de desarrollo (#202, Felipe 2027-01-01).
+
+    No tiene holdout: puede ir a approved.json como `observacion` con `confirmacion: adelante`, y se
+    confirma con la prueba hacia adelante. Sólo si el único motivo es el holdout no mirado."""
+    criterios = ev.get("criterios") or []
+    return (ev.get("veredicto") == "NO_CONCLUYENTE" and bool(ev.get("soloDesarrollo"))
+            and not (ev.get("spec") or {}).get("madre")
+            and bool(criterios) and all(c.get("ok") for c in criterios)
+            and all("solo_desarrollo" in m for m in ev.get("motivos") or []))
+
+
 def chequear_aprobadas(raiz: Path, evs: dict[str, dict]) -> Chequeo:
     ruta = raiz / "results" / "approved.json"
-    en_archivo = {e["id"] for e in json.loads(ruta.read_text())["estrategias"]} if ruta.exists() else set()
+    entradas = json.loads(ruta.read_text())["estrategias"] if ruta.exists() else []
+    en_archivo = {e["id"] for e in entradas}
     aprobadas = {sid for sid, ev in evs.items() if _es_aprobada(ev)}
+    adelante = {e["id"] for e in entradas if e.get("confirmacion") == "adelante"}
     problemas = [f"{s}: está en approved.json sin evaluación APROBADA u OBSERVACION"
-                 for s in sorted(en_archivo - aprobadas)]
+                 for s in sorted(en_archivo - aprobadas - adelante)]
+    problemas += [f"{s}: confirmacion adelante sin una evaluación solo_desarrollo que pase todo el criterio"
+                  for s in sorted(adelante) if not es_observacion_adelante(evs.get(s) or {})]
     avisos = [f"{s}: aprobada/observación pero no está en approved.json (¿PR pendiente?)"
               for s in sorted(aprobadas - en_archivo)]
     estado = FALLA if problemas else AVISO if avisos else OK

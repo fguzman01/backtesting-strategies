@@ -146,6 +146,15 @@ fuera del cero, una observación es *candidata a subir*; si queda negativa, cual
 *candidata a bajar*. Es una sugerencia: el nivel lo cambia Felipe por PR (`results/reports/adelante.md`,
 y el auditor lo avisa).
 
+**Observación sin holdout (`confirmacion: adelante`, Felipe, 2027-01-01, #202).** Una spec `solo_desarrollo`
+sin madre que pasa TODO el criterio de desarrollo (incluido el ajuste por pruebas de su familia) puede ir a
+`approved.json` como `observacion` (sólo paper) con `confirmacion: adelante` y el holdout vacío. Es el camino
+que #202 dejó escrito para tendencia («lo que pase desarrollo se confirma hacia adelante, no con el holdout
+ya mirado 3 veces»). La prueba hacia adelante cuenta desde la fecha de la evaluación. Nunca entra sola: la pone
+una persona con `python -m bt.evaluar --observacion-adelante <id>` y Felipe la fusiona por PR; el auditor falla
+si la evaluación no cumple. Para subir a `aprobada` valen los mismos umbrales que cualquier observación
+(≥ 6 meses hacia adelante, ≥ 100 trades, avgR − 2 EE > 0).
+
 ## Estabilidad de parámetros (desde 2026-11-03)
 
 Si una estrategia pasa desarrollo, antes de mirar el holdout se corre otra vez en desarrollo con

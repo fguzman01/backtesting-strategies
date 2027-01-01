@@ -510,3 +510,30 @@ def test_paridad_cupo_sin_archivo_ok_y_formato_roto_avisa(tmp_path):
     d.mkdir(parents=True)
     (d / "paridad-cupo.md").write_text("otra cosa")
     assert auditoria.chequear_paridad_cupo(tmp_path).estado == AVISO
+
+
+def _ev_adelante(sid="2026-12-31-a", **extra):
+    e = ev(sid=sid, veredicto="NO_CONCLUYENTE", dev_ok=True)
+    e["motivos"] = ["holdout no mirado (solo_desarrollo): sin holdout no hay veredicto de aprobación"]
+    return e | {"soloDesarrollo": True, "soloMedicion": True} | extra
+
+
+def test_observacion_adelante_entra_a_approved_sin_falla(repo):
+    escribir_ev(repo, _ev_adelante())
+    entrada = {"id": "2026-12-31-a", "nivel": "observacion", "confirmacion": "adelante"}
+    (repo / "results" / "approved.json").write_text(json.dumps({"estrategias": [entrada]}))
+    assert por_nombre(auditoria.auditar(repo))["approved.json coincide con las evaluaciones"].estado == OK
+
+
+def test_observacion_adelante_exige_pasar_todo_y_sin_madre(repo):
+    malo = _ev_adelante("2026-12-31-b")
+    malo["criterios"].append({"criterio": "ajustado", "valor": "-0.01", "ok": False})
+    escribir_ev(repo, malo)
+    con_madre = _ev_adelante("2026-12-31-c")
+    con_madre["spec"] = con_madre["spec"] | {"madre": {"nombre": "m"}}
+    escribir_ev(repo, con_madre)
+    entradas = [{"id": s, "nivel": "observacion", "confirmacion": "adelante"} for s in ("2026-12-31-b", "2026-12-31-c")]
+    (repo / "results" / "approved.json").write_text(json.dumps({"estrategias": entradas}))
+    c = por_nombre(auditoria.auditar(repo))["approved.json coincide con las evaluaciones"]
+    assert c.estado == FALLA and len(c.detalle) == 2
+    assert not auditoria.es_observacion_adelante(_ev_adelante() | {"veredicto": "RECHAZADA"})
