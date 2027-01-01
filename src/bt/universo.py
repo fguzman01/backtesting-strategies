@@ -31,6 +31,7 @@ import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from bt import tradfi
 from bt.data import _get
 
 S3 = "https://s3-ap-northeast-1.amazonaws.com/data.binance.vision"
@@ -46,21 +47,13 @@ PRIMER_MES = "2019-12"  # los perpetuos USDT empiezan en sep-2019
 ESTABLES = {"USDC", "BUSD", "TUSD", "FDUSD", "USDP", "DAI", "EUR", "GBP", "AEUR", "USDE", "PYUSD", "UST", "USTC"}
 
 
-# Perpetuos de activos tradicionales (acciones, ETF, materias primas, oro tokenizado) que Binance lista
-# desde 2025: cotizan con horario de mercado y otra dinámica. El universo por defecto es CRIPTO; una
-# pregunta sobre estos va con lista fija. Lista a mano (no hay un campo en los datos históricos que lo
-# diga): revisarla cuando aparezcan nuevos en el top. Revisados el 2026-11-20 (fuentes):
-# SPCX = SpaceX, pre-IPO y luego perpetuo TradFi sobre Nasdaq (crypto.news, 2026-05/06);
-# SNXX = ETF 2x sobre SNDK de Tradr (crypto.news, lanzamiento de perpetuos de acciones);
-# DRAM = índice TradFi del ETF de memoria de Roundhill (DefiLlama RWA perps «binance:dramusdt»,
-# Coinalyze); es la evidencia menos directa, pero igual no es cripto.
-NO_CRIPTO = {
-    "XAU", "XAG", "PAXG", "XAUT", "CL", "BZ",                              # metales y petróleo
-    "NVDA", "TSLA", "GOOGL", "INTC", "MRVL", "MSTR", "MU", "CRCL", "SNDK",  # acciones EE. UU.
-    "SAMSUNG", "SKHYNIX", "SKHY",                                           # acciones Corea
-    "QQQ", "SOXL", "SOXS", "EWY", "KORU",                                   # ETF
-    "SPCX", "DRAM", "SNXX",                                                 # SpaceX, ETF memoria, ETF 2x SNDK
-}
+# Perpetuos de activos tradicionales (acciones, ETF, materias primas, oro tokenizado, divisas) que Binance
+# lista desde fines de 2025: cotizan con horario de mercado y otra dinámica. El universo por defecto es
+# CRIPTO. La lista es una sola y vive en `bt.tradfi` (hasta 2027-01-01 había otra acá, revisada a mano el
+# 2026-11-20, que se quedó atrás: AMD, NBIS, META, SPY, AAPL, TQQQ y otros entraron al top de 2026-08 a
+# 2026-12). No hay un campo en los datos históricos que lo diga: cuando entra al top un perpetuo listado
+# desde `bt.tradfi.INICIO_TRADFI` que no está clasificado, lo frena el auditor.
+NO_CRIPTO = tradfi.SIMBOLOS_NO_CRIPTO
 
 
 def es_candidato(simbolo: str) -> bool:
@@ -178,7 +171,8 @@ def fechas_listado(
     en la bajada quedan fuera y se reintentan en la próxima corrida. Los listados del mes en curso aún
     no tienen zip mensual y entran el mes siguiente."""
     simbolos = listar_simbolos() if simbolos is None else [s for s in simbolos if es_candidato(s)]
-    out = dict(existentes or {})
+    # Los ya conocidos se conservan, salvo los que dejaron de ser candidatos (un no cripto clasificado después).
+    out = {s: f for s, f in (existentes or {}).items() if es_candidato(s)}
     faltan = [s for s in simbolos if s not in out]
     with ThreadPoolExecutor(hilos) as ex:
         for s, f in zip(faltan, ex.map(fecha_listado, faltan), strict=True):

@@ -15,6 +15,9 @@ from __future__ import annotations
 import pandas as pd
 
 CORTE_NO_CRIPTO = pd.Timestamp("2027-01-01", tz="UTC")
+# Primer perpetuo TradFi de Binance (oro, dic-2025; PAXG y XAUT son tokens más viejos y ya están en la lista).
+# Lo listado desde acá puede ser una acción: el auditor exige que esté clasificado antes de entrar al top.
+INICIO_TRADFI = "2025-12-01"
 
 # Metales, energía y divisas (los de `bt.universo.NO_CRIPTO` más los listados después de su revisión).
 MATERIAS_Y_DIVISAS = frozenset({
@@ -53,11 +56,33 @@ ACCIONES_EEUU = frozenset({
     "EWJ", "EWT", "EWY", "EWZ", "EWZS", "EIDO",
 })
 
-# El resto de lo que `bt.universo.NO_CRIPTO` marca como no cripto (no entra en las listas de arriba).
-OTROS_NO_CRIPTO = frozenset({
-    "SAMSUNG", "SKHYNIX", "SKHY", "SOXL", "SOXS", "KORU", "SPCX", "DRAM", "SNXX",
+# El resto de los perpetuos no cripto: tampoco son cripto, pero no entran en las listas de arriba (ver el
+# comentario de `ACCIONES_EEUU`). Sólo nombres seguros; los tickers dudosos los frena el chequeo del auditor
+# cuando entran al top (`bt.auditoria.chequear_universo_tradfi`).
+APALANCADOS = frozenset({  # ETF apalancados o inversos
+    "TQQQ", "SQQQ", "SOXL", "SOXS", "TZA", "UVXY", "TBT", "TMF", "KORU", "NVDL", "TSLL", "MSTU", "AMDL", "MUU",
+    "SNXX", "CSOPSAMSUNG2L", "CSOPSKHYNIX2L",
+    "INTW", "MVLL",  # GraniteShares 2x INTC y 2x MRVL (DefiLlama RWA perps; entraban al top de 2026-12)
+})
+ETF_CRIPTO = frozenset({"IBIT", "BITO", "ZCSH"})  # ETF y fideicomisos sobre cripto: cotizan en bolsa
+PRE_IPO = frozenset({"SPCX", "OPENAI", "ANTHROPIC", "CXMT", "UNITREE", "MOONSHOT", "OURA", "MINIMAX", "ZHIPU"})
+ASIA = frozenset({  # bolsas de Hong Kong, China y Corea
+    "HK0700", "HK1810", "HK0625", "HK0992", "HK1888", "TENCENT", "XIAOMI", "POPMART", "BYD", "KUAISHOU",
+    "MEITUAN", "ZHONGJI", "GIGADEV", "SAMSUNG", "SAMSUNGEM", "SKHYNIX", "SKHY", "HANMI", "HYUNDAI",
+    "KODEX200", "LGELECTRONICS", "NAVER",
+})
+# DRAM: índice TradFi; STRC: preferente de Strategy; WEN: Wendy's (el WEN de Solana nunca tuvo perpetuo
+# en Binance: este se listó en 2026 con las acciones).
+OTROS_NO_CRIPTO = APALANCADOS | ETF_CRIPTO | PRE_IPO | ASIA | frozenset({"DRAM", "STRC", "WEN"})
+
+# Perpetuos listados desde `INICIO_TRADFI` que sí son cripto, revisados uno por uno (anuncio de listado de
+# Binance o prensa cripto) el 2027-01-01. Junto con `SIMBOLOS_NO_CRIPTO` forman lo ya clasificado: lo
+# listado desde `INICIO_TRADFI` que entra al top sin estar en ninguna de las dos lo frena el auditor.
+CRIPTO_REVISADOS = frozenset({
+    "POWER", "CYS", "US", "RAVE", "GUA", "BREV", "SKR", "FIGHT", "OPN", "BSB", "BTW",
 })
 
+# La única lista de perpetuos no cripto: `bt.universo` la excluye del universo cripto.
 SIMBOLOS_NO_CRIPTO = MATERIAS_Y_DIVISAS | ACCIONES_EEUU | OTROS_NO_CRIPTO
 
 
@@ -69,3 +94,18 @@ def base(simbolo: str) -> str:
 
 def es_no_cripto(simbolo: str) -> bool:
     return base(simbolo) in SIMBOLOS_NO_CRIPTO
+
+
+def sin_clasificar(tabla: dict[str, list[str]], listados: dict[str, str]) -> dict[str, list[str]]:
+    """{símbolo: meses} de los que entran a la tabla del universo, se listaron desde `INICIO_TRADFI` y no
+    están clasificados (ni no cripto ni cripto revisado). Un símbolo sin fecha de listado cuenta como nuevo."""
+    out: dict[str, list[str]] = {}
+    for mes, lista in sorted(tabla.items()):
+        for s in lista:
+            b = base(s)
+            if b in SIMBOLOS_NO_CRIPTO or b in CRIPTO_REVISADOS:
+                continue
+            if listados.get(s, INICIO_TRADFI) >= INICIO_TRADFI:
+                out.setdefault(s, []).append(mes)
+    return out
+
