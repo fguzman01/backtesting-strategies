@@ -10,7 +10,9 @@
 
 ## Espera tu decisión
 
-Nada.
+| # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
+|---|---|---|---|---|---|---|
+| [#237](https://github.com/fguzman01/backtesting-strategies/issues/237) | Idea 44: bt.spec/bt.run no le pasan a scalp_1h la serie de BTC (regimen_btc inutilizable) | mejora | P2 | medio | diseñada | aprobar el plan |
 
 ## En marcha
 
@@ -18,7 +20,6 @@ Nada.
 |---|---|---|---|---|---|
 | [#112](https://github.com/fguzman01/backtesting-strategies/issues/112) | Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision | mejora | P2 | medio | en-curso |
 | [#204](https://github.com/fguzman01/backtesting-strategies/issues/204) | Abrir intradía cuando cierre #185: SCALP_1H e idea 44 primero | mejora | P2 | medio | en-curso |
-| [#237](https://github.com/fguzman01/backtesting-strategies/issues/237) | Idea 44: bt.spec/bt.run no le pasan a scalp_1h la serie de BTC (regimen_btc inutilizable) | mejora | P2 | bajo | aprobada |
 
 ## Requiere sesión con Felipe
 
