@@ -31,12 +31,13 @@ def correr(
     estrategia: str, df: pd.DataFrame, *, simbolo: str, intervalo: str, mercado: str = "futures",
     desde=None, hasta=None, holdout: bool = False, cfg: Config | None = None, params: dict | None = None,
     nota: str | None = None, funding: pd.Series | None = None, intrabar: pd.DataFrame | None = None,
+    corte_no_cripto=None,
 ) -> Resultado:
     cfg = cfg or Config()
     params = params or {}
     desde = _ts(desde) if desde is not None else df.index[0]
     hasta = _ts(hasta) if hasta is not None else df.index[-1] + pd.Timedelta(1, "ns")
-    v = resolver_ventana(desde, hasta, holdout)
+    v = resolver_ventana(desde, hasta, holdout, corte_no_cripto)
     avisos = [v.aviso] if v.aviso else []
 
     # Velas posteriores a la ventana no existen para la corrida: una posición abierta al final queda
@@ -91,7 +92,7 @@ def correr_corte(
     estrategia: str, velas: dict[str, pd.DataFrame], *, miembros: dict[str, list[str]] | None = None,
     intervalo: str, mercado: str = "futures", desde=None, hasta=None, holdout: bool = False,
     cfg: Config | None = None, params: dict | None = None, nota: str | None = None,
-    funding: dict[str, pd.Series] | None = None,
+    funding: dict[str, pd.Series] | None = None, corte_no_cripto=None,
 ) -> dict[str, Resultado]:
     """Estrategia de corte transversal: `senales_corte(velas, miembros, **params)` ve todos los
     símbolos alineados por fecha y devuelve un DataFrame de señales por símbolo. Desde ahí cada
@@ -103,7 +104,7 @@ def correr_corte(
     fin = max(df.index[-1] for df in velas.values())
     desde = _ts(desde) if desde is not None else inicio
     hasta = _ts(hasta) if hasta is not None else fin + pd.Timedelta(1, "ns")
-    v = resolver_ventana(desde, hasta, holdout)
+    v = resolver_ventana(desde, hasta, holdout, corte_no_cripto)
 
     # Sin velas posteriores a la ventana (igual que `correr`); el ranking de `t` sólo ve hasta `t`.
     recortadas = {s: df[df.index < v.hasta] for s, df in velas.items()}

@@ -37,16 +37,31 @@ def clasificar(desde, hasta) -> str:
     return "mixto"
 
 
-def resolver_ventana(desde, hasta, holdout: bool = False) -> Ventana:
+def resolver_ventana(desde, hasta, holdout: bool = False, corte_no_cripto=None) -> Ventana:
     """Aplica la regla del holdout a una ventana pedida.
 
     - `holdout=False` (default): si la ventana cruza el corte se recorta en `HOLDOUT_DESDE`, con aviso.
       Recortar en silencio sería peor que fallar: daría un número correcto sobre otra ventana.
     - `holdout=True`: se respeta la ventana y se avisa que el holdout se mira una sola vez.
+    - `corte_no_cripto` (specs con `ventana_no_cripto`, #240): perpetuos TradFi sin historia antes de
+      `HOLDOUT_DESDE`. El desarrollo va hasta ese corte fijo (`bt.tradfi.CORTE_NO_CRIPTO`) y nunca lo
+      pasa; no hay holdout que mirar.
     """
     desde, hasta = _ts(desde), _ts(hasta)
     if desde >= hasta:
         raise ValueError(f"ventana vacía: {desde} → {hasta}")
+    if corte_no_cripto is not None:
+        if holdout:
+            raise ValueError(
+                "una ventana no cripto no tiene holdout: lo posterior al corte es la prueba hacia adelante"
+            )
+        corte = _ts(corte_no_cripto)
+        if desde >= corte:
+            raise ValueError(f"la ventana empieza después del corte no cripto ({corte.date().isoformat()})")
+        if hasta <= corte:
+            return Ventana(desde, hasta, "desarrollo-no-cripto")
+        return Ventana(desde, corte, "desarrollo-no-cripto",
+                       f"Ventana no cripto recortada en {corte.date().isoformat()} (corte fijo, #240).")
     iso = HOLDOUT_DESDE.date().isoformat()
     if hasta <= HOLDOUT_DESDE:
         return Ventana(desde, hasta, "desarrollo")

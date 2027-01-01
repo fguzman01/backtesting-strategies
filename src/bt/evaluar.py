@@ -108,6 +108,11 @@ def _tramo(spec: Spec, cargar_velas: CargarVelas, cargar_funding: CargarFunding,
     if hasta_forzado is not None:
         hasta = hasta_forzado
     nota = nota or f"evaluacion {spec.id} ({'holdout' if holdout else 'desarrollo'})"
+    corte_nc = None
+    if spec.ventana_no_cripto:
+        from bt.tradfi import CORTE_NO_CRIPTO
+
+        corte_nc = CORTE_NO_CRIPTO
     por_simbolo: dict[str, list[Trade]] = {}
     opt_por_simbolo: dict[str, list[Trade]] = {}
     datos: dict = {}
@@ -155,7 +160,7 @@ def _tramo(spec: Spec, cargar_velas: CargarVelas, cargar_funding: CargarFunding,
             rs = run.correr_corte(
                 spec.modulo, velas_c, miembros=spec.miembros, intervalo=spec.intervalo, mercado=spec.mercado,
                 desde=desde, hasta=hasta, holdout=holdout, cfg=spec.cfg, params=spec.params, nota=nota,
-                funding=fund_c,
+                funding=fund_c, corte_no_cripto=corte_nc,
             )
         except (ValueError, FileNotFoundError) as e:
             if not spec.tolerante:
@@ -178,7 +183,7 @@ def _tramo(spec: Spec, cargar_velas: CargarVelas, cargar_funding: CargarFunding,
                 r = run.correr(
                     spec.modulo, df, simbolo=s, intervalo=spec.intervalo, mercado=spec.mercado, desde=desde,
                     hasta=hasta, holdout=holdout, cfg=spec.cfg, params=spec.params, funding=fund, nota=nota,
-                    intrabar=_m1(s),
+                    intrabar=_m1(s), corte_no_cripto=corte_nc,
                 )
         except (ValueError, FileNotFoundError) as e:
             # Con universo dinámico, un retirado puede no tener velas en este tramo: no es un error.
