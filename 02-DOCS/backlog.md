@@ -28,10 +28,10 @@ Nada.
 |---|---|---|---|---|---|
 | [#161](https://github.com/fguzman01/backtesting-strategies/issues/161) | Medir el costo de ejecución real de T7 (entrada/stop de la demo vs. paper) antes de encender el real | investigacion | P1 | medio | requiere-sesion |
 | [#189](https://github.com/fguzman01/backtesting-strategies/issues/189) | El informe del bot debe traer paperOnly/aptaReal para que el chequeo de nivel deje de dar «sin dato» | mejora | P2 | bajo | requiere-sesion |
-| [#240](https://github.com/fguzman01/backtesting-strategies/issues/240) | Ventana de desarrollo propia para perpetuos no cripto (idea 53) | mejora | P2 | — | requiere-sesion |
 
 ## Hechas (últimas 20)
 
+- [#240](https://github.com/fguzman01/backtesting-strategies/issues/240) Ventana de desarrollo propia para perpetuos no cripto (idea 53) (2027-01-01)
 - [#219](https://github.com/fguzman01/backtesting-strategies/issues/219) Specs de evento: usar salida tenencia_fija en la plantilla y en las próximas specs (2027-01-01)
 - [#191](https://github.com/fguzman01/backtesting-strategies/issues/191) bt.auditoria: leer paridad-cupo.md y avisar si el backtest queda fuera del IC del paper o el reporte tiene > 14 días (2027-01-01)
 - [#230](https://github.com/fguzman01/backtesting-strategies/issues/230) Intradía 2/2: pasar entrada_cruce/puertas a la spec y admitir intrabar en 1h (paso 2 de #204) (2026-12-31)
@@ -51,7 +51,6 @@ Nada.
 - [#158](https://github.com/fguzman01/backtesting-strategies/issues/158) Confirmar el secreto BOT_REPO_TOKEN antes del lunes 14-dic (primera corrida de paridad-cupo) (2026-12-14)
 - [#152](https://github.com/fguzman01/backtesting-strategies/issues/152) Agregar las métricas de futuros por vela (media/percentil de todas las filas del día) para la idea 30 (2026-12-14)
 - [#157](https://github.com/fguzman01/backtesting-strategies/issues/157) Decidir cómo se refleja en la factory la excepción de T7 apta para real (approved.json dice «sólo paper») (2026-12-13)
-- [#137](https://github.com/fguzman01/backtesting-strategies/issues/137) Cola de ideas vacía por 4 corridas del explorador: decidir una familia nueva o reabrir una en pausa (2026-12-13)
 
 ## Descartadas (últimas 20)
 
