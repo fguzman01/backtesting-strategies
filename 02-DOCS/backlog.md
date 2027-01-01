@@ -21,7 +21,6 @@ Nada.
 | [#204](https://github.com/fguzman01/backtesting-strategies/issues/204) | Abrir intradía cuando cierre #185: SCALP_1H e idea 44 primero | mejora | P2 | medio | en-curso |
 | [#218](https://github.com/fguzman01/backtesting-strategies/issues/218) | Anotar que ninguna salida alternativa mejora a T7 (idea 49) y corregir el texto engañoso de ideas.md | investigacion | P2 | bajo | en-curso |
 | [#237](https://github.com/fguzman01/backtesting-strategies/issues/237) | Idea 44: bt.spec/bt.run no le pasan a scalp_1h la serie de BTC (regimen_btc inutilizable) | mejora | P2 | bajo | aprobada |
-| [#240](https://github.com/fguzman01/backtesting-strategies/issues/240) | Ventana de desarrollo propia para perpetuos no cripto (idea 53) | mejora | P2 | — | aprobada |
 
 ## Requiere sesión con Felipe
 
@@ -29,6 +28,7 @@ Nada.
 |---|---|---|---|---|---|
 | [#161](https://github.com/fguzman01/backtesting-strategies/issues/161) | Medir el costo de ejecución real de T7 (entrada/stop de la demo vs. paper) antes de encender el real | investigacion | P1 | medio | requiere-sesion |
 | [#189](https://github.com/fguzman01/backtesting-strategies/issues/189) | El informe del bot debe traer paperOnly/aptaReal para que el chequeo de nivel deje de dar «sin dato» | mejora | P2 | bajo | requiere-sesion |
+| [#240](https://github.com/fguzman01/backtesting-strategies/issues/240) | Ventana de desarrollo propia para perpetuos no cripto (idea 53) | mejora | P2 | — | requiere-sesion |
 
 ## Hechas (últimas 20)
 
