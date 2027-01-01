@@ -114,6 +114,10 @@ sola. Usá la duración de la madre en `results/evaluaciones/` como referencia, 
 tiene sentido con operaciones más largas, no la fuerces: anotalo en `ideas.md` para que Felipe
 decida sobre el alcance.
 
+**Specs de evento con tope de velas como salida:** si la salida ES el tope (`timeout_velas`, p. ej. «mantener
+N velas»), declará `salida: tenencia_fija` en la spec: así la auditoría no avisa por «timeout alto». Si no es una
+tenencia fija y aun así se espera mucho timeout, justificalo con `timeout_diagnosticado` (una frase).
+
 ### 4. Construir (TDD)
 - Reusá una estrategia existente si la idea es la misma regla con otros parámetros: entonces no hay
   módulo nuevo, sólo la spec.

@@ -260,6 +260,12 @@ def test_salida_tenencia_fija_no_avisa(repo):
     sid = next(iter(auditoria._evaluaciones(repo)))
     escribir_spec(repo, {**SPEC, "id": sid, "salida": "tenencia_fija"})
     assert por_nombre(auditoria.auditar(repo))[nombre].estado == OK
+    # Spec de evento con 90 % de timeout: con tenencia_fija tampoco avisa; sin ella, sí.
+    e["desarrollo"]["global"]["porMotivo"] = {"TIMEOUT": 90, "SL": 10}
+    escribir_ev(repo, e)
+    assert por_nombre(auditoria.auditar(repo))[nombre].estado == OK
+    escribir_spec(repo, {**SPEC, "id": sid})
+    assert por_nombre(auditoria.auditar(repo))[nombre].estado == AVISO
 
 
 def test_otro_caso_sigue_avisando_si_otra_esta_diagnosticada():
