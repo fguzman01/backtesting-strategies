@@ -21,6 +21,7 @@ Nada.
 | [#204](https://github.com/fguzman01/backtesting-strategies/issues/204) | Abrir intradía cuando cierre #185: SCALP_1H e idea 44 primero | mejora | P2 | medio | en-curso |
 | [#218](https://github.com/fguzman01/backtesting-strategies/issues/218) | Anotar que ninguna salida alternativa mejora a T7 (idea 49) y corregir el texto engañoso de ideas.md | investigacion | P2 | bajo | en-curso |
 | [#237](https://github.com/fguzman01/backtesting-strategies/issues/237) | Idea 44: bt.spec/bt.run no le pasan a scalp_1h la serie de BTC (regimen_btc inutilizable) | mejora | P2 | bajo | aprobada |
+| [#240](https://github.com/fguzman01/backtesting-strategies/issues/240) | Ventana de desarrollo propia para perpetuos no cripto (idea 53) | mejora | P2 | — | aprobada |
 
 ## Requiere sesión con Felipe
 
