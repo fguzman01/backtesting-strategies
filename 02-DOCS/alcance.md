@@ -45,6 +45,10 @@ conocido" (otros símbolos, otras temporalidades dentro del rango) e "idea nueva
 
 ## Decisiones de alcance (Felipe)
 
+- **2027-01-01 · Excepción para UNA spec: `2027-01-01-trend1d-tope-28d`** (TREND_1D con tope de 28 días) se juzga con
+  mediana ≤ 28 días en vez de 14. El tope sigue en 28 días y el alcance general no cambia. Se declara en la spec con
+  `excepcion_alcance` (quién, cuándo, por qué); `bt.spec` sólo la acepta si la decidió Felipe.
+
 - **2026-11-17 · Se amplía el horizonte a trades de hasta 4 semanas** (mediana ≤ 14 días, tope ≤ 28). Motivo: en 17
   días se evaluaron 8 estrategias y sólo pasó una; a 5m–1d con trades de horas la comisión (0,2 % ida y vuelta) se
   come casi todo, y lo que tiene mejor evidencia en cripto (momentum y tendencia a semanas) quedaba afuera o en el

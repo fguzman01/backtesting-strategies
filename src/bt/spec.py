@@ -127,6 +127,13 @@ class Spec:
     datos: tuple[str, ...] = ()  # datos auxiliares que la estrategia recibe como columnas extra (DATOS_AUXILIARES)
     intrabar: str | None = None  # `1m`: el motor resuelve stop/objetivo y la entrada al cruce con velas de 1m (#204)
     comision_en_r: dict | None = None  # {esperada, por_que_supera}: obligatoria con `intrabar` (#204)
+    # Excepción de alcance decidida por Felipe para UNA spec (2027-01-01): {mediana_max_dias, decidio, fecha, motivo}
+    excepcion_alcance: dict | None = None
+
+    @property
+    def mediana_max_dias(self) -> float:
+        """Duración mediana máxima que se le exige: la del alcance, o la de su excepción (nunca > tope)."""
+        return float((self.excepcion_alcance or {}).get("mediana_max_dias", DURACION_MEDIANA_MAX_DIAS))
 
     @property
     def tolerante(self) -> bool:
@@ -384,7 +391,8 @@ def desde_dict(d: dict, ruta: Path | None = None) -> Spec:
                 madre=madre, max_por_direccion=cupo, pruebas_previas=previas, dinamico_top=top,
                 listados_ventana=ventana_lis, medicion=bool(d.get("medicion", False)), solo_desarrollo=solo_desarrollo,
                 ventana_no_cripto=ventana_nc,
-                datos=tuple(datos_aux), intrabar=intrabar, comision_en_r=comision)
+                datos=tuple(datos_aux), intrabar=intrabar, comision_en_r=comision,
+                excepcion_alcance=_excepcion_alcance(d))
 
 
 def _validar_ventana_no_cripto(d: dict, simbolos: list[str], top, ventana_lis, historia_spot_pedida: bool) -> None:
@@ -423,3 +431,26 @@ def cargar(ruta: Path | str) -> Spec:
 
 def listar(directorio: Path = Path("specs")) -> list[Path]:
     return sorted(p for p in directorio.glob("*.yaml") if p.name != "PLANTILLA.yaml")
+
+
+def _excepcion_alcance(d: dict) -> dict | None:
+    """`excepcion_alcance`: Felipe permite a UNA spec una duración mediana mayor que la del alcance (2027-01-01).
+
+    Nunca pasa del tope de `TIMEOUT_MAX_DIAS`, y tiene que decir quién la decidió, cuándo y por qué."""
+    e = d.get("excepcion_alcance")
+    if e is None:
+        return None
+    if not isinstance(e, dict):
+        raise SpecInvalida("`excepcion_alcance` tiene que ser un diccionario "
+                           "(mediana_max_dias, decidio, fecha, motivo)")
+    faltan = [k for k in ("mediana_max_dias", "decidio", "fecha", "motivo") if not e.get(k)]
+    if faltan:
+        raise SpecInvalida(f"`excepcion_alcance` necesita {faltan}")
+    if str(e["decidio"]).strip().lower() != "felipe":
+        raise SpecInvalida("`excepcion_alcance` sólo la decide Felipe (alcance.md)")
+    m = float(e["mediana_max_dias"])
+    if not DURACION_MEDIANA_MAX_DIAS < m <= TIMEOUT_MAX_DIAS:
+        raise SpecInvalida(f"excepcion_alcance.mediana_max_dias tiene que estar entre {DURACION_MEDIANA_MAX_DIAS} "
+                           f"(excluido) y {TIMEOUT_MAX_DIAS}")
+    pd.Timestamp(str(e["fecha"]))
+    return {"mediana_max_dias": m, "decidio": "Felipe", "fecha": str(e["fecha"]), "motivo": str(e["motivo"]).strip()}

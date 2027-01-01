@@ -406,9 +406,11 @@ def _criterios_desarrollo(spec: Spec, d: dict, n_pruebas: int = 1) -> list[dict]
                     "valor": f"{g['avgRNeto']:+.3f} vs p95 {p95:+.3f}" if p95 is not None else "sin nulo",
                     "ok": p95 is not None and g["avgRNeto"] > p95})
     dm = d["duracionMedianaDias"]
-    out.append({"criterio": f"alcance: duración mediana ≤ {DURACION_MEDIANA_MAX_DIAS} días",
+    tope = spec.mediana_max_dias
+    excepcion = " (excepción de Felipe)" if tope != DURACION_MEDIANA_MAX_DIAS else ""
+    out.append({"criterio": f"alcance: duración mediana ≤ {tope:g} días{excepcion}",
                 "valor": f"{dm:.1f} días" if dm is not None else "—",
-                "ok": dm is not None and dm <= DURACION_MEDIANA_MAX_DIAS})
+                "ok": dm is not None and dm <= tope})
     return out
 
 
