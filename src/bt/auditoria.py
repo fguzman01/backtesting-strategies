@@ -40,6 +40,7 @@ EVALUACIONES_CON_HOLDOUT_MAX = 10
 MIRADAS_HOLDOUT_FAMILIA_MAX = 3
 MARGEN_AL_BORDE_R = 0.03
 MAX_TIMEOUT_PCT = 0.5
+REPORTE_CUPO_DIAS_MAX = 14  # el workflow paridad-cupo.yml corre semanal: más viejo que esto, no corrió
 PRUEBAS_FAMILIA_SIN_POSITIVAS = 5  # familia con tantas pruebas y ninguna positiva: aviso de rotación
 
 
@@ -564,6 +565,48 @@ def chequear_pruebas_familia(evs: dict[str, dict]) -> Chequeo:
     return Chequeo("Pruebas por familia", "reglas-de-medicion.md", estado, detalle or ["sin evaluaciones"])
 
 
+_NUM = r"([+-]?\d+(?:\.\d+)?)"
+_LINEA_CUPO = re.compile(
+    r"^- `(?P<id>[^`]+)`.*?backtest n=\d+ " + _NUM + r" \[" + _NUM + r", " + _NUM + r"\]"
+    r" · paper n=\d+ " + _NUM + r" \[(?P<plo>[+-]?\d+(?:\.\d+)?), (?P<phi>[+-]?\d+(?:\.\d+)?)\]"
+)
+
+
+def chequear_paridad_cupo(raiz: Path, hoy=None) -> Chequeo:
+    """Paridad del cupo (3 por dirección): ¿el reporte está al día y el backtest cae dentro del IC del paper?
+    Sólo avisa; si el formato cambia, dice que no pudo leerlo."""
+    import datetime as dt
+
+    nombre, regla = "Paridad del cupo con el paper", "results/reports/paridad-cupo.md"
+    ruta = raiz / "results" / "reports" / "paridad-cupo.md"
+    if not ruta.exists():
+        return Chequeo(nombre, regla, OK, ["todavía no hay reporte de paridad del cupo"])
+    texto = ruta.read_text()
+    hoy = hoy or dt.date.today()
+    avisos = []
+    m = re.search(r"Generado .*? el (\d{4}-\d{2}-\d{2})", texto)
+    if not m:
+        return Chequeo(nombre, regla, AVISO, ["no se pudo leer la fecha del reporte (formato cambiado)"])
+    edad = (hoy - dt.date.fromisoformat(m.group(1))).days
+    if edad > REPORTE_CUPO_DIAS_MAX:
+        avisos.append(f"el reporte es del {m.group(1)} ({edad} días; máximo {REPORTE_CUPO_DIAS_MAX}): "
+                      "revisá que paridad-cupo.yml esté corriendo")
+    lineas = 0
+    for linea in texto.splitlines():
+        lm = _LINEA_CUPO.match(linea)
+        if not lm:
+            continue
+        lineas += 1
+        backtest, plo, phi = float(lm.group(2)), float(lm.group("plo")), float(lm.group("phi"))
+        if not plo <= backtest <= phi:
+            avisos.append(f"{lm.group('id')}: el backtest con cupo ({backtest:+.3f}) queda fuera del IC del paper "
+                          f"[{plo:+.3f}, {phi:+.3f}]")
+    if not lineas:
+        avisos.append("no se pudo leer ninguna línea de «Paridad con el cupo» (formato cambiado)")
+    return Chequeo(nombre, regla, AVISO if avisos else OK,
+                   avisos or [f"reporte del {m.group(1)}; {lineas} línea(s) dentro del IC del paper"])
+
+
 def auditar(raiz: Path = Path(".")) -> list[Chequeo]:
     evs = _evaluaciones(raiz)
     ruta_b = raiz / "results" / "mediciones.jsonl"
@@ -590,6 +633,7 @@ def auditar(raiz: Path = Path(".")) -> list[Chequeo]:
         chequear_paper(raiz),
         chequear_nivel_bot(raiz),
         chequear_adelante(raiz),
+        chequear_paridad_cupo(raiz),
         chequear_estabilidad(evs),
         chequear_revisiones(raiz, evs),
     ]

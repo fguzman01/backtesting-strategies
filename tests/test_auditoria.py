@@ -459,3 +459,48 @@ def test_cribado_madre_control_negativo_con_las_4_variantes_de_t7():
 
     assert all(i in evs and not supera_a_la_madre(evs[i]) for i in ids)
     assert auditoria.chequear_cribado_madre(raiz, evs).estado == OK  # el texto vigente ya dice «no pasa»
+
+
+_CUPO = """# Paridad del cupo con el paper del bot
+
+Generado por `paridad-cupo.yml` el {fecha}. Sólo medición: no cambia veredictos.
+
+### Paridad con el cupo del bot (3 por dirección)
+
+- `2026-11-02-trend4h-tope-7d` (TREND_4H_T7), 2026-11-02 → 2026-12-28, cupo 3 por dirección: """ + (
+    "backtest n=38 {bt} [-0.363, +0.739] · paper n=38 +0.224 [-0.379, +0.827]\n"
+)
+
+
+def _reporte_cupo(tmp_path, fecha="2026-12-28", bt="+0.188"):
+    d = tmp_path / "results" / "reports"
+    d.mkdir(parents=True)
+    (d / "paridad-cupo.md").write_text(_CUPO.format(fecha=fecha, bt=bt))
+
+
+def test_paridad_cupo_fresco_y_dentro_del_ic_ok(tmp_path):
+    import datetime as dt
+    _reporte_cupo(tmp_path)
+    assert auditoria.chequear_paridad_cupo(tmp_path, hoy=dt.date(2026, 12, 31)).estado == OK
+
+
+def test_paridad_cupo_viejo_avisa(tmp_path):
+    import datetime as dt
+    _reporte_cupo(tmp_path, fecha="2026-12-11")
+    c = auditoria.chequear_paridad_cupo(tmp_path, hoy=dt.date(2026, 12, 31))
+    assert c.estado == AVISO and "20 días" in c.detalle[0]
+
+
+def test_paridad_cupo_backtest_fuera_del_ic_avisa(tmp_path):
+    import datetime as dt
+    _reporte_cupo(tmp_path, bt="+0.900")
+    c = auditoria.chequear_paridad_cupo(tmp_path, hoy=dt.date(2026, 12, 31))
+    assert c.estado == AVISO and "fuera del IC del paper" in c.detalle[0]
+
+
+def test_paridad_cupo_sin_archivo_ok_y_formato_roto_avisa(tmp_path):
+    assert auditoria.chequear_paridad_cupo(tmp_path).estado == OK
+    d = tmp_path / "results" / "reports"
+    d.mkdir(parents=True)
+    (d / "paridad-cupo.md").write_text("otra cosa")
+    assert auditoria.chequear_paridad_cupo(tmp_path).estado == AVISO
