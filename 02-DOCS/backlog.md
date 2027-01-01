@@ -10,9 +10,7 @@
 
 ## Espera tu decisión
 
-| # | Tarea | Tipo | Prio | Riesgo | Estado | Qué decidir |
-|---|---|---|---|---|---|---|
-| [#219](https://github.com/fguzman01/backtesting-strategies/issues/219) | Specs de evento: usar salida tenencia_fija en la plantilla y en las próximas specs | mejora | P3 | bajo | en-revision | fusionar o rechazar el PR |
+Nada.
 
 ## En marcha
 
@@ -33,6 +31,7 @@
 
 ## Hechas (últimas 20)
 
+- [#219](https://github.com/fguzman01/backtesting-strategies/issues/219) Specs de evento: usar salida tenencia_fija en la plantilla y en las próximas specs (2027-01-01)
 - [#191](https://github.com/fguzman01/backtesting-strategies/issues/191) bt.auditoria: leer paridad-cupo.md y avisar si el backtest queda fuera del IC del paper o el reporte tiene > 14 días (2027-01-01)
 - [#230](https://github.com/fguzman01/backtesting-strategies/issues/230) Intradía 2/2: pasar entrada_cruce/puertas a la spec y admitir intrabar en 1h (paso 2 de #204) (2026-12-31)
 - [#202](https://github.com/fguzman01/backtesting-strategies/issues/202) Reabrir la familia tendencia con presupuesto de pruebas y alternancia mejorar/nuevo (2026-12-30)
@@ -52,7 +51,6 @@
 - [#152](https://github.com/fguzman01/backtesting-strategies/issues/152) Agregar las métricas de futuros por vela (media/percentil de todas las filas del día) para la idea 30 (2026-12-14)
 - [#157](https://github.com/fguzman01/backtesting-strategies/issues/157) Decidir cómo se refleja en la factory la excepción de T7 apta para real (approved.json dice «sólo paper») (2026-12-13)
 - [#137](https://github.com/fguzman01/backtesting-strategies/issues/137) Cola de ideas vacía por 4 corridas del explorador: decidir una familia nueva o reabrir una en pausa (2026-12-13)
-- [#117](https://github.com/fguzman01/backtesting-strategies/issues/117) Aclarar `paper.desde` en el informe del bot (btc-signal-web) para la revisión de T7 (2026-12-13)
 
 ## Descartadas (últimas 20)
 
