@@ -5,8 +5,8 @@
 ## Recomendadas para esta semana
 
 1. **#112** Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision
-2. **#126** Confirmar en Actions las métricas de futuros (paso 2 de #112)
-3. **#204** Abrir intradía cuando cierre #185: SCALP_1H e idea 44 primero
+2. **#204** Abrir intradía cuando cierre #185: SCALP_1H e idea 44 primero
+3. **#218** Anotar que ninguna salida alternativa mejora a T7 (idea 49) y corregir el texto engañoso de ideas.md
 
 ## Espera tu decisión
 
@@ -17,7 +17,6 @@ Nada.
 | # | Tarea | Tipo | Prio | Riesgo | Estado |
 |---|---|---|---|---|---|
 | [#112](https://github.com/fguzman01/backtesting-strategies/issues/112) | Bajar las métricas de futuros (open interest, largos/cortos, volumen de compradores) de data.binance.vision | mejora | P2 | medio | en-curso |
-| [#126](https://github.com/fguzman01/backtesting-strategies/issues/126) | Confirmar en Actions las métricas de futuros (paso 2 de #112) | mejora | P2 | bajo | en-curso |
 | [#204](https://github.com/fguzman01/backtesting-strategies/issues/204) | Abrir intradía cuando cierre #185: SCALP_1H e idea 44 primero | mejora | P2 | medio | en-curso |
 | [#218](https://github.com/fguzman01/backtesting-strategies/issues/218) | Anotar que ninguna salida alternativa mejora a T7 (idea 49) y corregir el texto engañoso de ideas.md | investigacion | P2 | bajo | en-curso |
 | [#237](https://github.com/fguzman01/backtesting-strategies/issues/237) | Idea 44: bt.spec/bt.run no le pasan a scalp_1h la serie de BTC (regimen_btc inutilizable) | mejora | P2 | bajo | aprobada |
@@ -54,4 +53,5 @@ Nada.
 
 ## Descartadas (últimas 20)
 
+- [#126](https://github.com/fguzman01/backtesting-strategies/issues/126) Confirmar en Actions las métricas de futuros (paso 2 de #112)
 - [#45](https://github.com/fguzman01/backtesting-strategies/issues/45) Motor intrabar para scalps (5m–30m)
