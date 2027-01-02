@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [claude/idea-54-datos-externos]
-    paths: ["src/bt/externos.py", ".github/workflows/externos-confirmar.yml"]
+    paths: [".github/workflows/externos-confirmar.yml"]
 
 permissions:
   contents: read
@@ -29,8 +29,11 @@ jobs:
           python -m bt.externos
           python - <<'PY'
           import json, pathlib
+          # Un solo aviso: Actions muestra como mucho 10 por paso y la cesta tiene 12 símbolos.
+          filas = []
           for p in sorted(pathlib.Path("results/externos").glob("*.json")):
               r = json.loads(p.read_text())
-              print(f"::notice title={r['simbolo']}::{r['velas']} velas {r['desde']} a {r['hasta']}, "
-                    f"{r['velasImposiblesCorregidas']} imposibles corregidas")
+              filas.append(f"{r['simbolo']} {r['velas']} velas {r['desde']} a {r['hasta']}, "
+                           f"{r['velasImposiblesCorregidas']} corregidas")
+          print("::notice title=externos::" + " | ".join(filas))
           PY
