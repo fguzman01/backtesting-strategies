@@ -6,6 +6,9 @@ name: externos-confirmar
 
 on:
   workflow_dispatch:
+  push:
+    branches: [claude/idea-54-datos-externos]
+    paths: [".github/workflows/externos-confirmar.yml"]
 
 permissions:
   contents: read
@@ -33,4 +36,13 @@ jobs:
               filas.append(f"{r['simbolo']} {r['velas']} velas {r['desde']} a {r['hasta']}, "
                            f"{r['velasImposiblesCorregidas']} corregidas")
           print("::notice title=externos::" + " | ".join(filas))
+          # Día de la semana de las velas: tienen que ser de lunes a viernes (un sábado o domingo delata
+          # fechas corridas un día por el cambio de hora).
+          from bt.data import cargar
+          dias = []
+          for p in sorted(pathlib.Path("results/externos").glob("*.json")):
+              s = p.stem
+              c = cargar(s, "1d", "externo").index.dayofweek.value_counts().sort_index()
+              dias.append(f"{s} " + " ".join(f"{'LMXJVSD'[d]}{n}" for d, n in c.items()))
+          print("::notice title=dias::" + " | ".join(dias))
           PY

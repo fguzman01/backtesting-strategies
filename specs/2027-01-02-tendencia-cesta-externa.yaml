@@ -21,7 +21,8 @@ hipotesis: >
   funding; USO y CPER llevan adentro el costo de roll de sus futuros, como lo tendría quien los opere. Sin
   funding (no existe en estos datos). Costo 0.1 % por lado, el mismo de la regla original (0.05 % de comisión
   + 0.05 % de deslizamiento): Binance cobra 0.04 % taker en TradFi, pero las divisas de Yahoo son precios
-  medios sin spread y en IEF o las divisas el stop de 2 ATR es angosto (~0.1R de costo ida y vuelta). Las
+  medios sin spread y en IEF o las divisas el stop de 2 ATR es angosto (~0.15–0.25R de costo ida y vuelta,
+  contra ~0.05–0.1R en los ETF de acciones y materias primas): el costo juega en contra del edge. Las
   velas de 7 = 7 sesiones (~9–10 días corridos en los ETF; las divisas de Yahoo también van de lunes a
   viernes): se mantiene la regla en velas, como todo lo demás de la regla. Las velas imposibles que trae
   Yahoo en las divisas viejas (~2–4,5 % de las velas; USDBRL la que más) se corrigen llevando máximo y mínimo

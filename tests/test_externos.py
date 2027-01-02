@@ -35,6 +35,16 @@ def test_parsear_fecha_del_dia_ajuste_y_filas_sin_apertura():
     assert malas == 0
 
 
+def test_parsear_divisas_con_cambio_de_hora_quedan_en_su_dia():
+    """Yahoo marca las divisas a la medianoche de Londres: 23:00 UTC en verano, 00:00 UTC en invierno."""
+    verano = int(pd.Timestamp("2024-07-01 23:00", tz="UTC").timestamp())  # martes 2 jul en Londres
+    invierno = int(pd.Timestamp("2024-12-02 00:00", tz="UTC").timestamp())  # lunes 2 dic
+    r = _respuesta(ts=[verano, invierno, invierno + 86400, invierno + 2 * 86400], off=0)
+    r["chart"]["result"][0]["meta"]["exchangeTimezoneName"] = "Europe/London"
+    df, _ = externos.parsear(r, hoy=dt.date(2025, 1, 1))
+    assert list(df.index.strftime("%Y-%m-%d %a")) == ["2024-07-02 Tue", "2024-12-02 Mon", "2024-12-04 Wed"]
+
+
 def test_parsear_sin_adjclose_usa_factor_1_y_descarta_hoy():
     df, _ = externos.parsear(_respuesta(), hoy=dt.date(2024, 1, 5))
     assert df.index[-1] == pd.Timestamp("2024-01-03", tz="UTC")

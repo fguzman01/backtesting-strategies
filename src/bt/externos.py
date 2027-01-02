@@ -75,7 +75,7 @@ def parsear(respuesta: dict, hoy: dt.date | None = None) -> tuple[pd.DataFrame, 
     ts = r.get("timestamp") or []
     if not ts:
         raise ValueError("la API devolvió una serie vacía")
-    off = int((r.get("meta") or {}).get("gmtoffset") or 0)
+    meta = r.get("meta") or {}
     q = r["indicators"]["quote"][0]
     df = pd.DataFrame({k: pd.to_numeric(pd.Series(q.get(k), dtype="object"), errors="coerce")
                        for k in ("open", "high", "low", "close", "volume")})
@@ -85,7 +85,16 @@ def parsear(respuesta: dict, hoy: dt.date | None = None) -> tuple[pd.DataFrame, 
         factor = factor.where(np.isfinite(factor) & (factor > 0), 1.0)
     for k in ("open", "high", "low", "close"):
         df[k] = df[k] * factor
-    df.index = pd.to_datetime(pd.Series(ts, dtype="int64") + off, unit="s", utc=True).dt.normalize()
+    # El día de cada vela se lee en la hora local de su bolsa, con el cambio de hora de CADA fecha: las
+    # divisas de Yahoo marcan la medianoche de Londres (23:00 UTC en verano), y un solo desfase para toda la
+    # serie las correría un día hacia atrás la mitad del año.
+    hora = pd.to_datetime(pd.Series(ts, dtype="int64"), unit="s", utc=True)
+    zona = meta.get("exchangeTimezoneName")
+    if zona:
+        dia = hora.dt.tz_convert(zona).dt.normalize().dt.tz_localize(None)
+    else:
+        dia = (hora + pd.to_timedelta(int(meta.get("gmtoffset") or 0), unit="s")).dt.normalize().dt.tz_localize(None)
+    df.index = pd.DatetimeIndex(dia).tz_localize("UTC").as_unit("ns")
     df.index.name = "time"
     df["volume"] = df["volume"].fillna(0.0)
     df = df.dropna(subset=["open", "close"])
