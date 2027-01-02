@@ -1,0 +1,86 @@
+id: 2027-01-02-tendencia-cesta-externa
+estado: pre-registrada
+fuente: "Idea #54 de 02-DOCS/ideas.md (tarea de Felipe «otros activos y eToro», 2027-01-01). Excepción a alcance.md aprobada por Felipe el 2027-01-02, sólo para medir: velas de fuera de Binance (bt.externos). Evidencia A: Hurst, Ooi & Pedersen, A Century of Evidence on Trend-Following Investing (AQR, 2017); Moskowitz, Ooi & Pedersen, Time Series Momentum (JFE 2012)"
+pregunta: "¿La regla de TREND_1D con tope de 7 velas, sin reoptimizar, tiene edge neto como cartera en una cesta diversificada de ETF (oro, plata, petróleo, cobre, SPY, QQQ, bonos) y divisas con ~20 años de velas diarias?"
+
+hipotesis: >
+  La tendencia de series de tiempo es rentable en carteras amplias de futuros (índices, bonos, materias
+  primas y divisas) desde hace más de un siglo, pero por activo el Sharpe es bajo y se pierde en el ruido:
+  por eso TREND_1D en oro solo se rechazó (decisiones.md 2026-10-24, n=37) y la idea 52 en los perpetuos
+  TradFi de Binance espera a tener más historia (hoy sólo verían edges de ~+0.20R). Pierde quien reacciona
+  lento a información macro que tarda semanas en entrar al precio. Si el mecanismo vale en estos mercados,
+  la regla de 2026-10-31-trend1d-tope-7d (Donchian 20/10 de 1d a favor de la EMA200, stop 2 ATR20, tope 7
+  velas), copiada SIN cambiar nada, tiene avgR neto positivo medido como cartera en una cesta de mercados
+  poco correlacionados entre sí con ~20 años de historia, donde la muestra alcanza para ver edges bastante
+  menores. Es EXPLORACIÓN (medicion: true): no entra a approved.json; si pasa, lo operable se decide aparte
+  sobre los perpetuos TradFi de Binance (los bonos y las divisas mayores no tienen perpetuo: de divisas sólo
+  está USDBRL, y operarlas pediría otro bróker). Datos y costos, fijados antes de correr: fuente única Yahoo
+  Finance (bt.externos, velas 1d; los ETF ajustados por dividendos y splits, o sea retorno total; las divisas
+  sin ajuste). Los ETF no son los perpetuos: no pagan funding y el precio ajustado incluye dividendos (en
+  SPY/QQQ ~1–2 %/año, en IEF el cupón), lo que favorece un poco a los largos frente a un perpetuo que paga
+  funding; USO y CPER llevan adentro el costo de roll de sus futuros, como lo tendría quien los opere. Sin
+  funding (no existe en estos datos). Costo 0.1 % por lado, el mismo de la regla original (0.05 % de comisión
+  + 0.05 % de deslizamiento): Binance cobra 0.04 % taker en TradFi, pero las divisas de Yahoo son precios
+  medios sin spread y en IEF o las divisas el stop de 2 ATR es angosto (~0.1R de costo ida y vuelta). Las
+  velas de 7 = 7 sesiones (~9–10 días corridos en los ETF; las divisas de Yahoo también van de lunes a
+  viernes): se mantiene la regla en velas, como todo lo demás de la regla. Las velas imposibles que trae
+  Yahoo en las divisas viejas (~2–4,5 % de las velas; USDBRL la que más) se corrigen llevando máximo y mínimo
+  a cubrir apertura y cierre; la cuenta queda en results/externos. Como esas correcciones pueden mover
+  rupturas y stops, el reporte por símbolo (porSimbolo) se lee aparte para ETF y para divisas, sólo como
+  descripción: no cambia el veredicto. Medida como cartera: el avgR es de todas
+  las operaciones juntas y decide el EE agrupado por día/semana de apertura (regla desde 2026-12-30), no el
+  resultado por activo. Presupuesto: la familia tendencia ya tiene 13 variantes evaluadas en este repo, más
+  las 10 de btc-signal-web que declaran sus hermanas (pruebas_previas: 10, decisiones.md 2026-11-24, #104), y
+  el de #202 está agotado; ésta es una prueba extra declarada, y el ajuste por pruebas (Bonferroni con 24)
+  exige avgR − ~3.1 EE > 0. Holdout: el corte de siempre (2025-09-09), mirado una vez sólo si pasa
+  desarrollo, como pide la idea. Se declara contaminado porque la familia tendencia ya miró ese período en
+  cripto (T7 de 4h), aunque no en estos mercados: el techo es OBSERVACION y, siendo medición, nada va a
+  approved.json. Riesgo central: la tendencia tuvo años malos recientes (SG Trend −20 % de may-2024 a
+  may-2025, según Cambridge Associates, ago-2025) y el tope de 7 velas corta las tendencias largas que son
+  justamente de donde viene el edge clásico (en cripto se comió la mayor parte: +0.545 → +0.087).
+
+ya_probado: >
+  decisiones.md: TREND_1D en oro solo (btc-signal-web, 2026-10-24): desarrollo n=37 +0.022, no. La misma
+  regla con tope de 7 días en 14 cripto (2026-10-31-trend1d-tope-7d): RECHAZADA por muy poco, n=952 +0.087
+  [−0.001, +0.175], le gana al nulo. Idea 52 (T7 de 4h en perpetuos TradFi de Binance): en espera hasta
+  ~2027-07 por falta de historia. Nunca se midió una cesta de mercados no cripto con historia larga: la
+  pregunta nueva es la diversificación entre mercados distintos, no un activo suelto.
+
+horizonte:
+  tipo: diario
+  duracion_mediana_esperada: "5-7 velas (sesiones)"
+
+familia: tendencia
+medicion: true
+solo_desarrollo: false
+pruebas_previas: 10
+holdout_contaminado: true
+
+estrategia:
+  modulo: tendencia_donchian
+  params: {entrada: 20, salida: 10, atr_n: 20, ema_n: 200, stop_atr: 2.0}
+
+universo:
+  mercado: externo
+  simbolos: [GLD, SLV, USO, CPER, SPY, QQQ, IEF, EURUSD, USDJPY, GBPUSD, AUDUSD, USDBRL]
+  intervalo: 1d
+  funding: false
+
+config:
+  fee_pct_por_lado: 0.001   # 0.05 % + 0.05 % de deslizamiento, igual que TREND_1D
+  deslizamiento_pct: 0.0
+  timeout_velas: 7
+  objetivo_r: null
+  cerrar_al_final: true
+
+ventana_desarrollo:
+  desde: "2005-01-01"
+
+criterio_aprobacion:
+  n_minimo: 300
+  ic95_excluye_cero: true
+  ajuste_por_pruebas: true
+  concluyente: true
+  tramos_positivos_minimo: 3
+  supera_nulo_p95: true
+  estabilidad_minima: 0.5

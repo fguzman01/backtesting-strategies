@@ -33,6 +33,11 @@ futuros USDⓈ-M primero (es lo que opera el bot) y spot cuando haga falta más 
 (p. ej. PAXG). Cripto es el punto de partida, pero no un límite: también entra cualquier otro
 activo que Binance liste (oro, etc.).
 
+**Excepción sólo para medir (Felipe, 2027-01-02, idea 54):** una spec con `universo.mercado: externo` usa
+velas diarias de fuera de Binance (`bt.externos`, lista cerrada de ETF y divisas con ~20 años de historia)
+para preguntar si un mecanismo existe en mercados con más historia que los de Binance. Tiene que ser
+`medicion: true`: nunca entra a `approved.json`, y lo operable se decide aparte sobre lo que Binance liste.
+
 ## Prioridad en la fase inicial
 Empezar por las familias que ya corre btc-signal-web, porque hay números con qué validar el motor
 y el resultado se puede usar enseguida:

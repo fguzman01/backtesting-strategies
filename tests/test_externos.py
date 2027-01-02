@@ -125,3 +125,5 @@ def test_evaluar_corre_con_velas_externas(tmp_path, monkeypatch):
     assert ev["nivel"] is None or ev["soloMedicion"]
     assert ev["soloMedicion"] and "carteraMarginal" not in ev
     assert ev["desarrollo"]["calidadDatos"]["GLD"]["huecos"] == 0
+    # El reporte y la línea de decisiones.md se arman igual que con velas de Binance.
+    assert "2027-01-02-x" in evaluar.reporte_md(ev) and "2027-01-02-x" in evaluar.linea_decisiones(ev)
