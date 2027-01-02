@@ -1,0 +1,36 @@
+# Idea 54 (excepción de Felipe del 2027-01-02, sólo para medir): confirma que la fuente externa de
+# bt.externos responde desde Actions y qué historia trae cada símbolo (data.binance.vision y Yahoo no
+# responden desde las sesiones). Sólo baja y muestra fechas y conteos: no corre ninguna estrategia ni
+# escribe nada en el repo.
+name: externos-confirmar
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/idea-54-datos-externos]
+    paths: ["src/bt/externos.py", ".github/workflows/externos-confirmar.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  confirmar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+      - name: Bajar y resumir
+        run: |
+          python -m bt.externos
+          python - <<'PY'
+          import json, pathlib
+          for p in sorted(pathlib.Path("results/externos").glob("*.json")):
+              r = json.loads(p.read_text())
+              print(f"::notice title={r['simbolo']}::{r['velas']} velas {r['desde']} a {r['hasta']}, "
+                    f"{r['velasImposiblesCorregidas']} imposibles corregidas")
+          PY
