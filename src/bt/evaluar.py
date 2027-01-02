@@ -196,7 +196,8 @@ def _tramo(spec: Spec, cargar_velas: CargarVelas, cargar_funding: CargarFunding,
         datos[s] = (df, fund)
         filas.append(r.fila)
         ventana += [pd.Timestamp(r.fila["desde"]), pd.Timestamp(r.fila["hasta"])]
-        calidad[s] = data.calidad(df, spec.minutos_por_vela, r.fila["desde"], r.fila["hasta"])
+        calidad[s] = data.calidad(df, spec.minutos_por_vela, r.fila["desde"], r.fila["hasta"],
+                                  habiles=spec.mercado == "externo")
 
     por_simbolo = aplicar_cupo(por_simbolo, spec.max_por_direccion)
     opt_por_simbolo = aplicar_cupo(opt_por_simbolo, spec.max_por_direccion)
@@ -875,6 +876,13 @@ def bajar(spec: Spec) -> None:
     from concurrent.futures import ThreadPoolExecutor
 
     spec = resolver_universo(spec)
+    if spec.mercado == "externo":
+        # Fuera de Binance (bt.externos, idea 54): serie completa de cada símbolo; nada más que bajar.
+        from bt import externos
+
+        for s in spec.simbolos:
+            print(f"  {externos.descargar(s)}", flush=True)
+        return
     tareas = [lambda s=s: data.descargar(s, spec.intervalo, "2020-01", spec.mercado) for s in spec.simbolos]
     if spec.intrabar:  # sólo las specs que lo piden: 1m pesa en disco y en Actions
         desde_1m = spec.desde[:7]  # bt.spec exige `desde` con intrabar

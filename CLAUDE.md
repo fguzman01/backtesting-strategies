@@ -42,6 +42,7 @@ de scalp a diario (señal entre 5m y 1d, trades de horas a pocos días). Nada se
 | `02-DOCS/` | Brain: decisiones, reglas de medición, datos, diseño de la factory |
 | `specs/` | Pre-registros (`AAAA-MM-DD-<slug>.yaml`) |
 | `src/bt/data.py` | Descarga velas de data.binance.vision → `data/klines/` (fuera de git) |
+| `src/bt/externos.py` | Velas 1d de fuera de Binance (Yahoo, lista cerrada), sólo para specs `medicion` con `mercado: externo` (excepción de Felipe, 2027-01-02) |
 | `src/bt/engine.py` | Simulador por barras, dos modelos de llenado; trailing desde la entrada, breakeven y TP1/TP2 parcial |
 | `src/bt/metrics.py` | avgR, ±2 EE, tramos, concluyente |
 | `src/bt/splits.py` | Holdout fijo |

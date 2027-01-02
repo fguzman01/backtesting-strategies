@@ -25,7 +25,7 @@ hipotesis: >
   (`excepcion_alcance`). El tope sigue en 28 días (el máximo del alcance).
   CRITERIO fijado antes de correr, el mismo de la idea 50: n ≥ 300; IC95 de desarrollo sobre cero con
   el error estándar agrupado por apertura y con el ajuste por las pruebas de la familia tendencia
-  (23 hoy, ésta es la 24ª); concluyente; ≥ 3 tramos positivos; supera el p95 del control nulo;
+  (24 al 2027-01-02, contando la cesta externa de la idea 54; ésta es la 25ª); concluyente; ≥ 3 tramos positivos; supera el p95 del control nulo;
   estabilidad ×0.8/×1.2 ≥ 50 %. Es una medición (`medicion` + `solo_desarrollo`): el holdout de
   TREND_1D ya se miró en btc-signal-web y NO se vuelve a mirar. Si pasa, el veredicto es
   «NO_CONCLUYENTE: holdout no mirado» y la confirmación es la prueba hacia adelante (≥ 6 meses, #202).
@@ -53,8 +53,8 @@ excepcion_alcance:
 familia: tendencia
 medicion: true
 solo_desarrollo: true
-# 23 pruebas de la familia al 2027-01-01 (2027-01-01-t7-2h contó 23 con ella incluida): 13 en este
-# repo (se cuentan solas) y 10 de btc-signal-web.
+# 24 pruebas de la familia al 2027-01-02 (2027-01-02-tendencia-cesta-externa contó 24 con ella
+# incluida): 14 en este repo (se cuentan solas) y 10 de btc-signal-web.
 pruebas_previas: 10
 holdout_contaminado: true
 

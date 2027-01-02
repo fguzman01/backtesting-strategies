@@ -1,0 +1,10 @@
+{
+ "simbolo": "USO",
+ "ticker": "USO",
+ "fuente": "Yahoo Finance, API pública de gráficos (v8/finance/chart), velas 1d ajustadas por dividendos y splits",
+ "velas": 5215,
+ "desde": "2006-04-10",
+ "hasta": "2026-12-31",
+ "velasImposiblesCorregidas": 0,
+ "bajado": "2027-01-02T18:20:32+00:00"
+}

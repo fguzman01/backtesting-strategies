@@ -1,0 +1,45 @@
+# Idea 54 (excepción de Felipe del 2027-01-02, sólo para medir): confirma que la fuente externa de
+# bt.externos responde desde Actions y qué historia trae cada símbolo (data.binance.vision y Yahoo no
+# responden desde las sesiones). Sólo baja y muestra fechas y conteos: no corre ninguna estrategia ni
+# escribe nada en el repo.
+name: externos-confirmar
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  confirmar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+      - name: Bajar y resumir
+        run: |
+          python -m bt.externos
+          python - <<'PY'
+          import json, pathlib
+          # Un solo aviso: Actions muestra como mucho 10 por paso y la cesta tiene 12 símbolos.
+          filas = []
+          for p in sorted(pathlib.Path("results/externos").glob("*.json")):
+              r = json.loads(p.read_text())
+              filas.append(f"{r['simbolo']} {r['velas']} velas {r['desde']} a {r['hasta']}, "
+                           f"{r['velasImposiblesCorregidas']} corregidas")
+          print("::notice title=externos::" + " | ".join(filas))
+          # Día de la semana de las velas: tienen que ser de lunes a viernes (un sábado o domingo delata
+          # fechas corridas un día por el cambio de hora).
+          from bt.data import cargar
+          dias = []
+          for p in sorted(pathlib.Path("results/externos").glob("*.json")):
+              s = p.stem
+              c = cargar(s, "1d", "externo").index.dayofweek.value_counts().sort_index()
+              dias.append(f"{s} " + " ".join(f"{'LMXJVSD'[d]}{n}" for d, n in c.items()))
+          print("::notice title=dias::" + " | ".join(dias))
+          PY
