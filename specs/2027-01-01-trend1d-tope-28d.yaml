@@ -1,0 +1,91 @@
+id: 2027-01-01-trend1d-tope-28d
+estado: pre-registrada
+fuente: "Idea 55 de 02-DOCS/ideas.md: TREND_1D con el tope máximo del alcance ampliado (28 días). Excepción de Felipe al presupuesto agotado de #202 (2027-01-01)"
+pregunta: "¿TREND_1D (Donchian 20/10, EMA200, stop 2 ATR(20)) con tope de 28 días tiene edge neto dentro del alcance ampliado (mediana ≤ 14 días)?"
+
+hipotesis: >
+  Mecanismo: la incorporación lenta de información y la persecución de los rezagados que paga la
+  ruptura de canal a favor de la tendencia. En diario el edge vive en pocas tendencias largas: sin
+  tope TREND_1D da +0.545R en desarrollo y +0.258R en holdout (btc-signal-web, reproducido acá en la
+  Fase 2), con duración media de ~22 días; cortarla a 7 días la dejó en +0.087 y el chandelier de 14
+  días en +0.148 (ambas rechazadas, la segunda por mediana 14.0 d > 7 del alcance de entonces). El
+  alcance se amplió el 2026-11-17 (mediana ≤ 14 d, tope ≤ 28 d) y TREND_1D nunca se midió con el tope
+  máximo que hoy se permite. Un tope de 28 días conserva la mayoría de las tendencias largas que el de
+  7 cortaba.
+  UNA configuración, la regla de TREND_1D sin tocar: Donchian 20 de entrada y 10 de salida, a favor de
+  la EMA200, stop 2 ATR(20), tope 28 velas diarias (el máximo del alcance), los mismos 14 tokens y la
+  misma ventana (desde 2020-01-01) que las dos variantes anteriores (tope 7 y chandelier 14), para que
+  la comparación 7 → 14 → 28 sea en el mismo período. Comisión 0.1 % por lado (0.05 % + 0.05 % de
+  deslizamiento) y funding, igual que TREND_1D. Sin barrido: si no pasa, no se prueban otros topes.
+  Costo: stop 2 ATR(1d) ≈ 8–12 % del precio → comisión ≈ 0.02R por operación; el funding de
+  posiciones de semanas pesa más que en 4h y queda dentro del neto.
+  Alcance: con tope de 7 días 696 de 952 operaciones salieron por tiempo (el canal de 10 velas casi
+  nunca cierra antes), así que con 28 la mediana probablemente pasa de 14 días. Por eso Felipe
+  (2027-01-01) le da una excepción de alcance SÓLO a esta spec: mediana ≤ 28 días
+  (`excepcion_alcance`). El tope sigue en 28 días (el máximo del alcance).
+  CRITERIO fijado antes de correr, el mismo de la idea 50: n ≥ 300; IC95 de desarrollo sobre cero con
+  el error estándar agrupado por apertura y con el ajuste por las pruebas de la familia tendencia
+  (24 al 2027-01-02, contando la cesta externa de la idea 54; ésta es la 25ª); concluyente; ≥ 3 tramos positivos; supera el p95 del control nulo;
+  estabilidad ×0.8/×1.2 ≥ 50 %. Es una medición (`medicion` + `solo_desarrollo`): el holdout de
+  TREND_1D ya se miró en btc-signal-web y NO se vuelve a mirar. Si pasa, el veredicto es
+  «NO_CONCLUYENTE: holdout no mirado» y la confirmación es la prueba hacia adelante (≥ 6 meses, #202).
+  Sin madre: TREND_1D sin tope queda fuera del alcance y la decisión es el avgR absoluto ajustado.
+
+ya_probado: >
+  decisiones.md: `2026-10-31-trend1d-tope-7d` rechazada por poco (+0.087 [−0.001, +0.175]);
+  `2026-11-01-trend1d-chandelier-14d` rechazada (+0.148 [+0.022, +0.274], tramos de distinto signo y
+  mediana 14.0 d > 7); `2026-11-04-trend1d-trailing-atr-real-14d` rechazada (+0.049). La decisión de
+  alcance del 2026-11-17 dice que lo cerrado por alcance vuelve sólo como spec nueva y cuenta en la
+  corrección: eso es esta spec. El tope de 28 días no se midió nunca, ni acá ni en btc-signal-web.
+  Presupuesto de #202 agotado (6 de 6 el 2027-01-01): esta prueba es una excepción explícita de Felipe
+  (2027-01-01) y suma al ajuste de la familia como cualquier otra.
+
+horizonte:
+  tipo: diario
+  duracion_mediana_esperada: "14-25 días (con tope 7 casi todas salían por tiempo; tope 28 d)"
+
+excepcion_alcance:
+  mediana_max_dias: 28
+  decidio: Felipe
+  fecha: "2027-01-01"
+  motivo: "Medir si TREND_1D tiene ventaja con el tope máximo; con mediana ≤ 14 se rechazaría sola por duración sin saberlo (revisión de sesgos)"
+
+familia: tendencia
+medicion: true
+solo_desarrollo: true
+# 24 pruebas de la familia al 2027-01-02 (2027-01-02-tendencia-cesta-externa contó 24 con ella
+# incluida): 14 en este repo (se cuentan solas) y 10 de btc-signal-web.
+pruebas_previas: 10
+holdout_contaminado: true
+
+estrategia:
+  modulo: tendencia_donchian
+  params: {entrada: 20, salida: 10, atr_n: 20, ema_n: 200, stop_atr: 2.0}
+
+universo:
+  mercado: futures
+  simbolos: [ADAUSDT, AVAXUSDT, BNBUSDT, BTCUSDT, DOGEUSDT, DOTUSDT, ETHUSDT, LINKUSDT, LTCUSDT,
+             NEARUSDT, SOLUSDT, TRXUSDT, UNIUSDT, XRPUSDT]   # los 14 de TREND_1D: la pregunta es sobre esa estrategia
+  intervalo: 1d
+  funding: true
+
+config:
+  fee_pct_por_lado: 0.001   # comisión 0.05% + deslizamiento 0.05%, igual que TREND_1D
+  deslizamiento_pct: 0.0
+  timeout_velas: 28         # 28 días: el tope máximo del alcance (2026-11-17)
+  objetivo_r: null
+  cerrar_al_final: true
+
+ventana_desarrollo:
+  desde: "2020-01-01"       # la de las variantes de tope 7 y chandelier 14
+
+criterio_aprobacion:
+  n_minimo: 300
+  ic95_excluye_cero: true
+  ajuste_por_pruebas: true
+  concluyente: true
+  tramos_positivos_minimo: 3
+  supera_nulo_p95: true
+  estabilidad_minima: 0.5
+  holdout:
+    avgRNeto_positivo: true
