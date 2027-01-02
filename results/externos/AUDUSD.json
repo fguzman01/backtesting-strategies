@@ -1,0 +1,10 @@
+{
+ "simbolo": "AUDUSD",
+ "ticker": "AUDUSD=X",
+ "fuente": "Yahoo Finance, API pública de gráficos (v8/finance/chart), velas 1d ajustadas por dividendos y splits",
+ "velas": 5365,
+ "desde": "2006-05-16",
+ "hasta": "2026-12-31",
+ "velasImposiblesCorregidas": 150,
+ "bajado": "2027-01-02T18:20:34+00:00"
+}
