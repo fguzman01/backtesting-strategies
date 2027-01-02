@@ -10,6 +10,17 @@ que usa btc-signal-web (`scripts/bajar-klines-vision.py`).
 | Futuros USDⓈ-M | `data/futures/um` | default; lo que opera el bot |
 | Spot | `data/spot` | activos sin historia en futuros (p. ej. PAXGUSDT, 6 años) |
 
+**Fuera de Binance, sólo para medir (`bt.externos`, Felipe 2027-01-02, idea 54).** Velas de 1d de la API
+pública de gráficos de Yahoo Finance para una lista cerrada (`bt.externos.TICKERS`): GLD, SLV, USO, CPER, SPY,
+QQQ, IEF y EURUSD, USDJPY, GBPUSD, AUDUSD, USDBRL. Los ETF vienen ajustados por dividendos y splits (retorno
+total); las divisas son precios medios, sin spread. Se guardan en `data/klines/externo-<SIMBOLO>-1d.csv` con el
+formato de siempre y `results/externos/<SIMBOLO>.json` deja la fuente, el rango y las velas imposibles
+corregidas (en las divisas viejas de Yahoo, 2–4,5 % de las velas). No responde desde las sesiones: se baja en
+Actions (`evaluar.yml`; `externos-confirmar.yml` sólo confirma la fuente). Confirmado en Actions el 2027-01-02:
+todas con velas hasta 2026-12-31; SPY, QQQ y USDJPY desde 2000, IEF desde 2002-07, GLD 2004-11, USO y SLV
+2006-04, CPER 2011-11, EURUSD/GBPUSD/USDBRL 2003-12, AUDUSD 2006-05; todas las velas caen de lunes a viernes (el día se lee en la zona
+horaria de cada bolsa, con su cambio de hora).
+
 ## Formato local
 `data/klines/<MERCADO>-<SIMBOLO>-<INTERVALO>.csv` con columnas `time,open,high,low,close,volume`
 (`time` = apertura de la vela en ms UTC). No va a git; se reconstruye con:

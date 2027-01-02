@@ -434,8 +434,11 @@ def agregar_datos(df: pd.DataFrame, simbolo: str, intervalo: str, datos) -> pd.D
     return out
 
 
-def calidad(df: pd.DataFrame, minutos: int, desde=None, hasta=None) -> dict:
-    """Problemas de datos dentro de una ventana: lo que el auditor revisa antes de creerle a un número."""
+def calidad(df: pd.DataFrame, minutos: int, desde=None, hasta=None, habiles: bool = False) -> dict:
+    """Problemas de datos dentro de una ventana: lo que el auditor revisa antes de creerle a un número.
+
+    `habiles`: mercados que cierran el fin de semana (velas diarias de `bt.externos`): las velas esperadas son
+    los días de lunes a viernes, así que un hueco es un día hábil sin vela (casi siempre un feriado)."""
     if desde is not None:
         df = df[df.index >= pd.Timestamp(desde)]
     if hasta is not None:
@@ -444,7 +447,10 @@ def calidad(df: pd.DataFrame, minutos: int, desde=None, hasta=None) -> dict:
         return {"velas": len(df), "huecos": 0, "huecosPct": 0.0, "duplicadas": 0, "volumenCero": 0, "saltos": 0,
                 "inconsistentes": 0}
     paso = pd.Timedelta(minutes=minutos)
-    esperadas = int((df.index[-1] - df.index[0]) / paso) + 1
+    if habiles:
+        esperadas = len(pd.bdate_range(df.index[0].normalize(), df.index[-1].normalize()))
+    else:
+        esperadas = int((df.index[-1] - df.index[0]) / paso) + 1
     unicas = df.index.nunique()
     ret = df["close"].pct_change().abs()
     return {

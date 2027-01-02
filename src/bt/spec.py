@@ -213,7 +213,7 @@ def desde_dict(d: dict, ruta: Path | None = None) -> Spec:
 
     uni = _exigir(d, "universo", "")
     mercado = uni.get("mercado", "futures")
-    if mercado not in ("futures", "spot"):
+    if mercado not in ("futures", "spot", "externo"):
         raise SpecInvalida(f"universo.mercado `{mercado}` inválido")
     dinamico = uni.get("dinamico")
     top = None
@@ -367,6 +367,8 @@ def desde_dict(d: dict, ruta: Path | None = None) -> Spec:
     if solo_desarrollo and not bool(d.get("medicion", False)):
         raise SpecInvalida("`solo_desarrollo: true` sólo vale junto con `medicion: true` "
                            "(una estrategia para operar tiene que pasar por el holdout)")
+    if mercado == "externo":
+        _validar_externo(d, simbolos, intervalo)
     ventana_nc = d.get("ventana_no_cripto", False)
     if not isinstance(ventana_nc, bool):
         raise SpecInvalida("`ventana_no_cripto` tiene que ser true o false")
@@ -385,6 +387,31 @@ def desde_dict(d: dict, ruta: Path | None = None) -> Spec:
                 listados_ventana=ventana_lis, medicion=bool(d.get("medicion", False)), solo_desarrollo=solo_desarrollo,
                 ventana_no_cripto=ventana_nc,
                 datos=tuple(datos_aux), intrabar=intrabar, comision_en_r=comision)
+
+
+def _validar_externo(d: dict, simbolos: list[str], intervalo: str) -> None:
+    """Velas de fuera de Binance (`bt.externos`): excepción a `alcance.md` sólo para medir (Felipe, 2027-01-02,
+    idea 54). Nunca va a `approved.json` (`medicion: true`), sólo velas de 1d de la lista cerrada de
+    `bt.externos.TICKERS` y sin datos que sólo existen en Binance (funding, spot, métricas, 1m)."""
+    from bt import externos
+
+    if not bool(d.get("medicion", False)):
+        raise SpecInvalida("`universo.mercado: externo` sólo vale con `medicion: true` (excepción a alcance.md "
+                           "sólo para medir; lo operable se decide aparte sobre Binance)")
+    if intervalo != externos.INTERVALO:
+        raise SpecInvalida(f"`universo.mercado: externo` sólo tiene velas de {externos.INTERVALO}")
+    uni = d.get("universo") or {}
+    if uni.get("funding"):
+        raise SpecInvalida("el funding sólo existe en futuros de Binance; con `mercado: externo` va `funding: false`")
+    if uni.get("historia_spot") or uni.get("datos") or uni.get("intrabar"):
+        raise SpecInvalida("`universo.mercado: externo` no admite historia_spot, datos auxiliares ni intrabar")
+    if not simbolos:
+        raise SpecInvalida("`universo.mercado: externo` necesita una lista fija en universo.simbolos")
+    fuera = [s for s in simbolos if not externos.es_externo(s)]
+    if fuera:
+        raise SpecInvalida(f"símbolos sin fuente externa (`bt.externos.TICKERS`): {fuera}")
+    if d.get("ventana_no_cripto"):
+        raise SpecInvalida("`ventana_no_cripto` es para perpetuos TradFi de Binance, no para `mercado: externo`")
 
 
 def _validar_ventana_no_cripto(d: dict, simbolos: list[str], top, ventana_lis, historia_spot_pedida: bool) -> None:
