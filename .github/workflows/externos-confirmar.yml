@@ -6,9 +6,6 @@ name: externos-confirmar
 
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/idea-54-datos-externos]
-    paths: [".github/workflows/externos-confirmar.yml"]
 
 permissions:
   contents: read
